@@ -72,3 +72,17 @@ body.focus .timebar { opacity: 1; transform: translate(-50%, 0); pointer-events:
 @media (max-width: 560px) { .timebar .keys { display: none; } }
 body.focus .hint { opacity: 0; }
 .hint { transition: opacity 0.4s; }
+
+/* --- camera / calibration --------------------------------------------- */
+.cam-btn.on { border-color: #4ade80; color: #bbf7d0; }
+.calib { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; flex-direction: column; align-items: center; gap: 8px; background: var(--panel); border: 1px solid rgba(201, 164, 92, 0.4); border-radius: 14px; padding: 18px 26px; text-align: center; max-width: calc(100vw - 32px); z-index: 6; }
+.calib.show { display: flex; }
+.calib .ring { width: 92px; height: 92px; transform: rotate(-90deg); }
+.calib .ring circle { fill: none; stroke-width: 7; }
+.calib .ring .bg { stroke: rgba(255, 255, 255, 0.12); }
+.calib .ring .fg { stroke: var(--gold); stroke-linecap: round; transition: stroke-dashoffset 0.15s linear; }
+.calib-title { font: 600 18px var(--serif); color: var(--ink); }
+.calib-text { font-size: 13px; color: var(--ink-dim); }
+.toast { position: absolute; top: 60px; left: 50%; transform: translate(-50%, -10px); background: var(--panel); border: 1px solid rgba(201, 164, 92, 0.4); border-radius: 8px; padding: 8px 14px; font-size: 13px; color: var(--ink); opacity: 0; transition: opacity 0.3s, transform 0.3s; max-width: calc(100vw - 32px); text-align: center; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.debug-hud .tracker { white-space: pre-line; }

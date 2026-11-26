@@ -15,6 +15,10 @@ import { loadStageAssets } from './vision/stageAssets.js';
 import { TimeValue } from './timeline/timeValue.js';
 import { createPaintingMaterial, applyTime } from './timeline/paintingShader.js';
 import { segmentAt } from './timeline/transitions.js';
+import { OffAxisCamera } from './gallery/offAxis.js';
+import { HeadTracker, trackerMethodFromURL } from './vision/headTracker.js';
+import { HeadControl } from './vision/headControl.js';
+import { CalibrationOverlay } from './ui/calibrationOverlay.js';
 
 export const PAINTING_URL = '/assets/paintings/las-meninas.jpg';
 
@@ -81,6 +85,19 @@ async function boot() {
   const isFocused = () => controls.mode === 'focus';
   const slider = new TimeSlider(hud.root, time, isFocused);
 
+  // --- head tracking (optional; mouse parallax + slider work without it) ---
+  const tracker = new HeadTracker({ method: trackerMethodFromURL() });
+  // The virtual screen is placed IN the painting's plane: the canvas stays
+  // fixed on screen while the 1656 layers behind/in front of it shift.
+  const head = new HeadControl(tracker, { screenDist: controls.focusDistance });
+  new CalibrationOverlay(hud.root, tracker, head);
+  const offAxis = new OffAxisCamera(camera, { screenDist: controls.focusDistance });
+  tracker.addEventListener('face', (e) => {
+    const { box, ms } = e.detail;
+    debugHud.lastFace = box;
+    debugHud.trackerMs = ms;
+  });
+
   const resize = () => {
     const v = renderer.getDrawingBufferSize(new THREE.Vector2());
     uniforms.uResolution.value.copy(v);
@@ -109,7 +126,12 @@ async function boot() {
     const dt = Math.min(timer.getDelta(), 0.1);
     controls.update(dt);
     slider.update(dt);
+    const focused = isFocused();
+    const h = head.update(dt, focused);
+    if (h.timeDelta) time.nudge(h.timeDelta, 'lean');
     time.update(dt);
+    if (focused) offAxis.apply(controls.focusPose.position, 0, h.eye);
+    else offAxis.release();
 
     const st = applyTime(uniforms, time.value);
     state.stage = st;
@@ -121,12 +143,22 @@ async function boot() {
 
     debugHud.setStage(segmentAt(time.value).nearest);
     debugHud.tick();
+    if (debugHud.visible) {
+      const p = head.pose;
+      debugHud.setTracker([
+        `${tracker.method} · ${tracker.state}${head.calibrating ? ' · calibrating' : ''}`,
+        head.calibrator.calibrated ? `lean: ${head.lean.state}${p ? ` · scale ${p.scale.toFixed(2)}` : ''}` : '',
+        p ? `x ${p.x.toFixed(2)} y ${p.y.toFixed(2)} (face widths)` : '',
+        `parallax: ${h.source} · detect ${debugHud.trackerMs?.toFixed?.(1) ?? '–'} ms`,
+      ].filter(Boolean).join('\n'));
+      if (tracker.video) debugHud.drawCamera(tracker.video, debugHud.lastFace);
+    }
   });
 
   // Small debug/test API (used by Playwright).
   window.__prado = {
     ready: true, scene, camera, renderer, controls, painting, THREE, cv, stages, manifest,
-    debugHud, time, portal, uniforms, state,
+    debugHud, time, portal, uniforms, state, tracker, head, offAxis,
     /** Jump instantly to time t (tests/screenshots). */
     setTime(t) { time.set(t, 'api'); time.value = time.target; },
   };

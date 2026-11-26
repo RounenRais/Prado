@@ -35,13 +35,15 @@ export class LayerPortal {
     this.layers = {};
     this.separation = 0;
 
-    const order = [['background', 0.08], ['mid', 0], ['front', 0]];
+    const order = [['background', 0.18], ['mid', 0], ['front', 0]];
     order.forEach(([key, overscan], i) => {
       const t = textures[key];
-      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+      // background: mirrored wrap continues the room plausibly beyond its
+      // edges (clamping would smear the border pixels into stripes)
+      t.wrapS = t.wrapT = key === 'background' ? THREE.MirroredRepeatWrapping : THREE.ClampToEdgeWrapping;
       const geo = new THREE.PlaneGeometry(1 + 2 * overscan, 1 + 2 * overscan);
-      // remap UVs so the overscanned rim samples clamped edge pixels and the
-      // inner [0,1] region stays aligned with the painting
+      // remap UVs so the overscanned rim samples outside [0,1] (mirrored) and
+      // the inner [0,1] region stays aligned with the painting
       const uv = geo.attributes.uv;
       for (let j = 0; j < uv.count; j++) {
         uv.setXY(j, uv.getX(j) * (1 + 2 * overscan) - overscan, uv.getY(j) * (1 + 2 * overscan) - overscan);

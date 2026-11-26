@@ -124,8 +124,8 @@ export class DebugHud {
   /** Tracker status text (e.g. 'calibrating', 'tracking (haar)'). */
   setTracker(text) { this.trackerEl.textContent = text; }
 
-  /** Draw a webcam frame + optional face box {x,y,w,h} in video pixels. */
-  drawCamera(video, face, extra) {
+  /** Draw a webcam frame + optional face box {x,y,w,h} in tracker-frame pixels (frameW×frameH). */
+  drawCamera(video, face, frameW = 320, frameH = 240) {
     if (!this.visible) return;
     this.el.classList.add('has-cam');
     const c = this.camCtx, W = this.cam.width, H = this.cam.height;
@@ -133,12 +133,11 @@ export class DebugHud {
     c.translate(W, 0); c.scale(-1, 1);           // mirror like a selfie view
     c.drawImage(video, 0, 0, W, H);
     if (face) {
-      const sx = W / video.videoWidth, sy = H / video.videoHeight;
+      const sx = W / frameW, sy = H / frameH;
       c.strokeStyle = '#4ade80'; c.lineWidth = 2;
       c.strokeRect(face.x * sx, face.y * sy, face.w * sx, face.h * sy);
     }
     c.restore();
-    if (extra) extra(c, W, H);
   }
 }
 

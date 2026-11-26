@@ -6,3 +6,4 @@ assets/paintings/source/
 tests/e2e/__screens__/
 *.log
 tools/.scratch/
+tests/e2e/fixtures/*.y4m
