@@ -180,7 +180,7 @@ export function canvasWeave(size = 1024, threads = 180) {
     const w = over ? 0.6 * wx + 0.4 * wy : 0.4 * wx + 0.6 * wy;
     const slub = fbm(n, u * 8, v * 8, 3);
     const k = 0.78 + 0.16 * w + 0.1 * slub;
-    return [226 * k, 208 * k, 176 * k];
+    return [204 * k, 188 * k, 160 * k];
   });
 }
 

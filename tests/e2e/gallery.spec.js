@@ -11,7 +11,7 @@ test('gallery boots, painting keeps its real aspect ratio, focus mode works', as
     return { w: p.width, h: p.height, img: p.canvasMesh.material.map.image.width / p.canvasMesh.material.map.image.height };
   });
   // 276 / 318 ≈ 0.868; the plane must match the image exactly (no stretching).
-  expect(info.w / info.h).toBeCloseTo(info.img, 4);
+  expect(info.w / info.h).toBeCloseTo(info.img, 3); // analysis copy is rounded to whole pixels
   expect(info.w / info.h).toBeGreaterThan(0.85);
   expect(info.w / info.h).toBeLessThan(0.89);
 

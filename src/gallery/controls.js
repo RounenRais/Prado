@@ -35,6 +35,7 @@ export class GalleryControls extends EventTarget {
     // Pose used in focus mode: centred, far enough to frame the whole frame.
     const vfov = THREE.MathUtils.degToRad(camera.fov);
     const dist = (painting.height * 1.42) / 2 / Math.tan(vfov / 2);
+    this.focusDistance = dist;
     this.focusPose = {
       position: new THREE.Vector3(painting.center.x, painting.center.y, painting.center.z + dist),
       yaw: 0, pitch: 0,

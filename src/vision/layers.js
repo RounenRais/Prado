@@ -282,7 +282,9 @@ export function extractLayers(cv, rgb, motifs, onProgress = () => {}) {
       ch.push_back(alpha);
       const out = keep(new cv.Mat());
       cv.merge(ch, out);
-      for (let c = 0; c < 3; c++) ch.get(c).delete();
+      // fully transparent pixels carry no colour -> much smaller PNGs
+      const d = out.data;
+      for (let i = 3; i < d.length; i += 4) if (d[i] === 0) { d[i - 3] = 0; d[i - 2] = 0; d[i - 1] = 0; }
       return out;
     };
     const front = rgba(track(featherMask(cv, layerMasks[0], 3)));

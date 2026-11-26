@@ -53,3 +53,22 @@ body.focus .reticle { opacity: 1; }
 .debug-hud figcaption b { color: var(--ink); font-weight: 600; }
 .debug-hud figcaption code { font: 10.5px ui-monospace, Consolas, monospace; color: #b9a98d; }
 .debug-hud .ms { color: #6ee7a8; font-family: ui-monospace, Consolas, monospace; }
+
+/* --- time bar (focus mode) ---------------------------------------------- */
+.timebar { position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 20px); width: min(620px, calc(100vw - 32px)); background: var(--panel); border: 1px solid rgba(201, 164, 92, 0.3); border-radius: 12px; padding: 10px 16px 8px; opacity: 0; pointer-events: none; transition: opacity 0.4s, transform 0.4s; }
+body.focus .timebar { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.timebar .stage-info { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.timebar .stage-name { font: 600 17px var(--serif); color: var(--ink); }
+.timebar .stage-desc { font-size: 12px; color: var(--ink-dim); }
+.timebar .badge { font: 700 10px var(--sans); letter-spacing: 0.12em; color: #1a1208; background: var(--gold); border-radius: 4px; padding: 2px 6px; }
+.timebar .badge[hidden] { display: none; }
+.timebar input[type=range] { width: 100%; accent-color: var(--gold); margin: 2px 0; }
+.timebar .ticks { display: flex; justify-content: space-between; }
+.timebar .ticks button { background: none; border: 0; color: #8d8172; font: 11px var(--sans); cursor: pointer; padding: 2px 0; width: 20%; }
+.timebar .ticks button:first-child { text-align: left; }
+.timebar .ticks button:last-child { text-align: right; }
+.timebar .ticks button.on { color: var(--gold); }
+.timebar .keys { position: absolute; top: 10px; right: 14px; font-size: 10.5px; color: #7d7163; }
+@media (max-width: 560px) { .timebar .keys { display: none; } }
+body.focus .hint { opacity: 0; }
+.hint { transition: opacity 0.4s; }

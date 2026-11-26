@@ -112,31 +112,31 @@
       "width": 1779,
       "height": 2048,
       "channels": 4,
-      "ms": 16550,
+      "ms": 16138,
       "report": [
         {
           "id": "infanta",
           "layer": 0,
           "method": "grabCut",
-          "keptRatio": 0.823
+          "keptRatio": 0.819
         },
         {
           "id": "agustina",
           "layer": 0,
           "method": "grabCut",
-          "keptRatio": 0.906
+          "keptRatio": 0.894
         },
         {
           "id": "isabel",
           "layer": 0,
           "method": "grabCut",
-          "keptRatio": 0.803
+          "keptRatio": 0.799
         },
         {
           "id": "maribarbola",
           "layer": 0,
           "method": "grabCut",
-          "keptRatio": 0.842
+          "keptRatio": 0.872
         },
         {
           "id": "nicolasito",
@@ -154,7 +154,7 @@
           "id": "canvas",
           "layer": 0,
           "method": "grabCut",
-          "keptRatio": 0.957
+          "keptRatio": 0.976
         }
       ]
     },
@@ -181,7 +181,7 @@
           "id": "marcela",
           "layer": 1,
           "method": "grabCut",
-          "keptRatio": 0.937
+          "keptRatio": 0.972
         }
       ]
     },
