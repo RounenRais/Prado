@@ -7,6 +7,8 @@ const fakeVideo = process.env.FAKE_VIDEO ? [`--use-file-for-fake-video-capture=$
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 120_000,
+  // SwiftShader renders WebGL on the CPU: parallel workers starve each other.
+  workers: 1,
   use: {
     baseURL: 'http://localhost:5173',
     viewport: { width: 1280, height: 800 },

@@ -4,8 +4,9 @@
 // the viewer's head moves, the eye moves but the frustum still passes exactly
 // through the screen's edges, so the scene behind the screen shifts with
 // correct motion parallax (Kooima, "Generalized Perspective Projection").
-// For our case the screen is axis-aligned with the base camera, which reduces
-// the general formula to the bounds below.
+// For our case the screen is axis-aligned with the base camera (the base
+// camera looks straight at a vertical wall, any yaw), which reduces the
+// general formula to the bounds below.
 import * as THREE from 'three';
 
 /**
@@ -39,7 +40,7 @@ export class OffAxisCamera {
   /**
    * Apply for this frame.
    * @param basePos   camera position of the base (calibrated) pose
-   * @param yaw       base yaw (focus mode uses 0)
+   * @param yaw       base yaw = the focused artwork's wall yaw (camera looks along -normal)
    * @param eye       eye offset in metres in the camera's local frame
    */
   apply(basePos, yaw, eye) {

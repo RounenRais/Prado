@@ -29,7 +29,7 @@ describe('Dwell', () => {
 });
 
 describe('motif data', () => {
-  const data = JSON.parse(readFileSync('assets/motifs/las-meninas.json', 'utf8'));
+  const data = JSON.parse(readFileSync('assets/artworks/las-meninas/motifs.json', 'utf8'));
   it('every motif has the required fields and a sane polygon', () => {
     const ids = new Set();
     for (const m of data.motifs) {

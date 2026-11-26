@@ -23,7 +23,7 @@ Where it runs: **B** = in the browser at load / per frame, **O** = offline in
 | Layer mattes | `erode` + `GaussianBlur`, `split`/`merge` (RGBA) | Feathered alpha for the foreground (layer 0) and middle (layer 1) planes | O | `featherMask`, `extractLayers` |
 | **Background plate** | `pyrDown`/`pyrUp` push-pull (normalised convolution), **`inpaint(INPAINT_TELEA)`** on the seam band | Fills the holes the figures leave: smooth pyramid fill inside large holes, Telea fast-marching inpainting along the borders to continue the surrounding texture | O | `pushPullFill`, `inpaintBackground` |
 | Motif label map | `setTo(label, mask)` | One byte per pixel = which motif it belongs to (hit-testing + highlight glow) | O | `extractLayers` |
-| Mask check image | `threshold`, `subtract`, `findContours`, `drawContours`, `polylines`, `addWeighted` | `docs/img/mask-overlay.jpg`: computed masks vs. the initial polygons, for visual verification | O | `tools/build-derived.mjs` |
+| Mask check image | `threshold`, `subtract`, `findContours`, `drawContours`, `polylines`, `addWeighted` | `docs/img/mask-overlay-<id>.jpg`: computed masks vs. the initial polygons, for visual verification | O | `tools/build-derived.mjs` |
 
 ## Head tracking and interaction
 

@@ -1,0 +1,55 @@
+{
+  "_comment": "Artwork registry. The wall plaque uses the Spanish fields (es), like the Prado's own labels; the UI uses tr/en. One folder per artwork in assets/artworks/<id>/ (painting.jpg, motifs.json, derived/). size_cm = real H x W used for true-scale display. wall: centre of the canvas in hall coordinates (metres) and yaw (radians; 0 = canvas faces +z). dive.mode: 'tip' (Tour Into the Picture room) or 'multiplane'. dive.depths: layer depth behind the picture plane in metres at full separation (negative = in front). Fields with verify:true still need checking against museodelprado.es.",
+  "artworks": [
+    {
+      "id": "las-meninas",
+      "artist": "Diego Velázquez",
+      "artist_life": "1599–1660",
+      "title": {
+        "es": "Las Meninas",
+        "tr": "Las Meninas",
+        "en": "Las Meninas"
+      },
+      "subtitle": {
+        "es": "La familia de Felipe IV"
+      },
+      "date": "1656",
+      "year": 1656,
+      "medium": {
+        "es": "Óleo sobre lienzo",
+        "tr": "Tuval üzerine yağlı boya",
+        "en": "Oil on canvas"
+      },
+      "size_cm": {
+        "h": 318,
+        "w": 276
+      },
+      "size_note": "318 × 276 cm is the commonly cited figure; the Prado lists 320.5 × 281.5 cm.",
+      "verify": [
+        "size_cm"
+      ],
+      "inventory": "P001174",
+      "source": {
+        "commons_file": "Las_Meninas,_by_Diego_Velázquez,_from_Prado_in_Google_Earth.jpg",
+        "width": 3840
+      },
+      "wall": {
+        "position": [
+          0,
+          2.42,
+          -6.44
+        ],
+        "yaw": 0
+      },
+      "dive": {
+        "mode": "tip",
+        "label_year": "1656",
+        "depths": {
+          "background": 2.4,
+          "mid": 0.8,
+          "front": -0.12
+        }
+      }
+    }
+  ]
+}

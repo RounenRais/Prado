@@ -9,13 +9,12 @@ import { todayStage, restoreStage, TODAY_OPS, RESTORE_OPS } from './stages/resto
 import { KMEANS_LEVELS } from './stages/kmeans.js';
 
 export const ANALYSIS_SIDE = 2048;
-const DERIVED = '/assets/derived/';
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`missing ${url} — run "npm run build:derived"`));
+    img.onerror = () => reject(new Error(`missing ${url} — run "npm run build:all"`));
     img.src = url;
   });
 }
@@ -39,9 +38,11 @@ function matToCanvas(cv, mat) {
  * @param cv OpenCV.js module
  * @param paintingImg HTMLImageElement of the painting
  * @param onProgress (fraction, i18nKey)
+ * @param derivedUrl base URL of the artwork's precomputed images (…/derived/)
  * @returns {{ stages: Record<string, {image, ops, ms?, caption}>, manifest }}
  */
-export async function loadStageAssets(cv, paintingImg, onProgress = () => {}) {
+export async function loadStageAssets(cv, paintingImg, onProgress = () => {}, derivedUrl = '/assets/artworks/las-meninas/derived/') {
+  const DERIVED = derivedUrl;
   const stages = {};
   const yieldFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 

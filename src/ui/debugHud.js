@@ -93,6 +93,12 @@ export class DebugHud {
     document.body.classList.toggle('hud-open', this.visible);
   }
 
+  /** Switch to another artwork's stage images. */
+  setStages(stages) {
+    this.stages = stages ?? {};
+    this.setStage(this.stageIndex, true);
+  }
+
   /** Show thumbnails for stage index 0..4 (continuous t is mapped by the caller). */
   setStage(i, force = false) {
     if (i === this.stageIndex && !force) return;

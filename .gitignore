@@ -2,7 +2,7 @@ node_modules/
 dist/
 test-results/
 playwright-report/
-assets/paintings/source/
+assets/artworks/*/source/
 tests/e2e/__screens__/
 *.log
 tools/.scratch/

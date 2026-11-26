@@ -22,9 +22,10 @@ Everything needed is in the repo: the painting, the precomputed stage images and
 of OpenCV.js. To regenerate them:
 
 ```bash
-npm run fetch:painting      # Wikimedia Commons, public domain (add -- --full for the 267 MB original)
+npm run fetch:artwork -- las-meninas   # Wikimedia Commons, public domain (add --full for the original)
 npm run vendor:opencv       # copies opencv.js into public/vendor + downloads the Haar cascade
-npm run build:derived       # k-means, underdrawing, GrabCut layers, inpainting (~30 s)
+npm run build:derived -- --art=las-meninas   # k-means, underdrawing, GrabCut layers, inpainting (~30 s)
+npm run build:all           # fetch + derive every artwork in assets/artworks.json
 npm run build && npm run preview   # production build
 ```
 
@@ -57,7 +58,7 @@ keys and slider.
 4. **Underdrawing**: Canny ∪ Zhang–Suen-thinned Sobel ridges. Strokes are drawn in an order
    derived from `cv.findContours`, over a procedural canvas weave.
 5. **1656**: the figures are cut out with `cv.grabCut` (initialised from rough polygons in
-   `assets/motifs/las-meninas.json`), and the background is filled with push-pull +
+   `assets/artworks/las-meninas/motifs.json`), and the background is filled with push-pull +
    `cv.inpaint`. The three layers sit at different depths behind the canvas and are rendered
    through a screen-space "portal", so head motion gives true parallax.
 
@@ -68,17 +69,17 @@ cascade → 2 s calibration → One Euro filter → off-axis camera and lean con
 
 ```
 src/cv/          OpenCV loader (browser), Mat helpers (scope/auto-delete, polygon masks)
-src/gallery/     scene, room, painting + frame, controls, off-axis camera, layer portal, motif highlight
+src/gallery/     scene, room, registry, artwork (canvas + frame + plaque + per-artwork stages), controls, off-axis camera, layer portal, motif highlight
 src/vision/      stages/{restore,kmeans,sketch}, layers (GrabCut/inpaint), motifs,
                  headTracker + trackerWorker (Haar), fallbackTracker (skin), calibration, oneEuro
 src/timeline/    time value, transitions (pure), painting shader
 src/ui/          i18n (TR/EN), HUD/loader, slider, info card, calibration overlay, CV debug HUD
-assets/          painting, derived images (+ manifest.json), motifs JSON, CREDITS.md
+assets/          artworks.json (registry), artworks/<id>/{painting.jpg, motifs.json, derived/}, CREDITS.md
 public/          vendored opencv.js, Haar cascade XML
-tools/           download-painting, vendor-opencv, build-derived, make-face-video, screenshot
+tools/           fetch-artwork, build-all, vendor-opencv, build-derived, make-face-video, screenshot
 tests/unit/      Vitest (filters, calibration, lean, off-axis, masks, stages on synthetic images)
 tests/e2e/       Playwright (gallery, all stages, head tracking with a fake webcam, motifs)
-docs/            ALGORITHMS.md, img/mask-overlay.jpg
+docs/            ALGORITHMS.md, img/mask-overlay-<id>.jpg
 ```
 
 ## Tests
@@ -109,7 +110,7 @@ Screenshots of every stage, the parallax views and the motif cards are saved to
 - The inpainted background is smooth rather than detailed inside the large holes. It is only
   seen in narrow slivers behind the shifting figures.
 - The motif polygons were placed by reading the painting on a coordinate grid. GrabCut refines
-  them, and `docs/img/mask-overlay.jpg` shows the result. Heads use small seed circles because
+  them, and `docs/img/mask-overlay-las-meninas.jpg` shows the result. Heads use small seed circles because
   they are thin protrusions of the polygons.
 
 ## Facts to double-check before presenting
@@ -118,6 +119,6 @@ Screenshots of every stage, the parallax views and the motif cards are saved to
   (`src/gallery/painting.js`, `// VERIFY`).
 - Velázquez's Cross of Santiago: he was admitted to the Order in 1659, so it was added later.
   Who painted it, and whether before or after his death in 1660, is debated, so the blurb only
-  says "later" (`assets/motifs/las-meninas.json`, `verify` field).
+  says "later" (`assets/artworks/las-meninas/motifs.json`, `verify` field).
 - Mari Bárbola as "German-born" and Nicolasito Pertusato as "Italian-born" are the usual
   descriptions; worth a quick check against the Prado's own text.

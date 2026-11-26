@@ -19,6 +19,13 @@ export class InfoCard {
     onLangChange(() => this._render());
   }
 
+  /** Switch to another artwork's motifs. */
+  setMotifs(motifs) {
+    this.motifs = motifs ?? [];
+    this.index = -1; this.dismissed = undefined;
+    this._render();
+  }
+
   /** Show motif i (or hide with -1). A dismissed card stays closed until the reticle leaves it. */
   show(i) {
     if (i === this.dismissed) return;

@@ -8,7 +8,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 
 export class MotifHighlight {
   /**
-   * @param painting  { canvasMesh, width, height }
+   * @param painting  { canvasMesh, width, height } (an Artwork)
    * @param contours  per motif: list of polylines in normalised image coords
    */
   constructor(painting, contours) {
@@ -41,6 +41,12 @@ export class MotifHighlight {
     if (this.index >= 0) this.lines[this.index].visible = false;
     this.index = i;
     if (i >= 0) { this.lines[i].visible = true; this.opacity = 0; }
+  }
+
+  dispose() {
+    this.group.removeFromParent();
+    this.group.traverse((o) => o.geometry?.dispose());
+    this.material.dispose();
   }
 
   update(dt, renderer) {

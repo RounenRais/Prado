@@ -2,10 +2,12 @@
 // Runs the SAME modules the browser uses (src/vision/**), so every derived
 // image is computed from the real painting by classical algorithms.
 //
-//   node tools/build-derived.mjs [--only=kmeans,sketch,layers]
+//   node tools/build-derived.mjs --art=<id> [--only=kmeans,sketch,layers]
 //
-// Outputs to assets/derived/ plus manifest.json (sizes, OpenCV ops, timings)
-// and docs/img/mask-overlay.jpg (visual check of the GrabCut masks).
+// Reads assets/artworks/<id>/{painting.jpg, motifs.json} (default id:
+// las-meninas) and writes assets/artworks/<id>/derived/ plus manifest.json
+// (sizes, OpenCV ops, timings) and docs/img/mask-overlay-<id>.jpg (visual
+// check of the GrabCut masks).
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,8 +19,11 @@ import { sketchStage, SKETCH_OPS } from '../src/vision/stages/sketch.js';
 import { extractLayers, LAYER_OPS } from '../src/vision/layers.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = join(ROOT, 'assets/derived');
+const ART = process.argv.find((a) => a.startsWith('--art='))?.slice(6) ?? 'las-meninas';
+const ART_DIR = `assets/artworks/${ART}`;
+const OUT = join(ROOT, ART_DIR, 'derived');
 const ANALYSIS_SIDE = 2048;
+console.log(`artwork: ${ART}`);
 const onlyArg = process.argv.find((a) => a.startsWith('--only='));
 const only = onlyArg ? new Set(onlyArg.slice(7).split(',')) : null;
 const want = (k) => !only || only.has(k);
@@ -28,7 +33,7 @@ await mkdir(OUT, { recursive: true });
 await mkdir(join(ROOT, 'docs/img'), { recursive: true });
 
 // --- load painting -> analysis-size RGB Mat --------------------------------
-const src = join(ROOT, 'assets/paintings/las-meninas.jpg');
+const src = join(ROOT, ART_DIR, 'painting.jpg');
 const { data, info } = await sharp(src).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 const full = matFromBuffer(cv, data, info.width, info.height, 3);
 const rgb = fitLongSide(cv, full, ANALYSIS_SIDE, cv.INTER_AREA);
@@ -37,7 +42,7 @@ const W = rgb.cols, H = rgb.rows;
 console.log(`analysis image ${W}×${H} (from ${info.width}×${info.height})`);
 
 const manifestPath = join(OUT, 'manifest.json');
-let manifest = { source: 'assets/paintings/las-meninas.jpg', width: W, height: H, files: {} };
+let manifest = { source: `${ART_DIR}/painting.jpg`, width: W, height: H, files: {} };
 try { manifest = { ...JSON.parse(await readFile(manifestPath, 'utf8')), width: W, height: H }; } catch { /* first run */ }
 
 async function save(name, mat, ops, extra = {}, { quality = 90 } = {}) {
@@ -78,7 +83,7 @@ if (want('sketch')) {
 
 // --- Stage 4: layers -------------------------------------------------------
 if (want('layers')) {
-  const motifs = JSON.parse(await readFile(join(ROOT, 'assets/motifs/las-meninas.json'), 'utf8')).motifs;
+  const motifs = JSON.parse(await readFile(join(ROOT, ART_DIR, 'motifs.json'), 'utf8')).motifs;
   const [res, ms] = await timed('layers', () => extractLayers(cv, rgb, motifs,
     (p, msg) => process.stdout.write(`  ${Math.round(p * 100)}% ${msg}        \r`)));
   console.log('\n  report', res.report);
@@ -126,7 +131,7 @@ async function writeOverlay(labels, motifs) {
     return vis;
   });
   await sharp(Buffer.from(out.data), { raw: { width: W, height: H, channels: 3 } })
-    .resize(1024).jpeg({ quality: 85 }).toFile(join(ROOT, 'docs/img/mask-overlay.jpg'));
+    .resize(1024).jpeg({ quality: 85 }).toFile(join(ROOT, `docs/img/mask-overlay-${ART}.jpg`));
   out.delete();
-  console.log('  wrote docs/img/mask-overlay.jpg');
+  console.log(`  wrote docs/img/mask-overlay-${ART}.jpg`);
 }

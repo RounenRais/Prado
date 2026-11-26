@@ -8,12 +8,12 @@ Oil on canvas. Velázquez died in 1660, so the work is in the **public domain** 
 - Source page: https://commons.wikimedia.org/wiki/File:Las_Meninas,_by_Diego_Vel%C3%A1zquez,_from_Prado_in_Google_Earth.jpg
 - Original image credit (per Commons): "The Prado in Google Earth", 7th zoom level.
 - Licence on Commons: **Public domain** (faithful reproduction of a 2D public-domain work, PD-Art).
-- `assets/paintings/las-meninas.jpg` is Wikimedia's own server-side 3840 px downscale of that file:
+- `assets/artworks/las-meninas/painting.jpg` is Wikimedia's own server-side 3840 px downscale of that file:
   https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Las_Meninas,_by_Diego_Vel%C3%A1zquez,_from_Prado_in_Google_Earth.jpg/3840px-Las_Meninas,_by_Diego_Vel%C3%A1zquez,_from_Prado_in_Google_Earth.jpg
-- Fetched with `npm run fetch:painting` (`tools/download-painting.mjs`).
+- Fetched with `npm run fetch:artwork -- las-meninas` (`tools/fetch-artwork.mjs`).
 
 ## Derived images
-Everything in `assets/derived/` is computed from the painting above by classical image-processing
+Everything in `assets/artworks/<id>/derived/` is computed from that artwork's painting by classical image-processing
 algorithms (see `docs/ALGORITHMS.md`). Nothing is hand-painted or AI-generated.
 
 ## Gallery materials

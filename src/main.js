@@ -1,88 +1,60 @@
-// Entry point: loads the painting and the stage images, builds the gallery,
-// wires the time value (slider / wheel / Q-E / head lean) and runs the loop.
+// Entry point: loads the artwork registry, builds the gallery and every
+// artwork, wires the time value (slider / wheel / Q-E / head lean) to the
+// focused artwork and runs the loop.
 import * as THREE from 'three';
 import { createScene } from './gallery/scene.js';
 import { buildRoom, buildLights } from './gallery/room.js';
-import { buildPainting } from './gallery/painting.js';
+import { Artwork } from './gallery/artwork.js';
+import { loadRegistry } from './gallery/registry.js';
 import { GalleryControls } from './gallery/controls.js';
-import { LayerPortal } from './gallery/layerPortal.js';
 import { canvasWeave } from './gallery/proceduralTextures.js';
 import { createHud } from './ui/hud.js';
 import { DebugHud } from './ui/debugHud.js';
 import { TimeSlider } from './ui/slider.js';
 import { loadOpenCV } from './cv/cvLoader.js';
-import { loadStageAssets } from './vision/stageAssets.js';
 import { TimeValue } from './timeline/timeValue.js';
-import { createPaintingMaterial, applyTime } from './timeline/paintingShader.js';
+import { applyTime } from './timeline/paintingShader.js';
 import { segmentAt } from './timeline/transitions.js';
 import { OffAxisCamera } from './gallery/offAxis.js';
 import { HeadTracker, trackerMethodFromURL } from './vision/headTracker.js';
 import { HeadControl } from './vision/headControl.js';
 import { CalibrationOverlay } from './ui/calibrationOverlay.js';
-import { motifContours, labelLookup, motifAt, Dwell } from './vision/motifs.js';
-import { MotifHighlight } from './gallery/motifHighlight.js';
+import { motifAt, Dwell } from './vision/motifs.js';
 import { InfoCard } from './ui/infoCard.js';
-
-export const PAINTING_URL = '/assets/paintings/las-meninas.jpg';
-
-function loadTexture(url) {
-  return new Promise((resolve, reject) => new THREE.TextureLoader().load(url, resolve, undefined, reject));
-}
-
-/** Wrap an image/canvas as a texture. kind: 'color' | 'data' | 'labels'. */
-function makeTexture(image, renderer, kind = 'color') {
-  const tex = image instanceof HTMLCanvasElement ? new THREE.CanvasTexture(image) : new THREE.Texture(image);
-  tex.needsUpdate = true;
-  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  if (kind === 'color') tex.colorSpace = THREE.SRGBColorSpace;
-  if (kind === 'labels') {
-    tex.magFilter = tex.minFilter = THREE.NearestFilter;
-    tex.generateMipmaps = false;
-  }
-  return tex;
-}
 
 async function boot() {
   const hud = createHud(document.getElementById('ui'));
   const { renderer, scene, camera } = createScene(document.getElementById('scene'));
 
   hud.progress(0.05, 'load.painting');
-  const tex = await loadTexture(PAINTING_URL);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const defs = await loadRegistry();
+  const artworks = defs.map((d) => new Artwork(d));
+  await Promise.all(artworks.map((a) => a.loadImage(renderer)));
 
   hud.progress(0.15, 'load.cv');
   const cv = await loadOpenCV();
-  const { stages, manifest } = await loadStageAssets(cv, tex.image,
-    (p, key) => hud.progress(0.2 + 0.6 * p, key));
-  const debugHud = new DebugHud(hud.root, stages);
-  debugHud.setStage(0);
 
-  hud.progress(0.85, 'load.scene');
+  hud.progress(0.2, 'load.scene');
   await new Promise((r) => setTimeout(r, 0)); // let the progress bar paint
   buildRoom(scene);
-  const painting = buildPainting(scene, tex);
-  buildLights(scene, painting.group);
+  for (const a of artworks) a.build(scene);
+  buildLights(scene, artworks[0].group);
 
-  const controls = new GalleryControls(camera, renderer.domElement, painting);
-  debugHud.canToggleWithKey = () => !(controls.mode === 'walk' && controls.locked);
-
-  // --- time travel ---------------------------------------------------------
-  const T = (key, kind) => makeTexture(stages[key].image, renderer, kind);
+  const controls = new GalleryControls(camera, renderer.domElement, artworks);
   const weave = new THREE.CanvasTexture(canvasWeave(1024));
   weave.wrapS = weave.wrapT = THREE.RepeatWrapping;
   weave.colorSpace = THREE.SRGBColorSpace;
-  const portal = new LayerPortal(painting, {
-    background: T('background'), mid: T('mid'), front: T('front'),
-  }, controls.focusDistance);
-  const { material, uniforms } = createPaintingMaterial({
-    today: T('today'), restore: T('restore'),
-    k64: T('kmeans64'), k16: T('kmeans16'), k8: T('kmeans8'), k4: T('kmeans4'),
-    strokes: T('strokes', 'data'), labels: T('labels', 'labels'), weave,
-    aspect: painting.width / painting.height,
-  }, portal.rt.texture);
-  painting.canvasMesh.material.dispose();
-  painting.canvasMesh.material = material;
+
+  const loadStages = (a, onProgress) => a.loadStages({
+    cv, renderer, weave, viewDistance: a.focusPose(camera.fov).distance, onProgress,
+  });
+  // The starting artwork (the one you face) is prepared up front.
+  await loadStages(controls.target, (p, key) => hud.progress(0.2 + 0.65 * p, key));
+  controls.target.activate();
+
+  const debugHud = new DebugHud(hud.root, controls.target.stages);
+  debugHud.setStage(0);
+  debugHud.canToggleWithKey = () => !(controls.mode === 'walk' && controls.locked);
 
   const time = new TimeValue();
   const isFocused = () => controls.mode === 'focus';
@@ -102,45 +74,60 @@ async function boot() {
   });
 
   // --- motifs: label-map hit test, dwell, contour highlight, info card ----
-  const motifs = (await (await fetch('/assets/motifs/las-meninas.json')).json()).motifs;
-  const contours = motifContours(cv, stages.labels.image, motifs.length);
-  const lookup = labelLookup(stages.labels.image);
-  const highlight = new MotifHighlight(painting, contours);
-  const card = new InfoCard(hud.root, motifs);
+  // (all per artwork: the focused one supplies motifs, label map and contours)
+  const card = new InfoCard(hud.root, controls.target.motifs);
   const dwell = new Dwell({ dwell: 1.0 });
   const raycaster = new THREE.Raycaster();
   // Reticle: follows the mouse while it is being used, otherwise sits at the
   // screen centre (the "gaze" point that head motion moves across the painting).
   const pointer = { x: 0, y: 0, lastMove: -Infinity };
   window.addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.lastMove = performance.now(); });
-  const updateMotifs = (dt, focused) => {
+  const updateMotifs = (dt, focused, art) => {
     let id = -1;
     const useMouse = performance.now() - pointer.lastMove < 2500;
     const px = useMouse ? pointer.x : window.innerWidth / 2;
     const py = useMouse ? pointer.y : window.innerHeight / 2;
     if (focused) {
       raycaster.setFromCamera(new THREE.Vector2((px / window.innerWidth) * 2 - 1, -(py / window.innerHeight) * 2 + 1), camera);
-      const hit = raycaster.intersectObject(painting.canvasMesh, false)[0];
-      if (hit?.uv) id = motifAt(lookup, hit.uv.x, hit.uv.y);
+      const hit = raycaster.intersectObject(art.canvasMesh, false)[0];
+      if (hit?.uv) id = motifAt(art.lookup, hit.uv.x, hit.uv.y);
     }
     const st = dwell.update(id, dt);
     const active = focused ? st.active : -1;
     card.show(active);
-    highlight.show(card.index);
-    highlight.update(dt, renderer);
-    uniforms.uHighlightId.value = card.index + 1;
-    uniforms.uHighlightAmt.value = highlight.opacity;
+    art.highlight.show(card.index);
+    art.highlight.update(dt, renderer);
+    art.uniforms.uHighlightId.value = card.index + 1;
+    art.uniforms.uHighlightAmt.value = art.highlight.opacity;
     card.setReticle(px, py, st.progress, st.hover >= 0);
     return st;
   };
 
   const resize = () => {
     const v = renderer.getDrawingBufferSize(new THREE.Vector2());
-    uniforms.uResolution.value.copy(v);
-    portal.setSize(v.x, v.y);
+    for (const a of artworks) {
+      if (a.stagesState !== 'ready') continue;
+      a.uniforms.uResolution.value.copy(v);
+      a.portal.setSize(v.x, v.y);
+    }
   };
   resize();
   window.addEventListener('resize', resize);
+
+  // Switching artworks: only the focused one carries the time-travel material.
+  controls.addEventListener('targetchange', async (e) => {
+    const a = e.detail;
+    for (const o of artworks) if (o !== a) o.deactivate();
+    a.activate();
+    head.setScreenDist(controls.focusDistance);
+    if (a.stagesState !== 'ready') {
+      await loadStages(a);
+      resize();
+    }
+    if (controls.target !== a) return;
+    debugHud.setStages(a.stages);
+    card.setMotifs(a.motifs);
+  });
 
   controls.addEventListener('modechange', (e) => {
     document.body.classList.toggle('focus', e.detail === 'focus');
@@ -162,19 +149,25 @@ async function boot() {
     const dt = Math.min(timer.getDelta(), 0.1);
     controls.update(dt);
     slider.update(dt);
-    const focused = isFocused();
+    const art = controls.target;
+    const ready = art.stagesState === 'ready';
+    const focused = isFocused() && ready;
     const h = head.update(dt, focused);
     if (h.timeDelta) time.nudge(h.timeDelta, 'lean');
     time.update(dt);
-    if (focused) offAxis.apply(controls.focusPose.position, 0, h.eye);
-    else offAxis.release();
-    state.motif = updateMotifs(dt, focused);
-
-    const st = applyTime(uniforms, time.value);
-    state.stage = st;
-    if (st.sceneMix > 0) {
-      portal.setSeparation(st.separation);
-      portal.render(renderer, camera);
+    if (focused) {
+      const fp = controls.focusPose;
+      offAxis.screenDist = fp.distance;
+      offAxis.apply(fp.position, fp.yaw, h.eye);
+    } else offAxis.release();
+    if (ready) {
+      state.motif = updateMotifs(dt, focused, art);
+      const st = applyTime(art.uniforms, time.value);
+      state.stage = st;
+      if (st.sceneMix > 0) {
+        art.portal.setSeparation(st.separation);
+        art.portal.render(renderer, camera);
+      }
     }
     renderer.render(scene, camera);
 
@@ -194,8 +187,16 @@ async function boot() {
 
   // Small debug/test API (used by Playwright).
   window.__prado = {
-    ready: true, scene, camera, renderer, controls, painting, THREE, cv, stages, manifest,
-    debugHud, time, portal, uniforms, state, tracker, head, offAxis, motifs, contours, card, dwell, pointer,
+    ready: true, scene, camera, renderer, controls, artworks, THREE, cv,
+    debugHud, time, state, tracker, head, offAxis, card, dwell, pointer,
+    // the focused artwork and its per-artwork data
+    get painting() { return controls.target; },
+    get stages() { return controls.target.stages; },
+    get manifest() { return controls.target.manifest; },
+    get portal() { return controls.target.portal; },
+    get uniforms() { return controls.target.uniforms; },
+    get motifs() { return controls.target.motifs; },
+    get contours() { return controls.target.contours; },
     /** Jump instantly to time t (tests/screenshots). */
     setTime(t) { time.set(t, 'api'); time.value = time.target; },
   };

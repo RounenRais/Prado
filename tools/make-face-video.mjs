@@ -39,10 +39,10 @@ export function clipPose(t) {
   return { dx: 0, scale: 1 };
 }
 
-const meta = await sharp(join(ROOT, 'assets/paintings/las-meninas.jpg')).metadata();
+const meta = await sharp(join(ROOT, 'assets/artworks/las-meninas/painting.jpg')).metadata();
 const crop = { left: Math.round(0.2 * meta.width), top: Math.round(0.488 * meta.height), width: Math.round(0.09 * meta.width), height: Math.round(0.082 * meta.height) };
 // the painted face is dark: brighten it a little, like a webcam's auto-exposure would
-const head = await sharp(join(ROOT, 'assets/paintings/las-meninas.jpg')).extract(crop).linear(1.7, 12).toBuffer();
+const head = await sharp(join(ROOT, 'assets/artworks/las-meninas/painting.jpg')).extract(crop).linear(1.7, 12).toBuffer();
 
 await mkdir(dirname(OUT), { recursive: true });
 const out = createWriteStream(OUT);

@@ -21,9 +21,7 @@ export class HeadControl extends EventTarget {
   constructor(tracker, { screenDist = 4 } = {}) {
     super();
     this.tracker = tracker;
-    const k = screenDist / VIEW_DIST;
-    this.eyeOpts = { viewDist: VIEW_DIST, gain: 1.3 * k, gainZ: 0.8 * k };
-    this.mouseRange = { x: 0.08 * k, y: 0.05 * k };
+    this.setScreenDist(screenDist);
     this.calibrator = new Calibrator({ duration: 2 });
     this.filter = new OneEuroVector(['x', 'y', 'scale'], { minCutoff: 0.8, beta: 0.4, dCutoff: 1 });
     this.lean = new LeanController();
@@ -40,6 +38,15 @@ export class HeadControl extends EventTarget {
       this.mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
       this.mouse.active = true;
     });
+  }
+
+  /** Rescale head motion for a new virtual screen distance (per artwork). */
+  setScreenDist(screenDist) {
+    if (screenDist === this.screenDist) return;
+    this.screenDist = screenDist;
+    const k = screenDist / VIEW_DIST;
+    this.eyeOpts = { viewDist: VIEW_DIST, gain: 1.3 * k, gainZ: 0.8 * k };
+    this.mouseRange = { x: 0.08 * k, y: 0.05 * k };
   }
 
   get tracking() { return this.calibrator.calibrated && (performance.now() / 1000 - this.lastFaceT) < LOST_AFTER; }

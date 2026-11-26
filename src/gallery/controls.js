@@ -1,12 +1,14 @@
 // Walking controls (WASD + pointer-lock mouse look) and "focus mode".
 //
 // Walk mode : click the canvas to lock the pointer, WASD/arrows to walk.
-// Focus mode: entered automatically when you walk close to the painting
-//             (or press F / double-click). The camera glides to a fixed pose in
-//             front of the painting; time travel and head-parallax are active
-//             here. Leave with Esc, S/↓ or Backspace.
+// Focus mode: entered automatically when you walk close to an artwork and
+//             face it (or press F / double-click). The camera glides to a
+//             fixed pose straight in front of that artwork's wall (any wall
+//             orientation); time travel and head-parallax are active there.
+//             Leave with Esc, S/↓ or Backspace.
 import * as THREE from 'three';
 import { ROOM } from './room.js';
+import { toWallFrame, angleDelta } from './registry.js';
 
 const EYE = 1.6;
 const SPEED = 2.4;            // m/s
@@ -17,13 +19,14 @@ export class GalleryControls extends EventTarget {
   /**
    * @param {THREE.PerspectiveCamera} camera
    * @param {HTMLElement} dom
-   * @param {{center: THREE.Vector3, width: number, height: number}} painting
+   * @param {import('./artwork.js').Artwork[]} artworks (built: center, width, height, yaw, focusPose())
    */
-  constructor(camera, dom, painting) {
+  constructor(camera, dom, artworks) {
     super();
     this.camera = camera;
     this.dom = dom;
-    this.painting = painting;
+    this.artworks = artworks;
+    this.target = artworks[0];  // artwork in (or last in) focus
     this.mode = 'walk';         // 'walk' | 'focus' | 'transition'
     this.yaw = 0; this.pitch = 0;
     this.keys = new Set();
@@ -31,15 +34,6 @@ export class GalleryControls extends EventTarget {
     this.cooldown = 0;          // seconds before auto-focus may trigger again
     this.position = new THREE.Vector3(0, EYE, 2.5);
     this._tween = null;
-
-    // Pose used in focus mode: centred, far enough to frame the whole frame.
-    const vfov = THREE.MathUtils.degToRad(camera.fov);
-    const dist = (painting.height * 1.42) / 2 / Math.tan(vfov / 2);
-    this.focusDistance = dist;
-    this.focusPose = {
-      position: new THREE.Vector3(painting.center.x, painting.center.y, painting.center.z + dist),
-      yaw: 0, pitch: 0,
-    };
 
     dom.addEventListener('click', () => { if (this.mode === 'walk') dom.requestPointerLock?.(); });
     dom.addEventListener('dblclick', () => this.enterFocus());
@@ -63,19 +57,44 @@ export class GalleryControls extends EventTarget {
     this._apply();
   }
 
-  /** Glide to the focus pose. */
-  enterFocus() {
+  /** Pose used in focus mode for the target artwork: centred, framing the whole frame. */
+  get focusPose() { return this.target.focusPose(this.camera.fov); }
+  get focusDistance() { return this.focusPose.distance; }
+
+  /** The artwork the camera is most "at": in front of it, close and facing it. */
+  pickArtwork() {
+    let best = null, bestScore = -Infinity;
+    for (const a of this.artworks) {
+      const f = toWallFrame(this.position, a.center, a.yaw);
+      if (f.along <= 0) continue;
+      const facing = Math.cos(angleDelta(a.yaw, this.yaw));
+      const score = facing * 4 - f.along * 0.3 - Math.abs(f.lateral) / a.width;
+      if (score > bestScore) { bestScore = score; best = a; }
+    }
+    return best ?? this.target;
+  }
+
+  /** Glide to the focus pose of `artwork` (default: the one you are looking at). */
+  enterFocus(artwork = this.pickArtwork()) {
     if (this.mode !== 'walk') return;
     document.exitPointerLock?.();
+    this.setTarget(artwork);
     this._startTween(this.focusPose, 'focus');
+  }
+
+  setTarget(artwork) {
+    if (artwork === this.target) return;
+    this.target = artwork;
+    this.dispatchEvent(new CustomEvent('targetchange', { detail: artwork }));
   }
 
   /** Step back from the painting into walk mode. */
   exitFocus() {
     if (this.mode !== 'focus') return;
+    const fp = this.focusPose;
     const back = {
-      position: this.focusPose.position.clone().add(new THREE.Vector3(0, EYE - this.focusPose.position.y, 1.6)),
-      yaw: 0, pitch: 0,
+      position: fp.position.clone().addScaledVector(this.target.normal, 1.6).setY(EYE),
+      yaw: fp.yaw, pitch: 0,
     };
     this.cooldown = 1.5;
     this._startTween(back, 'walk');
@@ -104,10 +123,11 @@ export class GalleryControls extends EventTarget {
       tw.t = Math.min(1, tw.t + dt / tw.dur);
       const k = tw.t * tw.t * (3 - 2 * tw.t); // smoothstep easing
       this.position.lerpVectors(tw.from.position, tw.to.position, k);
-      this.yaw = THREE.MathUtils.lerp(tw.from.yaw, tw.to.yaw, k);
+      this.yaw = tw.from.yaw + angleDelta(tw.from.yaw, tw.to.yaw) * k;
       this.pitch = THREE.MathUtils.lerp(tw.from.pitch, tw.to.pitch, k);
       if (tw.t >= 1) {
         this._tween = null;
+        this.yaw = tw.to.yaw;
         this.mode = tw.endMode;
         this.dispatchEvent(new CustomEvent('modechange', { detail: this.mode }));
       }
@@ -133,11 +153,14 @@ export class GalleryControls extends EventTarget {
     this.position.z = THREE.MathUtils.clamp(this.position.z, -hd + 0.6, hd);
     this.position.y = EYE;
 
-    // Auto-focus: close to the painting wall, roughly in front of it, facing it.
-    const distToWall = this.position.z - this.painting.center.z;
-    const inFront = Math.abs(this.position.x - this.painting.center.x) < this.painting.width * 0.75;
-    const facing = Math.cos(this.yaw) > 0.7;
-    if (this.cooldown === 0 && distToWall < FOCUS_ENTER_DIST && inFront && facing) this.enterFocus();
+    // Auto-focus: close to an artwork's wall, roughly in front of it, facing it.
+    if (this.cooldown > 0) return;
+    for (const a of this.artworks) {
+      const f = toWallFrame(this.position, a.center, a.yaw);
+      const inFront = f.along > 0 && Math.abs(f.lateral) < a.width * 0.75;
+      const facing = Math.cos(angleDelta(a.yaw, this.yaw)) > 0.7;
+      if (f.along < FOCUS_ENTER_DIST && inFront && facing) { this.enterFocus(a); return; }
+    }
   }
 
   _apply() {

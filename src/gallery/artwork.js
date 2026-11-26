@@ -1,0 +1,234 @@
+// One wall-mounted artwork: canvas mesh, gilded frame, wall plaque, its own
+// 1656-style LayerPortal, lazily loaded stage textures, motifs and the
+// time-travel material. Everything is in the artwork's LOCAL frame (canvas at
+// the group origin, facing local +z), so any wall position/yaw works.
+//
+// Lifecycle:  build(scene)        → plain lit canvas with the painting ("today")
+//             loadStages(cv, …)   → stage images, motifs, portal, time material
+//             activate()/deactivate() → swap time material ↔ plain material
+//             disposeStages()     → free GPU memory again (LRU in the manager)
+import * as THREE from 'three';
+import { gildingBump, labelTexture } from './proceduralTextures.js';
+import { loadTexture, makeTexture } from './textures.js';
+import { artworkUrl, wallNormal, focusDistance } from './registry.js';
+import { LayerPortal } from './layerPortal.js';
+import { MotifHighlight } from './motifHighlight.js';
+import { loadStageAssets } from '../vision/stageAssets.js';
+import { motifContours, labelLookup } from '../vision/motifs.js';
+import { createPaintingMaterial } from '../timeline/paintingShader.js';
+import { getLang } from '../ui/i18n.js';
+
+export class Artwork {
+  /** @param def entry of assets/artworks.json */
+  constructor(def) {
+    this.def = def;
+    this.id = def.id;
+    this.yaw = def.wall.yaw ?? 0;
+    this.stagesState = 'none';   // 'none' | 'loading' | 'ready'
+    this.active = false;
+    this.lastUsed = 0;
+  }
+
+  url(file) { return artworkUrl(this.id, file); }
+
+  /** Localised display title (tr/en). */
+  title(lang = getLang()) { return this.def.title[lang] ?? this.def.title.en; }
+
+  /** Load the reproduction as a texture (sRGB, anisotropic). */
+  async loadImage(renderer) {
+    const tex = await loadTexture(this.url('painting.jpg'));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    this.texture = tex;
+    return tex;
+  }
+
+  /** Build the group (canvas + stretcher + frame + plaque) and add it to `scene`. */
+  build(scene) {
+    const group = new THREE.Group();
+    group.name = `artwork-${this.id}`;
+    group.position.fromArray(this.def.wall.position);
+    group.rotation.y = this.yaw;
+
+    // Height = real height; width follows the image's own aspect ratio so the
+    // picture is never stretched (the reported ratio can be checked in tests).
+    const img = this.texture.image;
+    const h = this.def.size_cm.h / 100, w = h * (img.width / img.height);
+    this.width = w; this.height = h;
+
+    this.plainMaterial = new THREE.MeshStandardMaterial({ map: this.texture, roughness: 0.9, metalness: 0, envMapIntensity: 0 });
+    const canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), this.plainMaterial);
+    canvasMesh.name = 'paintingCanvas';
+    canvasMesh.receiveShadow = true;
+    canvasMesh.userData.artwork = this;
+    group.add(canvasMesh);
+
+    // Stretcher depth behind the canvas (visible from oblique angles).
+    const back = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x1b1410, roughness: 0.9 }));
+    back.position.z = -0.026;
+    group.add(back);
+    group.add(buildFrame(w, h));
+
+    const label = buildLabel(this.def);
+    label.position.set(w / 2 + 0.75, 1.45 - this.def.wall.position[1], 0);
+    group.add(label);
+
+    scene.add(group);
+    group.updateMatrixWorld(true);
+    this.group = group;
+    this.canvasMesh = canvasMesh;
+    this.center = group.getWorldPosition(new THREE.Vector3());
+    const n = wallNormal(this.yaw);
+    this.normal = new THREE.Vector3(n.x, n.y, n.z);
+    return group;
+  }
+
+  /** Camera pose that frames the whole frame, straight in front of the canvas. */
+  focusPose(fovDeg) {
+    const dist = focusDistance(this.height, fovDeg);
+    return {
+      distance: dist,
+      position: this.center.clone().addScaledVector(this.normal, dist),
+      yaw: this.yaw, pitch: 0,
+    };
+  }
+
+  /**
+   * Load the stage images (live CLAHE/restore + precomputed derived files),
+   * motifs, contours and build the portal + time material. Idempotent.
+   */
+  async loadStages({ cv, renderer, weave, viewDistance, onProgress = () => {} }) {
+    if (this.stagesState === 'ready') return;
+    if (this._loading) return this._loading;
+    this.stagesState = 'loading';
+    this._loading = (async () => {
+      const { stages, manifest } = await loadStageAssets(cv, this.texture.image, onProgress, this.url('derived/'));
+      const motifsDoc = await (await fetch(this.url('motifs.json'))).json();
+      this.stages = stages;
+      this.manifest = manifest;
+      this.motifs = motifsDoc.motifs;
+      this.motifsDoc = motifsDoc;
+      this.contours = motifContours(cv, stages.labels.image, this.motifs.length);
+      this.lookup = labelLookup(stages.labels.image);
+
+      const T = (key, kind) => makeTexture(stages[key].image, renderer, kind);
+      this.portal = new LayerPortal(this, {
+        background: T('background'), mid: T('mid'), front: T('front'),
+      }, viewDistance, this.def.dive?.depths);
+      const { material, uniforms } = createPaintingMaterial({
+        today: T('today'), restore: T('restore'),
+        k64: T('kmeans64'), k16: T('kmeans16'), k8: T('kmeans8'), k4: T('kmeans4'),
+        strokes: T('strokes', 'data'), labels: T('labels', 'labels'), weave,
+        aspect: this.width / this.height,
+      }, this.portal.rt.texture);
+      this.timeMaterial = material;
+      this.uniforms = uniforms;
+      this.highlight = new MotifHighlight(this, this.contours);
+      this.stagesState = 'ready';
+      this._loading = null;
+      if (this.active) this.canvasMesh.material = this.timeMaterial;
+    })();
+    return this._loading;
+  }
+
+  /** Use the time-travel material (only the focused artwork does). */
+  activate() {
+    this.active = true;
+    this.lastUsed = performance.now();
+    if (this.stagesState === 'ready') this.canvasMesh.material = this.timeMaterial;
+  }
+
+  deactivate() {
+    this.active = false;
+    this.canvasMesh.material = this.plainMaterial;
+    this.highlight?.show(-1);
+  }
+
+  /** Free stage textures, portal and time material (keeps the plain canvas). */
+  disposeStages() {
+    if (this.stagesState !== 'ready') return;
+    this.deactivate();
+    const seen = new Set();
+    for (const u of Object.values(this.uniforms)) {
+      const v = u.value;
+      if (v?.isTexture && v !== this.uniforms.uWeave.value && !seen.has(v)) { seen.add(v); v.dispose(); }
+    }
+    this.timeMaterial.dispose();
+    this.portal.dispose();
+    this.highlight.dispose();
+    this.stages = this.timeMaterial = this.uniforms = this.portal = this.highlight = null;
+    this.stagesState = 'none';
+  }
+}
+
+/**
+ * A gilded frame: an outer moulding (rectangle with a rectangular hole,
+ * extruded with a rounded bevel) plus a thin darker inner slip.
+ */
+function buildFrame(w, h) {
+  const frame = new THREE.Group();
+  const bump = gildingBump();
+  const gold = new THREE.MeshStandardMaterial({
+    color: 0x9c7a3c, metalness: 0.9, roughness: 0.42, bumpMap: bump, bumpScale: 0.06,
+  });
+  const slipGold = new THREE.MeshStandardMaterial({ color: 0x6e5428, metalness: 0.7, roughness: 0.5 });
+
+  const ring = (iw, ih, border, depth, bevel, mat) => {
+    const ow = iw + 2 * border, oh = ih + 2 * border;
+    const shape = new THREE.Shape();
+    shape.moveTo(-ow / 2, -oh / 2); shape.lineTo(ow / 2, -oh / 2);
+    shape.lineTo(ow / 2, oh / 2); shape.lineTo(-ow / 2, oh / 2); shape.closePath();
+    const hole = new THREE.Path();
+    hole.moveTo(-iw / 2, -ih / 2); hole.lineTo(-iw / 2, ih / 2);
+    hole.lineTo(iw / 2, ih / 2); hole.lineTo(iw / 2, -ih / 2); hole.closePath();
+    shape.holes.push(hole);
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel,
+      bevelSegments: 4, curveSegments: 4,
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = true; m.receiveShadow = true;
+    return m;
+  };
+
+  const slip = ring(w - 0.004, h - 0.004, 0.035, 0.02, 0.006, slipGold);
+  slip.position.z = -0.01;
+  frame.add(slip);
+  const outer = ring(w + 0.07, h + 0.07, 0.2, 0.07, 0.025, gold);
+  outer.position.z = -0.03;
+  frame.add(outer);
+  const lip = ring(w + 0.47, h + 0.47, 0.035, 0.035, 0.012, gold);
+  lip.position.z = -0.03;
+  frame.add(lip);
+  frame.name = 'frame';
+  return frame;
+}
+
+/** Format centimetres the Spanish way (decimal comma), as on Prado labels. */
+export const cm = (v) => String(v).replace('.', ',');
+
+/** Wall plaque text lines from the registry entry (Spanish, like the Prado's labels). */
+export function labelLines(def) {
+  const lines = [
+    { text: `${def.artist} (${def.artist_life})`, font: '600 54px Georgia, serif', gap: 80 },
+    { text: def.title.es, font: 'italic 76px Georgia, serif', gap: 64 },
+  ];
+  if (def.subtitle?.es) lines.push({ text: def.subtitle.es, font: '40px Georgia, serif', gap: 70 });
+  lines.push(
+    { text: `${def.date} · ${def.medium.es} · ${cm(def.size_cm.h)} × ${cm(def.size_cm.w)} cm`, font: '36px Georgia, serif', gap: 56 },
+    { text: `Museo Nacional del Prado, ${def.inventory}`, font: '32px Georgia, serif', color: '#6b5f55' },
+  );
+  return lines;
+}
+
+function buildLabel(def) {
+  const tex = labelTexture(labelLines(def));
+  const plaque = new THREE.Mesh(
+    new THREE.BoxGeometry(0.42, 0.21, 0.01),
+    [null, null, null, null, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }), null]
+      .map((m) => m || new THREE.MeshStandardMaterial({ color: 0xd8d0c0 })),
+  );
+  plaque.name = 'label';
+  return plaque;
+}
