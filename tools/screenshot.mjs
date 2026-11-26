@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 
 const [outDir = 'tests/e2e/__screens__', ...snippets] = process.argv.slice(2);
-const url = process.env.APP_URL || 'http://localhost:5174/';
+const url = process.env.APP_URL || 'http://localhost:5173/';
 await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch({
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
