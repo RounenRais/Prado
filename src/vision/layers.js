@@ -241,6 +241,18 @@ export function inpaintBackground(cv, rgb, holeMask) {
 }
 
 /**
+ * Replace an m-pixel border by a reflection of the image interior
+ * (crop + copyMakeBorder(BORDER_REFLECT_101)). Returns a new Mat.
+ */
+export function reflectBorder(cv, src, m) {
+  const inner = src.roi(new cv.Rect(m, m, src.cols - 2 * m, src.rows - 2 * m));
+  const out = new cv.Mat();
+  cv.copyMakeBorder(inner, out, m, m, m, m, cv.BORDER_REFLECT_101);
+  inner.delete();
+  return out;
+}
+
+/**
  * Full layer pipeline.
  * @param motifs array from las-meninas.json
  * @param onProgress optional (fraction, message)
@@ -295,7 +307,11 @@ export function extractLayers(cv, rgb, motifs, onProgress = () => {}) {
     cv.bitwise_or(layerMasks[0], layerMasks[1], holes);
     const kd = track(ellipse(cv, 21));
     cv.dilate(holes, holes, kd); // cover feathered edges + colour halos
-    const background = keep(inpaintBackground(cv, rgb, holes));
+    const filled = track(inpaintBackground(cv, rgb, holes));
+    // The plate is shown with mirrored overscan inside the dive: replace the
+    // outermost pixels (scan edge, frame shadow) by a reflection of the
+    // interior so the mirror seam is invisible.
+    const background = keep(reflectBorder(cv, filled, Math.max(2, Math.round(0.004 * Math.max(W, H)))));
 
     onProgress(1, 'done');
     return { front, mid, background, labels, report };

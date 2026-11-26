@@ -2,7 +2,7 @@
 // Runs the SAME modules the browser uses (src/vision/**), so every derived
 // image is computed from the real painting by classical algorithms.
 //
-//   node tools/build-derived.mjs --art=<id> [--only=kmeans,sketch,layers]
+//   node tools/build-derived.mjs --art=<id> [--only=kmeans,sketch,layers,light]
 //
 // Reads assets/artworks/<id>/{painting.jpg, motifs.json} (default id:
 // las-meninas) and writes assets/artworks/<id>/derived/ plus manifest.json
@@ -17,6 +17,7 @@ import { scope, matFromBuffer, fitLongSide } from '../src/cv/matUtils.js';
 import { quantize, KMEANS_LEVELS, kmeansOps } from '../src/vision/stages/kmeans.js';
 import { sketchStage, SKETCH_OPS } from '../src/vision/stages/sketch.js';
 import { extractLayers, LAYER_OPS } from '../src/vision/layers.js';
+import { findLightSource, LIGHT_OPS } from '../src/vision/lightSource.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ART = process.argv.find((a) => a.startsWith('--art='))?.slice(6) ?? 'las-meninas';
@@ -89,11 +90,26 @@ if (want('layers')) {
   console.log('\n  report', res.report);
   await save('layer_front.png', res.front, LAYER_OPS.slice(0, 6), { ms, report: res.report.filter((r) => r.layer === 0) });
   await save('layer_mid.png', res.mid, LAYER_OPS.slice(0, 6), { report: res.report.filter((r) => r.layer === 1) });
-  await save('background.jpg', res.background, ['bitwise_or (union of layer masks)', 'dilate', 'pyrDown/pyrUp push-pull (normalised convolution)', 'inpaint(INPAINT_TELEA) seam band'], {}, { quality: 92 });
+  await save('background.jpg', res.background, ['bitwise_or (union of layer masks)', 'dilate', 'pyrDown/pyrUp push-pull (normalised convolution)', 'inpaint(INPAINT_TELEA) seam band', 'copyMakeBorder(BORDER_REFLECT_101) (scan edge → reflected interior)'], {}, { quality: 92 });
   await save('labels.png', res.labels, ['grabCut / fillPoly per motif', 'setTo(label, mask)'],
     { encoding: 'pixel value = motif index + 1 (0 = none), index into motifs[]' });
   await writeOverlay(res.labels, motifs);
   res.front.delete(); res.mid.delete(); res.background.delete(); res.labels.delete();
+}
+
+// --- light source (god-ray origin inside the painting) -----------------------
+if (want('light')) {
+  const motifs = JSON.parse(await readFile(join(ROOT, ART_DIR, 'motifs.json'), 'utf8')).motifs;
+  const lab = await sharp(join(OUT, 'labels.png')).resize(W, H, { kernel: 'nearest' }).extractChannel(0).raw().toBuffer();
+  // figures cannot be the light source, except motifs marked emits_light (a lantern)
+  const allowBuf = new Uint8Array(lab.length);
+  for (let i = 0; i < lab.length; i++) { const m = motifs[lab[i] - 1]; allowBuf[i] = !m || (m.layer ?? 2) === 2 || m.emits_light ? 255 : 0; }
+  const allow = matFromBuffer(cv, allowBuf, W, H, 1);
+  const [light, ms] = await timed('light source', () => findLightSource(cv, rgb, { allow }));
+  allow.delete();
+  // A dim 'brightest region' (Saturn's black background) is not a light: no god rays.
+  manifest.light = { ...light, strength: Math.max(0, Math.min(1, (light.mean - 90) / 90)), ops: LIGHT_OPS, ms };
+  console.log('  light', JSON.stringify(manifest.light));
 }
 
 await writeFile(manifestPath, JSON.stringify(manifest, null, 2));

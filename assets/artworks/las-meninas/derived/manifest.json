@@ -112,7 +112,7 @@
       "width": 1779,
       "height": 2048,
       "channels": 4,
-      "ms": 16138,
+      "ms": 66168,
       "report": [
         {
           "id": "infanta",
@@ -190,7 +190,8 @@
         "bitwise_or (union of layer masks)",
         "dilate",
         "pyrDown/pyrUp push-pull (normalised convolution)",
-        "inpaint(INPAINT_TELEA) seam band"
+        "inpaint(INPAINT_TELEA) seam band",
+        "copyMakeBorder(BORDER_REFLECT_101) (scan edge → reflected interior)"
       ],
       "width": 1779,
       "height": 2048,
@@ -206,5 +207,25 @@
       "channels": 1,
       "encoding": "pixel value = motif index + 1 (0 = none), index into motifs[]"
     }
+  },
+  "light": {
+    "x": 0.5673184110413165,
+    "y": 0.5463674950787402,
+    "area": 0.0005574087078651685,
+    "threshold": 154,
+    "mean": 179.38582677165354,
+    "components": 2,
+    "strength": 0.9931758530183726,
+    "ops": [
+      "cvtColor(RGB→GRAY)",
+      "GaussianBlur(σ ≈ 0.4 % of width)",
+      "setTo(0, figure masks)",
+      "threshold(top 1.5 % luminance)",
+      "morphologyEx(OPEN, CLOSE)",
+      "connectedComponentsWithStats",
+      "mean (brightest region)",
+      "moments (centroid)"
+    ],
+    "ms": 129
   }
 }

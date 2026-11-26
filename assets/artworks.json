@@ -1,5 +1,5 @@
 {
-  "_comment": "Artwork registry. The wall plaque uses the Spanish fields (es), like the Prado's own labels; the UI uses tr/en. One folder per artwork in assets/artworks/<id>/ (painting.jpg, motifs.json, derived/). size_cm = real H x W used for true-scale display. wall: centre of the canvas in hall coordinates (metres) and yaw (radians; 0 = canvas faces +z). light: optional {intensity (×), color} of its spotlight. dive.mode: 'tip' (Tour Into the Picture room) or 'multiplane'. dive.depths: layer depth behind the picture plane in metres at full separation (negative = in front). Fields with verify:true still need checking against museodelprado.es.",
+  "_comment": "Artwork registry. The wall plaque uses the Spanish fields (es), like the Prado's own labels; the UI uses tr/en. One folder per artwork in assets/artworks/<id>/ (painting.jpg, motifs.json, derived/). size_cm = real H x W used for true-scale display. wall: centre of the canvas in hall coordinates (metres) and yaw (radians; 0 = canvas faces +z). light: optional {intensity (×), color} of its spotlight. dive.mode: 'tip' (Tour Into the Picture room) or 'multiplane'. dive.focus: [x, y] point of interest the camera drifts toward inside the painting. dive.depths: layer depth behind the picture plane in metres at full separation (negative = in front). Fields with verify:true still need checking against museodelprado.es.",
   "artworks": [
     {
       "id": "las-meninas",
@@ -48,7 +48,11 @@
           "background": 2.4,
           "mid": 0.8,
           "front": -0.12
-        }
+        },
+        "focus": [
+          0.5,
+          0.62
+        ]
       },
       "inventory_source": "Wikidata Q208758 (P217, collection Museo del Prado)"
     },
@@ -101,7 +105,11 @@
           "background": 2.4,
           "mid": 0.8,
           "front": -0.12
-        }
+        },
+        "focus": [
+          0.45,
+          0.55
+        ]
       }
     },
     {
@@ -152,7 +160,11 @@
           "background": 2.4,
           "mid": 0.8,
           "front": -0.12
-        }
+        },
+        "focus": [
+          0.5,
+          0.55
+        ]
       }
     },
     {
@@ -206,7 +218,11 @@
           "background": 2.4,
           "mid": 0.8,
           "front": -0.12
-        }
+        },
+        "focus": [
+          0.48,
+          0.28
+        ]
       },
       "light": {
         "intensity": 0.32,

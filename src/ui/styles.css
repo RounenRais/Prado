@@ -120,3 +120,20 @@ body.focus .minimap:hover { opacity: 1; }
 .art-loading.on { opacity: 1; }
 .art-loading .bar { width: 120px; height: 3px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
 .art-loading .fill { height: 100%; width: 0; background: var(--gold); transition: width 0.2s; }
+
+/* --- dive into the painting ----------------------------------------------- */
+.dive-enter { position: absolute; left: 50%; bottom: 126px; transform: translateX(-50%); font: 600 18px var(--serif); letter-spacing: 0.02em; color: #1a1208; background: linear-gradient(180deg, #e8c77f, #c9a45c); border: 0; border-radius: 999px; padding: 12px 26px; cursor: pointer; box-shadow: 0 0 0 0 rgba(232, 199, 127, 0.6); animation: divePulse 1.8s ease-out infinite; }
+.dive-enter:hover { filter: brightness(1.08); }
+@keyframes divePulse { 0% { box-shadow: 0 0 0 0 rgba(232, 199, 127, 0.55); } 100% { box-shadow: 0 0 0 18px rgba(232, 199, 127, 0); } }
+.dive-back { position: absolute; left: 16px; top: 64px; font: 600 13px var(--sans); color: var(--ink); background: var(--panel); border: 1px solid rgba(201, 164, 92, 0.5); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+.dive-auto { position: absolute; right: 16px; bottom: 126px; }
+.dive-inside { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); font: italic 15px var(--serif); color: rgba(244, 236, 220, 0.75); text-shadow: 0 1px 6px #000; white-space: nowrap; }
+.dive-caption { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); text-align: center; background: rgba(12, 9, 7, 0.62); border: 1px solid rgba(201, 164, 92, 0.35); border-radius: 12px; padding: 14px 22px; max-width: min(560px, calc(100vw - 32px)); }
+.dive-caption.pop { animation: capPop 0.5s ease-out; }
+@keyframes capPop { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.dive-caption .cap-title { font: 600 24px var(--serif); color: var(--ink); }
+.dive-caption .cap-desc { font-size: 14px; color: var(--ink-dim); margin-top: 4px; }
+.dive-caption .cap-keys { font-size: 11px; color: #8d8172; margin-top: 8px; }
+.dive-ui [hidden] { display: none !important; }
+body.diving .timebar, body.diving .minimap, body.diving .info-card, body.diving .reticle { opacity: 0 !important; pointer-events: none !important; }
+@media (max-width: 560px) { .dive-enter { bottom: 150px; font-size: 16px; } .dive-auto { bottom: 150px; } }

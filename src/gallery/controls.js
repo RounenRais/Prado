@@ -49,6 +49,7 @@ export class GalleryControls extends EventTarget {
     window.addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement) return;
       this.keys.add(e.code);
+      if (this.exitBlocked?.()) return;           // the dive / auto journey own Esc, Backspace and Space
       if (e.code === 'KeyF') this.mode === 'focus' ? this.exitFocus() : this.enterFocus();
       if (this.mode === 'focus' && ['Escape', 'KeyS', 'ArrowDown', 'Backspace'].includes(e.code)) this.exitFocus();
     });
@@ -57,8 +58,11 @@ export class GalleryControls extends EventTarget {
     this._apply();
   }
 
+  /** Gallery field of view (the dive temporarily changes camera.fov). */
+  get fov() { return this.galleryFov ?? this.camera.fov; }
+
   /** Pose used in focus mode for the target artwork: centred, framing the whole frame. */
-  get focusPose() { return this.target.focusPose(this.camera.fov); }
+  get focusPose() { return this.target.focusPose(this.fov); }
   get focusDistance() { return this.focusPose.distance; }
 
   /** The artwork the camera is most "at": in front of it, close and facing it. */
@@ -106,7 +110,7 @@ export class GalleryControls extends EventTarget {
    */
   teleportTo(artwork) {
     if (this.mode === 'transition') this._tween = null;
-    const fp = artwork.focusPose(this.camera.fov);
+    const fp = artwork.focusPose(this.fov);
     const p = fp.position.clone().addScaledVector(artwork.normal, 1.0);
     const c = clampToHall(p.x, p.z, MARGIN);
     this.mode = 'walk';
@@ -173,7 +177,7 @@ export class GalleryControls extends EventTarget {
       const f = toWallFrame(this.position, a.center, a.yaw);
       const inFront = f.along > 0 && Math.abs(f.lateral) < a.width * 0.75;
       const facing = Math.cos(angleDelta(a.yaw, this.yaw)) > 0.7;
-      if (f.along < Math.min(FOCUS_ENTER_DIST, a.focusPose(this.camera.fov).distance + 0.6) && inFront && facing) { this.enterFocus(a); return; }
+      if (f.along < Math.min(FOCUS_ENTER_DIST, a.focusPose(this.fov).distance + 0.6) && inFront && facing) { this.enterFocus(a); return; }
     }
   }
 

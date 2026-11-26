@@ -1,5 +1,5 @@
 {
- "_comment": "Polygons are rough hand-placed outlines in normalised [0..1] image coordinates (x right, y down), placed by inspecting the painting with a coordinate grid. They only INITIALISE cv.grabCut; the final masks are computed. layer: 0 = foreground, 1 = middle ground, 2 = stays in the background plate (polygon only). seeds: sure-foreground circles [x, y, r] (r as a fraction of image width). verify:true marks statements to double-check before presenting (verify_note says what).",
+ "_comment": "Polygons are rough hand-placed outlines in normalised [0..1] image coordinates (x right, y down), placed by inspecting the painting with a coordinate grid. They only INITIALISE cv.grabCut; the final masks are computed. layer: 0 = foreground, 1 = middle ground, 2 = stays in the background plate (polygon only). seeds: sure-foreground circles [x, y, r] (r as a fraction of image width). verify:true marks statements to double-check before presenting (verify_note says what). emits_light: the motif is a light source (may be chosen as the god-ray origin even though it is a figure layer).",
  "painting": {
   "title": "El 3 de mayo de 1808 en Madrid (Los fusilamientos)",
   "artist": "Francisco de Goya",
@@ -306,7 +306,8 @@
     ]
    ],
    "blurb_tr": "Yere bırakılmış büyük, kare bir fener sahnenin tek ışık kaynağıdır: kurbanları parlak biçimde aydınlatır, askerleri gölgede bırakır.",
-   "blurb_en": "A large square lantern set on the ground is the only light in the scene: it floods the victims with light and leaves the soldiers in shadow."
+   "blurb_en": "A large square lantern set on the ground is the only light in the scene: it floods the victims with light and leaves the soldiers in shadow.",
+   "emits_light": true
   },
   {
    "id": "the-dead",

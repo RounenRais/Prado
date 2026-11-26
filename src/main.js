@@ -24,6 +24,11 @@ import { HeadControl } from './vision/headControl.js';
 import { CalibrationOverlay } from './ui/calibrationOverlay.js';
 import { motifAt, Dwell } from './vision/motifs.js';
 import { InfoCard } from './ui/infoCard.js';
+import { DiveValue } from './dive/diveValue.js';
+import { DiveDirector } from './dive/diveDirector.js';
+import { AutoJourney } from './dive/autoJourney.js';
+import { DiveUi } from './ui/diveUi.js';
+import { STAGES } from './timeline/transitions.js';
 
 addStrings({
   tr: { 'load.artwork': 'Eser hazırlanıyor' },
@@ -33,6 +38,7 @@ addStrings({
 async function boot() {
   const hud = createHud(document.getElementById('ui'));
   const { renderer, scene, camera } = createScene(document.getElementById('scene'));
+  const GALLERY_FOV = camera.fov;   // the dive changes camera.fov; geometry always uses this
 
   hud.progress(0.05, 'load.painting');
   const defs = await loadRegistry();
@@ -54,7 +60,7 @@ async function boot() {
   weave.colorSpace = THREE.SRGBColorSpace;
 
   const loadStages = (a, onProgress) => a.loadStages({
-    cv, renderer, weave, viewDistance: a.focusPose(camera.fov).distance, onProgress,
+    cv, renderer, weave, viewDistance: a.focusPose(GALLERY_FOV).distance, onProgress,
   });
   // Stage textures stay resident for the two most recently focused artworks
   // (LRU of 2); the others fall back to their plain 'today' canvas.
@@ -62,7 +68,7 @@ async function boot() {
   const evict = () => {
     const ready = artworks.filter((o) => o.stagesState === 'ready' && o !== controls.target)
       .sort((x, y) => y.lastUsed - x.lastUsed);
-    for (const o of ready.slice(KEEP - 1)) o.disposeStages();
+    for (const o of ready.slice(KEEP - 1)) { director.release(o); o.disposeStages(); }
   };
   const pill = document.createElement('div');
   pill.className = 'art-loading';
@@ -83,7 +89,9 @@ async function boot() {
 
   const time = new TimeValue();
   const isFocused = () => controls.mode === 'focus';
-  const slider = new TimeSlider(hud.root, time, isFocused);
+  const dive = new DiveValue({ duration: 6 });
+  const journey = new AutoJourney();
+  const slider = new TimeSlider(hud.root, time, () => isFocused() && !dive.active && !journey.active);
   slider.setPeriod(controls.target.def.dive?.label_year ?? controls.target.def.date);
 
   // --- head tracking (optional; mouse parallax + slider work without it) ---
@@ -97,6 +105,49 @@ async function boot() {
     const { box, ms } = e.detail;
     debugHud.lastFace = box;
     debugHud.trackerMs = ms;
+  });
+
+  // --- dive into the painting + auto journey ---------------------------------
+  const director = new DiveDirector({ renderer, camera, scene, lights, offAxis, galleryFov: GALLERY_FOV });
+  const diveUi = new DiveUi(hud.root);
+  const periodOf = (a) => a.def.dive?.label_year ?? a.def.date;
+  diveUi.setYear(periodOf(controls.target));
+  controls.galleryFov = GALLERY_FOV;
+  controls.exitBlocked = () => dive.active || journey.active;
+  let returnToToday = false, pendingJourney = false;
+  const canEnter = () => isFocused() && controls.target.stagesState === 'ready' && time.value >= 0.98;
+  const enterDive = () => { if (canEnter() && !dive.active) { returnToToday = false; dive.play(1); } };
+  const backToToday = () => { if (dive.active) { returnToToday = true; dive.play(0); } };
+  const startJourney = () => {
+    if (dive.active) return;
+    if (!isFocused()) { pendingJourney = true; controls.enterFocus(); return; }
+    time.set(0, 'auto'); time.value = 0;
+    journey.start();
+  };
+  dive.addEventListener('done', (e) => {
+    if (e.detail === 0 && returnToToday) { returnToToday = false; time.set(0, 'ui'); }
+  });
+  journey.addEventListener('caption', (e) => {
+    const id = STAGES[e.detail].id;
+    const title = id === 'scene1656' ? String(periodOf(controls.target)) : t(`stage.${id}`);
+    diveUi.showCaption(title, t(`stage.${id}.d`));
+  });
+  journey.addEventListener('end', (e) => {
+    if (e.detail === 'dive') { time.set(1, 'auto'); time.value = 1; enterDive(); }
+  });
+  diveUi.addEventListener('enter', enterDive);
+  diveUi.addEventListener('back', backToToday);
+  diveUi.addEventListener('auto', startJourney);
+  window.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement && e.target.type !== 'range') return;
+    if (e.code === 'KeyJ') startJourney();
+    else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') {
+      if (journey.active) { journey.skip(); e.preventDefault(); }
+      else if (canEnter() && !dive.active) { enterDive(); e.preventDefault(); }
+    } else if (e.code === 'Escape' || e.code === 'Backspace') {
+      if (journey.active) journey.cancel();
+      else if (dive.active) backToToday();
+    }
   });
 
   // --- motifs: label-map hit test, dwell, contour highlight, info card ----
@@ -136,6 +187,7 @@ async function boot() {
       a.uniforms.uResolution.value.copy(v);
       a.portal.setSize(v.x, v.y);
     }
+    director.setSize(v.x, v.y);
   };
   resize();
   window.addEventListener('resize', resize);
@@ -143,6 +195,9 @@ async function boot() {
   // Switching artworks: only the focused one carries the time-travel material.
   controls.addEventListener('targetchange', async (e) => {
     const a = e.detail;
+    if (dive.active || director.state) { dive.set(0); for (const o of artworks) director.reset(o); }
+    journey.cancel();
+    diveUi.setYear(periodOf(a));
     for (const o of artworks) if (o !== a) o.deactivate();
     a.activate();
     time.set(0, 'api'); time.value = 0;   // every artwork starts 'today'
@@ -187,24 +242,43 @@ async function boot() {
     minimap.update(controls.position.x, controls.position.z, controls.yaw, controls.mode === 'walk' ? -1 : artworks.indexOf(art));
     const ready = art.stagesState === 'ready';
     const focused = isFocused() && ready;
+    if (pendingJourney && focused) { pendingJourney = false; startJourney(); }
     const h = head.update(dt, focused);
-    if (h.timeDelta) time.nudge(h.timeDelta, 'lean');
+    const jt = journey.update(dt);
+    if (jt !== null) time.set(jt, 'auto');
+    else if (h.timeDelta && !dive.active) time.nudge(h.timeDelta, 'lean');
     time.update(dt);
-    if (focused) {
-      const fp = controls.focusPose;
-      offAxis.screenDist = fp.distance;
-      offAxis.apply(fp.position, fp.yaw, h.eye);
-    } else offAxis.release();
-    if (ready) {
-      state.motif = updateMotifs(dt, focused, art);
-      const st = applyTime(art.uniforms, time.value);
-      state.stage = st;
-      if (st.sceneMix > 0) {
-        art.portal.setSeparation(st.separation);
-        art.portal.render(renderer, camera);
+    dive.update(dt);
+    const diving = focused && dive.active;
+    document.body.classList.toggle('diving', diving || journey.active);
+    diveUi.update({
+      focused, canEnter: canEnter(), diving, inside: diving && director.state?.inside, journey: journey.active,
+    });
+    state.dive = dive.value;
+    if (diving) {
+      // --- the cinematic: camera, lights, layers and atmosphere by the director
+      updateMotifs(dt, false, art);
+      state.stage = applyTime(art.uniforms, time.value);
+      director.update(dt, art, dive.value, h.eye);
+      director.render(art);
+    } else {
+      if (director.state) director.reset(art);
+      if (focused) {
+        const fp = controls.focusPose;
+        offAxis.screenDist = fp.distance;
+        offAxis.apply(fp.position, fp.yaw, h.eye);
+      } else offAxis.release();
+      if (ready) {
+        state.motif = updateMotifs(dt, focused, art);
+        const st = applyTime(art.uniforms, time.value);
+        state.stage = st;
+        if (st.sceneMix > 0) {
+          art.portal.setSeparation(st.separation);
+          art.portal.render(renderer, camera);
+        }
       }
+      renderer.render(scene, camera);
     }
-    renderer.render(scene, camera);
 
     debugHud.setStage(segmentAt(time.value).nearest);
     debugHud.tick();
@@ -232,8 +306,11 @@ async function boot() {
     get uniforms() { return controls.target.uniforms; },
     get motifs() { return controls.target.motifs; },
     get contours() { return controls.target.contours; },
+    dive, journey, director, diveUi,
     /** Jump instantly to time t (tests/screenshots). */
     setTime(t) { time.set(t, 'api'); time.value = time.target; },
+    /** Jump instantly to dive value d (tests/screenshots; needs focus and t = 1). */
+    setDive(d) { dive.set(d); },
   };
 }
 

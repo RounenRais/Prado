@@ -11,6 +11,28 @@ import * as THREE from 'three';
 export const LAYER_DEPTHS = { background: 2.4, mid: 0.8, front: -0.12 };
 
 /**
+ * Alpha map that fades a figure layer out over the last few % of the image
+ * border: figures cut by the picture's edge dissolve instead of ending in a
+ * hard line when the camera dives in and sees past the edge.
+ */
+function borderFeather(size = 256, edge = 0.035) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  const img = g.createImageData(size, size);
+  const f = (u) => Math.min(1, Math.min(u, 1 - u) / edge);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const a = Math.round(255 * f((x + 0.5) / size) * f((y + 0.5) / size));
+    const i = 4 * (y * size + x);
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = a; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.NoColorSpace;
+  return t;
+}
+
+/**
  * Size of a plane at depth d behind the picture plane so that, seen from an
  * eye at distance D in front of the plane, it projects exactly onto the
  * painting (w × h). Pure function.
@@ -44,7 +66,14 @@ export class LayerPortal {
     this.layers = {};
     this.separation = 0;
 
-    const order = [['background', 0.18], ['mid', 0], ['front', 0]];
+    // background: generous mirrored overscan, so diving in never shows its edge
+    const order = [['background', 0.45], ['mid', 0], ['front', 0]];
+    this.feather = borderFeather();
+    // seen through the canvas (time travel) the figures stay intact up to the
+    // border; the feathered map is swapped in only for the dive (same shader)
+    this.noFeather = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+    this.noFeather.needsUpdate = true;
+    this.breath = { background: 1, mid: 1, front: 1 };
     order.forEach(([key, overscan], i) => {
       const t = textures[key];
       // background: mirrored wrap continues the room plausibly beyond its
@@ -59,6 +88,7 @@ export class LayerPortal {
       }
       const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
         map: t, transparent: key !== 'background', depthTest: false, depthWrite: false, toneMapped: false,
+        alphaMap: key === 'background' ? null : this.noFeather,
       }));
       mesh.renderOrder = i;
       mesh.name = `layer-${key}`;
@@ -68,14 +98,33 @@ export class LayerPortal {
     this.setSeparation(0);
   }
 
+  /** Fade figure layers out at the image border (dive) or not (time travel). */
+  setFeather(on) {
+    for (const key of ['mid', 'front']) this.layers[key].material.alphaMap = on ? this.feather : this.noFeather;
+  }
+
   /** 0 = all layers on the picture plane, 1 = full depth. */
   setSeparation(s) {
     this.separation = s;
+    const d = {};
+    for (const key of Object.keys(this.layers)) d[key] = this.depths[key] * s;
+    this.setLayout(d);
+  }
+
+  /**
+   * Place every layer at an explicit depth (metres behind the picture plane),
+   * size-compensated for the focus eye distance D so that from the focus pose
+   * the composition is exactly the painting. this.breath (per layer, ~1 ± 0.004)
+   * is the tiny 'alive' scale used inside the dive.
+   */
+  setLayout(depths) {
+    this.layout = depths;
     const { width: w, height: h } = this.painting;
     for (const [key, mesh] of Object.entries(this.layers)) {
-      const d = this.depths[key] * s;
+      const d = depths[key];
       const [sw, sh] = compensatedSize(w, h, this.D, d);
-      mesh.scale.set(sw, sh, 1);
+      const b = this.breath[key] ?? 1;
+      mesh.scale.set(sw * b, sh * b, 1);
       mesh.position.set(0, 0, -d);   // local: behind the canvas = -z
     }
   }
@@ -90,6 +139,8 @@ export class LayerPortal {
 
   dispose() {
     this.rt.dispose();
+    this.feather.dispose();
+    this.noFeather.dispose();
     for (const mesh of Object.values(this.layers)) {
       mesh.geometry.dispose();
       mesh.material.map?.dispose();

@@ -40,10 +40,12 @@ export function rigFor(art) {
 export class GalleryLights {
   constructor(scene, artworks) {
     this.artworks = artworks;
-    scene.add(new THREE.HemisphereLight(0xfff1dd, 0x3a2a20, 0.5));
+    this.hemi = new THREE.HemisphereLight(0xfff1dd, 0x3a2a20, 0.5);
+    scene.add(this.hemi);
     const top = new THREE.DirectionalLight(0xfff4e2, 0.3);
     top.position.set(0, HALL.height, 0);
     scene.add(top);
+    this.top = top;
 
     this.rigs = new Map();
     for (const a of artworks) {
@@ -79,19 +81,36 @@ export class GalleryLights {
   /** Move the shadow-casting pair to `art` (no-op if it is already there). */
   setShadowTarget(art) {
     if (!art || art === this.lit) return;
-    if (this.lit) this.rigs.get(this.lit).plain.intensity = this.rigs.get(this.lit).intensity;
     const rig = this.rigs.get(art);
-    rig.plain.intensity = 0;
     this.pool.forEach((s, i) => {
       const side = i === 0 ? -1 : 1;
       s.position.copy(rig.pos).addScaledVector(rig.right, side * rig.spread);
       s.target = art.group;
       s.angle = rig.angle;
       s.color.copy(rig.color);
-      s.intensity = rig.intensity / SHADOW_SPOTS;
       s.shadow.needsUpdate = true;
     });
     this.lit = art;
+    this._applyIntensities();
+  }
+
+  /**
+   * Fade every gallery light (1 = normal, 0 = dark) — used when diving into a
+   * painting. Lights are dimmed, never hidden (no shader recompiles).
+   */
+  setDim(k) {
+    if (k === this.dim) return;
+    this.dim = k;
+    this._applyIntensities();
+  }
+
+  _applyIntensities() {
+    const k = this.dim ?? 1;
+    this.hemi.intensity = 0.5 * k;
+    this.top.intensity = 0.3 * k;
+    for (const [art, rig] of this.rigs) rig.plain.intensity = art === this.lit ? 0 : rig.intensity * k;
+    const lit = this.rigs.get(this.lit);
+    for (const s of this.pool) s.intensity = (lit.intensity / SHADOW_SPOTS) * k;
   }
 
   /** Spotlight objects (tests/debug). */
