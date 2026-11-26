@@ -16,6 +16,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #120d0b; col
 .brand { font-family: var(--serif); font-size: 18px; letter-spacing: 0.02em; color: var(--ink); text-shadow: 0 1px 6px #000; }
 .pill { font: 600 12px var(--sans); letter-spacing: 0.08em; color: var(--ink); background: var(--panel); border: 1px solid rgba(201, 164, 92, 0.5); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
 .pill:hover { border-color: var(--gold); }
+.topbar .pill + .pill { margin-left: 8px; }
+.topbar { gap: 8px; }
+.topbar .brand { margin-right: auto; }
 
 .hint { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--panel); padding: 8px 14px; border-radius: 8px; font-size: 13px; color: var(--ink-dim); white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis; }
 
@@ -28,3 +31,25 @@ body.focus .reticle { opacity: 1; }
 .loader-bar { width: min(320px, 70vw); height: 3px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
 .loader-fill { height: 100%; width: 0; background: var(--gold); transition: width 0.25s; }
 .loader-step { font-size: 12px; color: var(--ink-dim); letter-spacing: 0.04em; }
+
+/* --- CV debug HUD ------------------------------------------------------- */
+.debug-hud { position: absolute; top: 56px; right: 12px; bottom: 60px; width: min(480px, calc(100vw - 24px)); overflow-y: auto; background: rgba(10, 8, 7, 0.9); border: 1px solid rgba(201, 164, 92, 0.35); border-radius: 10px; padding: 12px 14px; font-size: 12px; color: var(--ink-dim); transform: translateX(calc(100% + 24px)); transition: transform 0.3s ease; z-index: 5; }
+.debug-hud.open { transform: none; }
+.debug-hud h2 { margin: 0 0 8px; font: 600 14px var(--sans); color: var(--ink); letter-spacing: 0.04em; }
+.debug-hud h3 { margin: 12px 0 6px; font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); }
+.debug-hud .cam-row { display: flex; gap: 12px; align-items: flex-start; }
+.debug-hud .cam-wrap { position: relative; flex: 0 0 52%; aspect-ratio: 4 / 3; background: #000; border-radius: 6px; overflow: hidden; }
+.debug-hud .cam { width: 100%; height: 100%; display: block; }
+.debug-hud .cam-off { position: absolute; inset: 0; display: grid; place-items: center; color: #777; }
+.debug-hud.has-cam .cam-off { display: none; }
+.debug-hud .stats { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; min-width: 0; }
+.debug-hud .tracker { word-break: break-word; }
+.debug-hud dt { color: #8d8172; }
+.debug-hud dd { margin: 0; color: var(--ink); font-family: ui-monospace, Consolas, monospace; }
+.debug-hud .thumbs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.debug-hud figure { margin: 0; }
+.debug-hud figure canvas { width: 100%; height: auto; display: block; border-radius: 4px; background: #222; }
+.debug-hud figcaption { margin-top: 4px; line-height: 1.35; }
+.debug-hud figcaption b { color: var(--ink); font-weight: 600; }
+.debug-hud figcaption code { font: 10.5px ui-monospace, Consolas, monospace; color: #b9a98d; }
+.debug-hud .ms { color: #6ee7a8; font-family: ui-monospace, Consolas, monospace; }
