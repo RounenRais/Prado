@@ -1,0 +1,146 @@
+// Walking controls (WASD + pointer-lock mouse look) and "focus mode".
+//
+// Walk mode : click the canvas to lock the pointer, WASD/arrows to walk.
+// Focus mode: entered automatically when you walk close to the painting
+//             (or press F / double-click). The camera glides to a fixed pose in
+//             front of the painting; time travel and head-parallax are active
+//             here. Leave with Esc, S/↓ or Backspace.
+import * as THREE from 'three';
+import { ROOM } from './room.js';
+
+const EYE = 1.6;
+const SPEED = 2.4;            // m/s
+const FOCUS_ENTER_DIST = 4.4; // distance from the wall that triggers focus (focus pose sits at ~4 m)
+const MARGIN = 0.5;           // keep this far from walls
+
+export class GalleryControls extends EventTarget {
+  /**
+   * @param {THREE.PerspectiveCamera} camera
+   * @param {HTMLElement} dom
+   * @param {{center: THREE.Vector3, width: number, height: number}} painting
+   */
+  constructor(camera, dom, painting) {
+    super();
+    this.camera = camera;
+    this.dom = dom;
+    this.painting = painting;
+    this.mode = 'walk';         // 'walk' | 'focus' | 'transition'
+    this.yaw = 0; this.pitch = 0;
+    this.keys = new Set();
+    this.locked = false;
+    this.cooldown = 0;          // seconds before auto-focus may trigger again
+    this.position = new THREE.Vector3(0, EYE, 2.5);
+    this._tween = null;
+
+    // Pose used in focus mode: centred, far enough to frame the whole frame.
+    const vfov = THREE.MathUtils.degToRad(camera.fov);
+    const dist = (painting.height * 1.42) / 2 / Math.tan(vfov / 2);
+    this.focusPose = {
+      position: new THREE.Vector3(painting.center.x, painting.center.y, painting.center.z + dist),
+      yaw: 0, pitch: 0,
+    };
+
+    dom.addEventListener('click', () => { if (this.mode === 'walk') dom.requestPointerLock?.(); });
+    dom.addEventListener('dblclick', () => this.enterFocus());
+    document.addEventListener('pointerlockchange', () => {
+      this.locked = document.pointerLockElement === dom;
+      this.dispatchEvent(new Event('lockchange'));
+    });
+    document.addEventListener('mousemove', (e) => {
+      if (!this.locked || this.mode !== 'walk') return;
+      this.yaw -= e.movementX * 0.0022;
+      this.pitch = THREE.MathUtils.clamp(this.pitch - e.movementY * 0.0022, -1.2, 1.2);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.target instanceof HTMLInputElement) return;
+      this.keys.add(e.code);
+      if (e.code === 'KeyF') this.mode === 'focus' ? this.exitFocus() : this.enterFocus();
+      if (this.mode === 'focus' && ['Escape', 'KeyS', 'ArrowDown', 'Backspace'].includes(e.code)) this.exitFocus();
+    });
+    window.addEventListener('keyup', (e) => this.keys.delete(e.code));
+    window.addEventListener('blur', () => this.keys.clear());
+    this._apply();
+  }
+
+  /** Glide to the focus pose. */
+  enterFocus() {
+    if (this.mode !== 'walk') return;
+    document.exitPointerLock?.();
+    this._startTween(this.focusPose, 'focus');
+  }
+
+  /** Step back from the painting into walk mode. */
+  exitFocus() {
+    if (this.mode !== 'focus') return;
+    const back = {
+      position: this.focusPose.position.clone().add(new THREE.Vector3(0, EYE - this.focusPose.position.y, 1.6)),
+      yaw: 0, pitch: 0,
+    };
+    this.cooldown = 1.5;
+    this._startTween(back, 'walk');
+  }
+
+  /** Teleport (used by tests and the debug API). */
+  setPose(x, y, z, yaw = 0, pitch = 0) {
+    this.position.set(x, y, z); this.yaw = yaw; this.pitch = pitch;
+    this.mode = 'walk'; this._tween = null; this._apply();
+    this.dispatchEvent(new CustomEvent('modechange', { detail: 'walk' }));
+  }
+
+  _startTween(to, endMode) {
+    this._tween = {
+      from: { position: this.position.clone(), yaw: this.yaw, pitch: this.pitch },
+      to, t: 0, dur: 1.2, endMode,
+    };
+    this.mode = 'transition';
+    this.dispatchEvent(new CustomEvent('modechange', { detail: 'transition' }));
+  }
+
+  update(dt) {
+    this.cooldown = Math.max(0, this.cooldown - dt);
+    if (this._tween) {
+      const tw = this._tween;
+      tw.t = Math.min(1, tw.t + dt / tw.dur);
+      const k = tw.t * tw.t * (3 - 2 * tw.t); // smoothstep easing
+      this.position.lerpVectors(tw.from.position, tw.to.position, k);
+      this.yaw = THREE.MathUtils.lerp(tw.from.yaw, tw.to.yaw, k);
+      this.pitch = THREE.MathUtils.lerp(tw.from.pitch, tw.to.pitch, k);
+      if (tw.t >= 1) {
+        this._tween = null;
+        this.mode = tw.endMode;
+        this.dispatchEvent(new CustomEvent('modechange', { detail: this.mode }));
+      }
+    } else if (this.mode === 'walk') {
+      this._walk(dt);
+    }
+    this._apply();
+  }
+
+  _walk(dt) {
+    const f = (this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0)
+            - (this.keys.has('KeyS') || this.keys.has('ArrowDown') ? 1 : 0);
+    const r = (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0)
+            - (this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0);
+    if (f || r) {
+      const fwd = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+      const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+      const move = fwd.multiplyScalar(f).add(right.multiplyScalar(r)).normalize().multiplyScalar(SPEED * dt);
+      this.position.add(move);
+    }
+    const hw = ROOM.WIDTH / 2 - MARGIN, hd = ROOM.DEPTH / 2 - MARGIN;
+    this.position.x = THREE.MathUtils.clamp(this.position.x, -hw, hw);
+    this.position.z = THREE.MathUtils.clamp(this.position.z, -hd + 0.6, hd);
+    this.position.y = EYE;
+
+    // Auto-focus: close to the painting wall, roughly in front of it, facing it.
+    const distToWall = this.position.z - this.painting.center.z;
+    const inFront = Math.abs(this.position.x - this.painting.center.x) < this.painting.width * 0.75;
+    const facing = Math.cos(this.yaw) > 0.7;
+    if (this.cooldown === 0 && distToWall < FOCUS_ENTER_DIST && inFront && facing) this.enterFocus();
+  }
+
+  _apply() {
+    this.camera.position.copy(this.position);
+    this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+  }
+}
