@@ -19,6 +19,9 @@ import { OffAxisCamera } from './gallery/offAxis.js';
 import { HeadTracker, trackerMethodFromURL } from './vision/headTracker.js';
 import { HeadControl } from './vision/headControl.js';
 import { CalibrationOverlay } from './ui/calibrationOverlay.js';
+import { motifContours, labelLookup, motifAt, Dwell } from './vision/motifs.js';
+import { MotifHighlight } from './gallery/motifHighlight.js';
+import { InfoCard } from './ui/infoCard.js';
 
 export const PAINTING_URL = '/assets/paintings/las-meninas.jpg';
 
@@ -98,6 +101,39 @@ async function boot() {
     debugHud.trackerMs = ms;
   });
 
+  // --- motifs: label-map hit test, dwell, contour highlight, info card ----
+  const motifs = (await (await fetch('/assets/motifs/las-meninas.json')).json()).motifs;
+  const contours = motifContours(cv, stages.labels.image, motifs.length);
+  const lookup = labelLookup(stages.labels.image);
+  const highlight = new MotifHighlight(painting, contours);
+  const card = new InfoCard(hud.root, motifs);
+  const dwell = new Dwell({ dwell: 1.0 });
+  const raycaster = new THREE.Raycaster();
+  // Reticle: follows the mouse while it is being used, otherwise sits at the
+  // screen centre (the "gaze" point that head motion moves across the painting).
+  const pointer = { x: 0, y: 0, lastMove: -Infinity };
+  window.addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.lastMove = performance.now(); });
+  const updateMotifs = (dt, focused) => {
+    let id = -1;
+    const useMouse = performance.now() - pointer.lastMove < 2500;
+    const px = useMouse ? pointer.x : window.innerWidth / 2;
+    const py = useMouse ? pointer.y : window.innerHeight / 2;
+    if (focused) {
+      raycaster.setFromCamera(new THREE.Vector2((px / window.innerWidth) * 2 - 1, -(py / window.innerHeight) * 2 + 1), camera);
+      const hit = raycaster.intersectObject(painting.canvasMesh, false)[0];
+      if (hit?.uv) id = motifAt(lookup, hit.uv.x, hit.uv.y);
+    }
+    const st = dwell.update(id, dt);
+    const active = focused ? st.active : -1;
+    card.show(active);
+    highlight.show(card.index);
+    highlight.update(dt, renderer);
+    uniforms.uHighlightId.value = card.index + 1;
+    uniforms.uHighlightAmt.value = highlight.opacity;
+    card.setReticle(px, py, st.progress, st.hover >= 0);
+    return st;
+  };
+
   const resize = () => {
     const v = renderer.getDrawingBufferSize(new THREE.Vector2());
     uniforms.uResolution.value.copy(v);
@@ -132,6 +168,7 @@ async function boot() {
     time.update(dt);
     if (focused) offAxis.apply(controls.focusPose.position, 0, h.eye);
     else offAxis.release();
+    state.motif = updateMotifs(dt, focused);
 
     const st = applyTime(uniforms, time.value);
     state.stage = st;
@@ -158,7 +195,7 @@ async function boot() {
   // Small debug/test API (used by Playwright).
   window.__prado = {
     ready: true, scene, camera, renderer, controls, painting, THREE, cv, stages, manifest,
-    debugHud, time, portal, uniforms, state, tracker, head, offAxis,
+    debugHud, time, portal, uniforms, state, tracker, head, offAxis, motifs, contours, card, dwell, pointer,
     /** Jump instantly to time t (tests/screenshots). */
     setTime(t) { time.set(t, 'api'); time.value = time.target; },
   };

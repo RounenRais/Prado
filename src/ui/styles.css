@@ -22,7 +22,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #120d0b; col
 
 .hint { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--panel); padding: 8px 14px; border-radius: 8px; font-size: 13px; color: var(--ink-dim); white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis; }
 
-.reticle { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 1.5px solid rgba(243, 234, 217, 0.8); border-radius: 50%; opacity: 0; transition: opacity 0.3s; }
+.reticle { --p: 0; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); border-radius: 50%; opacity: 0; transition: opacity 0.3s, width 0.2s, height 0.2s; pointer-events: none;
+  background: conic-gradient(var(--gold) calc(var(--p) * 360deg), rgba(243, 234, 217, 0.35) 0); -webkit-mask: radial-gradient(circle, transparent 7px, #000 8px); mask: radial-gradient(circle, transparent 7px, #000 8px); }
+.reticle::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: rgba(243, 234, 217, 0.9); }
+.reticle.hover { width: 30px; height: 30px; }
 body.focus .reticle { opacity: 1; }
 
 .loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #120d0b; transition: opacity 0.6s; pointer-events: auto; z-index: 10; }
@@ -86,3 +89,12 @@ body.focus .hint { opacity: 0; }
 .toast { position: absolute; top: 60px; left: 50%; transform: translate(-50%, -10px); background: var(--panel); border: 1px solid rgba(201, 164, 92, 0.4); border-radius: 8px; padding: 8px 14px; font-size: 13px; color: var(--ink); opacity: 0; transition: opacity 0.3s, transform 0.3s; max-width: calc(100vw - 32px); text-align: center; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .debug-hud .tracker { white-space: pre-line; }
+
+/* --- motif info card ----------------------------------------------------- */
+.info-card { position: absolute; left: 16px; top: 50%; width: min(330px, calc(100vw - 32px)); transform: translate(-24px, -50%); opacity: 0; pointer-events: none; transition: opacity 0.35s, transform 0.35s; background: rgba(18, 13, 11, 0.86); border: 1px solid rgba(201, 164, 92, 0.45); border-left: 3px solid var(--gold); border-radius: 10px; padding: 16px 18px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); }
+.info-card.open { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+.info-card h2 { margin: 0 24px 8px 0; font: 600 19px/1.25 var(--serif); color: var(--ink); }
+.info-card p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-dim); }
+.info-card .close { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--ink-dim); font-size: 20px; cursor: pointer; line-height: 1; }
+.info-card .close:hover { color: var(--ink); }
+@media (max-width: 700px) { .info-card { top: auto; bottom: 150px; transform: translate(0, 20px); } .info-card.open { transform: none; } }
