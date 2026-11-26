@@ -12,7 +12,8 @@
     "vendor:opencv": "node tools/vendor-opencv.mjs",
     "build:derived": "node tools/build-derived.mjs",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "make:face-video": "node tools/make-face-video.mjs"
   },
   "dependencies": {
     "@techstark/opencv-js": "4.12.0-release.1",

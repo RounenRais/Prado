@@ -6,7 +6,8 @@ import { cp } from 'node:fs/promises';
 // production build we copy the folder next to the bundle. The bundle itself
 // goes to /_app so it never collides with our /assets folder.
 export default defineConfig({
-  build: { assetsDir: '_app', target: 'es2022' },
+  // three.js alone is ~700 kB minified; one chunk is fine for this app.
+  build: { assetsDir: '_app', target: 'es2022', chunkSizeWarningLimit: 1200 },
   worker: { format: 'es' },
   server: { port: 5173 },
   plugins: [{
