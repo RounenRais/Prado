@@ -2,7 +2,7 @@
 // Runs the SAME modules the browser uses (src/vision/**), so every derived
 // image is computed from the real painting by classical algorithms.
 //
-//   node tools/build-derived.mjs --art=<id> [--only=kmeans,sketch,layers,light]
+//   node tools/build-derived.mjs --art=<id> [--only=kmeans,sketch,layers,light,tip]
 //
 // Reads assets/artworks/<id>/{painting.jpg, motifs.json} (default id:
 // las-meninas) and writes assets/artworks/<id>/derived/ plus manifest.json
@@ -13,11 +13,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { loadCvNode } from './cv-node.mjs';
-import { scope, matFromBuffer, fitLongSide } from '../src/cv/matUtils.js';
+import { scope, matFromBuffer, fitLongSide, setMasked, cloneMat } from '../src/cv/matUtils.js';
 import { quantize, KMEANS_LEVELS, kmeansOps } from '../src/vision/stages/kmeans.js';
 import { sketchStage, SKETCH_OPS } from '../src/vision/stages/sketch.js';
 import { extractLayers, LAYER_OPS } from '../src/vision/layers.js';
 import { findLightSource, LIGHT_OPS } from '../src/vision/lightSource.js';
+import { detectSegments, obliqueSegments, ransacVanishingPoint, refineBackWall } from '../src/vision/vanishingPoint.js';
+import { rectifyPlanes, cutFigures, TIP_OPS } from '../src/vision/tipRectify.js';
+import { focusDistance } from '../src/gallery/registry.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ART = process.argv.find((a) => a.startsWith('--art='))?.slice(6) ?? 'las-meninas';
@@ -112,8 +115,121 @@ if (want('light')) {
   console.log('  light', JSON.stringify(manifest.light));
 }
 
+// --- Tour Into the Picture room (dive.mode 'tip') -----------------------------
+if (want('tip')) {
+  const registry = JSON.parse(await readFile(join(ROOT, 'assets/artworks.json'), 'utf8')).artworks;
+  const def = registry.find((a) => a.id === ART);
+  if (def?.dive?.mode === 'tip') await buildTip(def);
+}
+
 await writeFile(manifestPath, JSON.stringify(manifest, null, 2));
 rgb.delete();
+
+async function buildTip(def) {
+  const doc = JSON.parse(await readFile(join(ROOT, ART_DIR, 'motifs.json'), 'utf8'));
+  const { motifs, tip: tipIn } = doc;
+  const h = def.size_cm.h / 100, w = h * (W / H), D = focusDistance(h, 50);
+  const lab = await sharp(join(OUT, 'labels.png')).resize(W, H, { kernel: 'nearest' }).extractChannel(0).raw().toBuffer();
+  const labels = matFromBuffer(cv, lab, W, H, 1);
+  const figBuf = new Uint8Array(lab.length);
+  for (let i = 0; i < lab.length; i++) { const m = motifs[lab[i] - 1]; figBuf[i] = m && (m.layer ?? 2) <= 1 ? 255 : 0; }
+  const fig = matFromBuffer(cv, figBuf, W, H, 1);
+
+  // 1) vanishing point: Canny + HoughLinesP + RANSAC (figures excluded, eroded margin)
+  const allow = new cv.Mat();
+  cv.bitwise_not(fig, allow);
+  const ke = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(41, 41));
+  cv.erode(allow, allow, ke); ke.delete();
+  const [segs, msSeg] = await timed('tip: segments', () => detectSegments(cv, rgb, { allow, canny: [25, 75], thresh: 35, minLen: 0.04 }));
+  allow.delete();
+  const obl = obliqueSegments(segs);
+  const bwIn = tipIn.backWall;
+  const region = { x0: bwIn[0] * W, y0: bwIn[1] * H, x1: bwIn[2] * W, y1: bwIn[3] * H };
+  const vpCv = ransacVanishingPoint(obl, { region, tolDeg: 1.2 });
+  const cvOk = vpCv && vpCv.inliers.length >= (tipIn.minInliers ?? 8);
+  const vp = cvOk ? [vpCv.point[0] / W, vpCv.point[1] / H] : tipIn.vpHint;
+  console.log(`  VP RANSAC ${vpCv ? vpCv.point.map((v, i) => (v / (i ? H : W)).toFixed(3)).join(', ') : '–'} (${vpCv?.inliers.length ?? 0} inliers) → using ${cvOk ? 'RANSAC' : 'hint'} ${vp.map((v) => v.toFixed(3)).join(', ')}`);
+
+  // 2) back wall: snap the rough rectangle to Hough edges
+  const bwRef = refineBackWall(segs, region, 0.025 * H);
+  const backWall = [bwRef.rect.x0 / W, bwRef.rect.y0 / H, bwRef.rect.x1 / W, bwRef.rect.y1 / H];
+  console.log('  back wall', backWall.map((v) => v.toFixed(3)).join(', '), JSON.stringify(bwRef.support));
+  const tip = { vp, backWall, depth: tipIn.depth, margin: 0.08 };
+
+  // 3) rectify planes, fill holes in rectified space, plate from planes
+  const [rect, msRect] = await timed('tip: rectify + fill', () => rectifyPlanes(cv, rgb, fig, tip, { w, h, D }));
+  await mkdir(join(OUT, 'tip'), { recursive: true });
+  const planes = {};
+  for (const [name, p] of Object.entries(rect.planes)) {
+    const file = `tip/${name}.jpg`;
+    await save(file, p.mat, TIP_OPS.slice(0, 4), { known: +p.known.toFixed(3) }, { quality: 88 });
+    planes[name] = { file, corners2d: p.corners2d, texSize: p.texSize, known: +p.known.toFixed(3), ...(p.fallback ? { fill: p.fallback } : {}) };
+    p.mat.delete();
+  }
+  // the TIP plate replaces the image-space inpainting for the multiplane plate too
+  await writePlateComparison(rect.plate);
+  await save('background.jpg', rect.plate, ['TIP planes filled in rectified space', ...TIP_OPS.slice(-1)], {}, { quality: 92 });
+  rect.plate.delete();
+
+  // 4) billboards: per-figure mattes + floor contact points
+  const figs = cutFigures(cv, rgb, labels, motifs);
+  const figures = [];
+  for (const f of figs) {
+    const file = `tip/fig_${f.id}.png`;
+    await save(file, f.mat, TIP_OPS.slice(4, 5));
+    const fv = tipIn.floor_v?.[f.id];
+    figures.push({ id: f.id, layer: f.layer, file, bbox: f.bbox, contact: fv ? [f.contact[0], fv] : f.contact, contact_auto: f.contact });
+    f.mat.delete();
+  }
+  const out = {
+    vp, vp_ransac: vpCv ? [vpCv.point[0] / W, vpCv.point[1] / H] : null, vp_inliers: vpCv?.inliers.length ?? 0,
+    vp_source: cvOk ? 'ransac' : 'hint', vp_hint: tipIn.vpHint, backWall, backWall_hint: bwIn, backWall_support: bwRef.support,
+    depth: tip.depth, margin: tip.margin, planes, figures, ms: { segments: msSeg, rectify: msRect },
+  };
+  await writeFile(join(OUT, 'tip/tip.json'), JSON.stringify(out, null, 1));
+  manifest.tip = 'tip/tip.json';
+  await writeVpOverlay(segs, obl, vpCv, out);
+  labels.delete(); fig.delete();
+}
+
+/** docs/img/vp-overlay.jpg: Hough segments, RANSAC inliers, VP (cv + hint), back wall. */
+async function writeVpOverlay(segs, obl, vpCv, t) {
+  const s = [`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">`];
+  for (const g of segs) s.push(`<line x1="${g[0]}" y1="${g[1]}" x2="${g[2]}" y2="${g[3]}" stroke="#9aa" stroke-width="2" opacity="0.7"/>`);
+  for (const g of obl) s.push(`<line x1="${g[0]}" y1="${g[1]}" x2="${g[2]}" y2="${g[3]}" stroke="#fa0" stroke-width="4"/>`);
+  if (vpCv) {
+    for (const g of vpCv.inliers) s.push(`<line x1="${(g[0] + g[2]) / 2}" y1="${(g[1] + g[3]) / 2}" x2="${vpCv.point[0]}" y2="${vpCv.point[1]}" stroke="#3f3" stroke-width="2" stroke-dasharray="10 8"/>`);
+    s.push(`<circle cx="${vpCv.point[0]}" cy="${vpCv.point[1]}" r="18" fill="none" stroke="#3f3" stroke-width="5"/>`);
+  }
+  const [hx, hy] = [t.vp_hint[0] * W, t.vp_hint[1] * H];
+  s.push(`<circle cx="${hx}" cy="${hy}" r="18" fill="none" stroke="#f3f" stroke-width="5"/>`);
+  const [u0, v0, u1, v1] = t.backWall;
+  s.push(`<rect x="${u0 * W}" y="${v0 * H}" width="${(u1 - u0) * W}" height="${(v1 - v0) * H}" fill="none" stroke="#0ff" stroke-width="5"/>`);
+  // the box edges: VP rays through the back-wall corners
+  for (const [u, v] of [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) {
+    const dx = u - t.vp[0], dy = v - t.vp[1], k = 6;
+    s.push(`<line x1="${u * W}" y1="${v * H}" x2="${(u + dx * k) * W}" y2="${(v + dy * k) * H}" stroke="#0ff" stroke-width="3" stroke-dasharray="14 10"/>`);
+  }
+  s.push(`<text x="24" y="${H - 70}" font-size="44" fill="#fff" stroke="#000" stroke-width="2" font-family="sans-serif">green: RANSAC VP (${t.vp_inliers} inliers) · magenta: hint · cyan: back wall + box edges (using ${t.vp_source})</text>`);
+  s.push('</svg>');
+  const comp = await sharp(Buffer.from(rgb.data), { raw: { width: W, height: H, channels: 3 } })
+    .composite([{ input: Buffer.from(s.join('')) }]).png().toBuffer();
+  await sharp(comp).resize(1100).jpeg({ quality: 85 }).toFile(join(ROOT, 'docs/img/vp-overlay.jpg'));
+  console.log('  wrote docs/img/vp-overlay.jpg');
+}
+
+/** docs/img/plate-before-after-<id>.jpg: previous image-space plate vs the new one. */
+async function writePlateComparison(newPlate) {
+  let before;
+  try { before = await sharp(join(OUT, 'background.jpg')).resize(W, H).removeAlpha().raw().toBuffer(); } catch { return; }
+  const a = await sharp(before, { raw: { width: W, height: H, channels: 3 } }).resize(700).jpeg().toBuffer();
+  const b = await sharp(Buffer.from(newPlate.data), { raw: { width: W, height: H, channels: 3 } }).resize(700).jpeg().toBuffer();
+  const hh = Math.round(700 * H / W);
+  await sharp({ create: { width: 1400, height: hh, channels: 3, background: '#000' } })
+    .composite([{ input: a, left: 0, top: 0 }, { input: b, left: 700, top: 0 }]).jpeg({ quality: 85 })
+    .toFile(join(ROOT, `docs/img/plate-before-after-${ART}.jpg`));
+  console.log(`  wrote docs/img/plate-before-after-${ART}.jpg`);
+}
 console.log('manifest ->', manifestPath);
 
 /** Colour-coded mask overlay with contours (cv.findContours/drawContours) for visual checks. */
@@ -121,8 +237,8 @@ async function writeOverlay(labels, motifs) {
   const palette = [[230, 57, 70], [42, 157, 143], [233, 196, 106], [69, 123, 157], [244, 162, 97],
     [131, 56, 236], [58, 134, 255], [255, 0, 110], [6, 214, 160], [255, 190, 11], [200, 200, 200]];
   const out = scope((track, keep) => {
-    const vis = keep(rgb.clone());
-    const tint = track(rgb.clone());
+    const vis = keep(cloneMat(rgb));
+    const tint = track(cloneMat(rgb));
     for (let i = 0; i < motifs.length; i++) {
       const m = track(new cv.Mat());
       cv.threshold(labels, m, i + 0.5, 255, cv.THRESH_BINARY);          // label >  i
@@ -130,7 +246,7 @@ async function writeOverlay(labels, motifs) {
       cv.threshold(labels, above, i + 1.5, 255, cv.THRESH_BINARY);      // label >  i+1
       cv.subtract(m, above, m);                                         // label == i+1
       const c = palette[i % palette.length];
-      tint.setTo(new cv.Scalar(c[0], c[1], c[2]), m);
+      setMasked(tint, c, m);
       const cs = track(new cv.MatVector()), hi = track(new cv.Mat());
       cv.findContours(m, cs, hi, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
       cv.drawContours(vis, cs, -1, new cv.Scalar(c[0], c[1], c[2]), 4);

@@ -36,6 +36,39 @@ export function matFromBuffer(cv, data, width, height, channels) {
   return m;
 }
 
+/**
+ * Deep copy of a Mat. In this OpenCV.js build (4.12) `Mat.clone()` is bound to
+ * the C++ copy constructor and returns a header that SHARES the pixel buffer;
+ * writing to such a "clone" changes the original. `mat_clone()` (or copyTo
+ * into a new Mat) really copies, so all code uses this helper.
+ */
+export function cloneMat(m) {
+  if (typeof m.mat_clone === 'function') return m.mat_clone();
+  const out = new m.constructor();
+  m.copyTo(out);
+  return out;
+}
+
+/**
+ * dst[p] = src[p] where mask[p] != 0 (8-bit Mats, same size and channels).
+ * Done in JS on purpose: in this OpenCV.js build Mat.copyTo(dst, mask) and
+ * Mat.setTo(value, mask) were found to corrupt neighbouring heap memory
+ * (an unrelated Mat changed), so masked writes never go through them.
+ */
+export function copyMasked(src, dst, mask) {
+  const s = src.data, d = dst.data, m = mask.data, ch = src.channels();
+  if (src.rows !== dst.rows || src.cols !== dst.cols || ch !== dst.channels() || m.length !== src.rows * src.cols) {
+    throw new Error('copyMasked: size/channel mismatch');
+  }
+  for (let i = 0; i < m.length; i++) if (m[i]) for (let c = 0; c < ch; c++) d[i * ch + c] = s[i * ch + c];
+}
+
+/** dst[p] = value (array, one entry per channel) where mask[p] != 0. See copyMasked. */
+export function setMasked(dst, value, mask) {
+  const d = dst.data, m = mask.data, ch = dst.channels();
+  for (let i = 0; i < m.length; i++) if (m[i]) for (let c = 0; c < ch; c++) d[i * ch + c] = value[c];
+}
+
 /** Convert any 8-bit Mat (1, 3 or 4 channels) into RGBA ImageData-compatible bytes. */
 export function matToRGBA(cv, mat) {
   return scope((track) => {

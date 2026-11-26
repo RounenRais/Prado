@@ -17,6 +17,7 @@ import { loadStageAssets } from '../vision/stageAssets.js';
 import { motifContours, labelLookup } from '../vision/motifs.js';
 import { createPaintingMaterial } from '../timeline/paintingShader.js';
 import { getLang } from '../ui/i18n.js';
+import { TipRoom } from '../dive/tipRoom.js';
 
 export class Artwork {
   /** @param def entry of assets/artworks.json */
@@ -125,6 +126,8 @@ export class Artwork {
       this.timeMaterial = material;
       this.uniforms = uniforms;
       this.highlight = new MotifHighlight(this, this.contours);
+      // Tour-Into-the-Picture room for the dive (Las Meninas)
+      if (this.def.dive?.mode === 'tip' && manifest.tip) this.tipRoom = await TipRoom.load(this, renderer, viewDistance);
       this.stagesState = 'ready';
       this._loading = null;
       if (this.active) this.canvasMesh.material = this.timeMaterial;
@@ -157,7 +160,8 @@ export class Artwork {
     this.timeMaterial.dispose();
     this.portal.dispose();
     this.highlight.dispose();
-    this.stages = this.timeMaterial = this.uniforms = this.portal = this.highlight = null;
+    this.tipRoom?.dispose();
+    this.stages = this.timeMaterial = this.uniforms = this.portal = this.highlight = this.tipRoom = null;
     this.stagesState = 'none';
   }
 }

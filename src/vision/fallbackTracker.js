@@ -5,7 +5,7 @@
 //      history, so static skin-coloured background (wood, walls) is ignored
 //   3. morphology (open/close) and the largest external contour
 //      (cv.findContours + cv.boundingRect), trimmed to a face-like aspect ratio.
-import { scope } from '../cv/matUtils.js';
+import { scope, cloneMat } from '../cv/matUtils.js';
 
 export const SKIN_OPS = [
   'cvtColor(RGBA→RGB→HSV)', 'inRange ×2 (skin hue bands)', 'cvtColor(→GRAY)', 'absdiff + threshold (frame differencing)',
@@ -50,7 +50,7 @@ export class SkinMotionTracker {
       cv.cvtColor(rgba, gray, cv.COLOR_RGBA2GRAY);
       cv.GaussianBlur(gray, gray, new cv.Size(5, 5), 0);
       if (!this.prevGray) {
-        this.prevGray = gray.clone();
+        this.prevGray = cloneMat(gray);
         this.history = cv.Mat.zeros(H, W, cv.CV_32F);
       }
       const diff = track(new cv.Mat()), motion = track(new cv.Mat()), motionF = track(new cv.Mat());

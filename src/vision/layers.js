@@ -3,7 +3,7 @@
 // binary mask. Masks are grouped into foreground / middle-ground layers,
 // feathered, and the holes they leave in the background are filled with a
 // push-pull pyramid fill plus cv.inpaint (Telea) along the seams.
-import { scope, polygonMask, ellipse } from '../cv/matUtils.js';
+import { scope, polygonMask, ellipse, copyMasked, setMasked, cloneMat } from '../cv/matUtils.js';
 
 export const LAYER_OPS = [
   'fillPoly (polygon → trimap)', 'distanceTransform + seed circles (sure foreground)',
@@ -210,7 +210,7 @@ export function pushPullFill(cv, rgb, holeMask, levels = 12) {
       cv.add(t1, t2, next);
       est = next;
     }
-    return keep(est.clone());
+    return keep(cloneMat(est));
   });
 }
 
@@ -220,13 +220,16 @@ export function pushPullFill(cv, rgb, holeMask, levels = 12) {
  * so the seam continues the surrounding texture.
  * @returns CV_8UC3 Mat (caller deletes)
  */
-export function inpaintBackground(cv, rgb, holeMask) {
+export function inpaintBackground(cv, rgb, holeMask, { texture = true } = {}) {
   return scope((track, keep) => {
     const filledF = track(pushPullFill(cv, rgb, holeMask));
     const filled = track(new cv.Mat());
     filledF.convertTo(filled, cv.CV_8UC3, 255);
-    const out = keep(rgb.clone());
-    filled.copyTo(out, holeMask);
+    // the push-pull fill is smooth (it reads as a blob): put the surrounding
+    // texture back by mirroring the detail band across the hole border
+    if (texture) mirrorDetail(cv, rgb, filled, holeMask);
+    const out = keep(cloneMat(rgb));
+    copyMasked(filled, out, holeMask);
 
     const kb = track(ellipse(cv, 11));
     const dil = track(new cv.Mat()), ero = track(new cv.Mat()), band = track(new cv.Mat());
@@ -235,8 +238,47 @@ export function inpaintBackground(cv, rgb, holeMask) {
     cv.subtract(dil, ero, band);
     const fine = track(new cv.Mat());
     cv.inpaint(out, band, fine, 4, cv.INPAINT_TELEA);
-    fine.copyTo(out, band);
+    copyMasked(fine, out, band);
     return out;
+  });
+}
+
+export const MIRROR_DETAIL_OPS = ['GaussianBlur (σ 2.5) → detail = I − blur', 'distanceTransformWithLabels (nearest known pixel q)',
+  'detail(2q − p) mirrored across the hole border, faded with distance'];
+
+/**
+ * Texture re-injection for a smooth fill: every hole pixel p gets the
+ * high-frequency detail (I − GaussianBlur(I)) of the known pixel mirrored
+ * across the nearest hole border point q (2q − p), or of q itself if the
+ * mirror lands in another hole. Like the locally reflected padding used at
+ * image borders, it continues brush texture, craquelure and grain into the
+ * hole instead of leaving a flat blob. Modifies `filled` (CV_8UC3) in place.
+ */
+export function mirrorDetail(cv, rgb, filled, holeMask, { sigma = 2.5, fade = 90, gain = 0.9 } = {}) {
+  scope((track) => {
+    const W = rgb.cols, H = rgb.rows;
+    const blur = track(new cv.Mat());
+    cv.GaussianBlur(rgb, blur, new cv.Size(0, 0), sigma);
+    const dist = track(new cv.Mat()), lab = track(new cv.Mat());
+    cv.distanceTransformWithLabels(holeMask, dist, lab, cv.DIST_L2, 5, cv.DIST_LABEL_PIXEL);
+    const hm = holeMask.data, L = lab.data32S, D = dist.data32F;
+    // coordinates of each known pixel's label
+    const lx = new Int32Array(W * H + 1), ly = new Int32Array(W * H + 1);
+    for (let i = 0; i < W * H; i++) if (!hm[i]) { const l = L[i]; lx[l] = i % W; ly[l] = (i / W) | 0; }
+    const src = rgb.data, bl = blur.data, out = filled.data;
+    for (let i = 0; i < W * H; i++) {
+      if (!hm[i]) continue;
+      const px = i % W, py = (i / W) | 0, l = L[i];
+      const qx = lx[l], qy = ly[l];
+      let rx = 2 * qx - px, ry = 2 * qy - py;
+      if (rx < 0 || ry < 0 || rx >= W || ry >= H || hm[ry * W + rx]) { rx = qx; ry = qy; }
+      const j = 3 * (ry * W + rx), k = 3 * i;
+      const f = gain * Math.exp(-D[i] / fade);
+      for (let c = 0; c < 3; c++) {
+        const v = out[k + c] + f * (src[j + c] - bl[j + c]);
+        out[k + c] = v < 0 ? 0 : v > 255 ? 255 : v;
+      }
+    }
   });
 }
 
@@ -280,7 +322,7 @@ export function extractLayers(cv, rgb, motifs, onProgress = () => {}) {
         mask = track(polygonMask(cv, m.polygon, W, H, 255));
         report.push({ id: m.id, layer: 2, method: 'polygon' });
       }
-      labels.setTo(new cv.Scalar(i + 1), mask);
+      setMasked(labels, [i + 1], mask);
     });
 
     // Middle layer must not contain pixels that belong to the foreground.

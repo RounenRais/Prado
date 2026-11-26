@@ -15,7 +15,7 @@
       "width": 2048,
       "height": 1689,
       "channels": 4,
-      "ms": 50720,
+      "ms": 43065,
       "report": [
         {
           "id": "dutch",
@@ -183,13 +183,13 @@
     "ops": [
       "cvtColor(RGB→GRAY)",
       "GaussianBlur(σ ≈ 0.4 % of width)",
-      "setTo(0, figure masks)",
+      "bitwise_and (figure masks → 0)",
       "threshold(top 1.5 % luminance)",
       "morphologyEx(OPEN, CLOSE)",
       "connectedComponentsWithStats",
       "mean (brightest region)",
       "moments (centroid)"
     ],
-    "ms": 141
+    "ms": 105
   }
 }

@@ -15,7 +15,7 @@
       "width": 2048,
       "height": 1579,
       "channels": 4,
-      "ms": 37820,
+      "ms": 31946,
       "report": [
         {
           "id": "firing-squad",
@@ -201,13 +201,13 @@
     "ops": [
       "cvtColor(RGB→GRAY)",
       "GaussianBlur(σ ≈ 0.4 % of width)",
-      "setTo(0, figure masks)",
+      "bitwise_and (figure masks → 0)",
       "threshold(top 1.5 % luminance)",
       "morphologyEx(OPEN, CLOSE)",
       "connectedComponentsWithStats",
       "mean (brightest region)",
       "moments (centroid)"
     ],
-    "ms": 138
+    "ms": 201
   }
 }

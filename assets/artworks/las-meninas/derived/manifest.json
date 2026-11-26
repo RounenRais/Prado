@@ -112,7 +112,7 @@
       "width": 1779,
       "height": 2048,
       "channels": 4,
-      "ms": 66168,
+      "ms": 56803,
       "report": [
         {
           "id": "infanta",
@@ -187,11 +187,8 @@
     },
     "background.jpg": {
       "ops": [
-        "bitwise_or (union of layer masks)",
-        "dilate",
-        "pyrDown/pyrUp push-pull (normalised convolution)",
-        "inpaint(INPAINT_TELEA) seam band",
-        "copyMakeBorder(BORDER_REFLECT_101) (scan edge → reflected interior)"
+        "TIP planes filled in rectified space",
+        "warpPerspective(WARP_INVERSE_MAP) (plate from planes)"
       ],
       "width": 1779,
       "height": 2048,
@@ -206,6 +203,138 @@
       "height": 2048,
       "channels": 1,
       "encoding": "pixel value = motif index + 1 (0 = none), index into motifs[]"
+    },
+    "tip/back.jpg": {
+      "ops": [
+        "getPerspectiveTransform (image quad → plane rectangle)",
+        "warpPerspective (rectify)",
+        "warpPerspective (figure + out-of-image masks)",
+        "pushPull + mirrored detail + inpaint(TELEA) in rectified space"
+      ],
+      "width": 1388,
+      "height": 1119,
+      "channels": 3,
+      "known": 0.781
+    },
+    "tip/floor.jpg": {
+      "ops": [
+        "getPerspectiveTransform (image quad → plane rectangle)",
+        "warpPerspective (rectify)",
+        "warpPerspective (figure + out-of-image masks)",
+        "pushPull + mirrored detail + inpaint(TELEA) in rectified space"
+      ],
+      "width": 682,
+      "height": 1600,
+      "channels": 3,
+      "known": 0.137
+    },
+    "tip/ceiling.jpg": {
+      "ops": [
+        "getPerspectiveTransform (image quad → plane rectangle)",
+        "warpPerspective (rectify)",
+        "warpPerspective (figure + out-of-image masks)",
+        "pushPull + mirrored detail + inpaint(TELEA) in rectified space"
+      ],
+      "width": 825,
+      "height": 1600,
+      "channels": 3,
+      "known": 0.79
+    },
+    "tip/right.jpg": {
+      "ops": [
+        "getPerspectiveTransform (image quad → plane rectangle)",
+        "warpPerspective (rectify)",
+        "warpPerspective (figure + out-of-image masks)",
+        "pushPull + mirrored detail + inpaint(TELEA) in rectified space"
+      ],
+      "width": 1600,
+      "height": 572,
+      "channels": 3,
+      "known": 0.593
+    },
+    "tip/left.jpg": {
+      "ops": [
+        "getPerspectiveTransform (image quad → plane rectangle)",
+        "warpPerspective (rectify)",
+        "warpPerspective (figure + out-of-image masks)",
+        "pushPull + mirrored detail + inpaint(TELEA) in rectified space"
+      ],
+      "width": 1600,
+      "height": 1070,
+      "channels": 3,
+      "known": 0.083
+    },
+    "tip/fig_infanta.png": {
+      "ops": [
+        "compare (label == id) + boundingRect + erode/GaussianBlur (billboard mattes)"
+      ],
+      "width": 416,
+      "height": 587,
+      "channels": 4
+    },
+    "tip/fig_agustina.png": {
+      "ops": [
+        "compare (label == id) + boundingRect + erode/GaussianBlur (billboard mattes)"
+      ],
+      "width": 424,
+      "height": 642,
+      "channels": 4
+    },
+    "tip/fig_isabel.png": {
+      "ops": [
+        "compare (label == id) + boundingRect + erode/GaussianBlur (billboard mattes)"
+      ],
+      "width": 461,
+      "height": 615,
+      "channels": 4
+    },
+    "tip/fig_velazquez.png": {
+      "ops": [
+        "compare (label == id) + boundingRect + erode/GaussianBlur (billboard mattes)"
+      ],
+      "width": 259,
+      "height": 647,
+      "channels": 4
+    },
+    "tip/fig_marcela.png": {
+      "ops": [
+        "compare (label == id) + boundingRect + erode/GaussianBlur (billboard mattes)"
+      ],
+      "width": 337,
+      "height": 288,
+      "channels": 4
+    },
+    "tip/fig_maribarbola.png": {
+      "ops": [
+        "compare (label == id) + boundingRect + erode/GaussianBlur (billboard mattes)"
+      ],
+      "width": 358,
+      "height": 622,
+      "channels": 4
+    },
+    "tip/fig_nicolasito.png": {
+      "ops": [
+        "compare (label == id) + boundingRect + erode/GaussianBlur (billboard mattes)"
+      ],
+      "width": 186,
+      "height": 457,
+      "channels": 4
+    },
+    "tip/fig_mastiff.png": {
+      "ops": [
+        "compare (label == id) + boundingRect + erode/GaussianBlur (billboard mattes)"
+      ],
+      "width": 552,
+      "height": 336,
+      "channels": 4
+    },
+    "tip/fig_canvas.png": {
+      "ops": [
+        "compare (label == id) + boundingRect + erode/GaussianBlur (billboard mattes)"
+      ],
+      "width": 316,
+      "height": 1741,
+      "channels": 4
     }
   },
   "light": {
@@ -219,13 +348,14 @@
     "ops": [
       "cvtColor(RGB→GRAY)",
       "GaussianBlur(σ ≈ 0.4 % of width)",
-      "setTo(0, figure masks)",
+      "bitwise_and (figure masks → 0)",
       "threshold(top 1.5 % luminance)",
       "morphologyEx(OPEN, CLOSE)",
       "connectedComponentsWithStats",
       "mean (brightest region)",
       "moments (centroid)"
     ],
-    "ms": 129
-  }
+    "ms": 92
+  },
+  "tip": "tip/tip.json"
 }

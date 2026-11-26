@@ -32,15 +32,19 @@ export class DiveDirector {
     // tall pictures are cropped vertically and dive.focus picks the region.
     const F = fillFactor(aspect, art.width / art.height, 1);
     const focus = art.def.dive?.focus ?? [0.5, 0.5];
-    return { D, w: art.width, h: art.height, dMid: dd.mid, depths: dd, aspect, F, focus, galleryFov: this.galleryFov };
+    // TIP room: frame the figures (median billboard depth) instead of the mid layer
+    const dMid = art.tipRoom ? art.tipRoom.midDepth : dd.mid;
+    return { D, w: art.width, h: art.height, dMid, depths: dd, aspect, F, focus, galleryFov: this.galleryFov };
   }
 
   _dust(art, p) {
     let d = this.dust.get(art);
     if (!d) {
       const s = (p.D + p.depths.background) / p.D;
-      d = new DustMotes({ w: art.width * 1.6, h: art.height * 1.1, zNear: 0.15 * p.D, zFar: -p.depths.background * 0.9 }, { count: 650 });
-      art.portal.anchor.add(d.points);
+      const far = art.tipRoom ? art.tipRoom.geom.backDepth : p.depths.background;
+      const spread = art.tipRoom ? art.tipRoom.tip.depth : 1;
+      d = new DustMotes({ w: art.width * 1.6 * spread, h: art.height * 1.1 * spread, zNear: 0.15 * p.D, zFar: -far * 0.9 }, { count: art.tipRoom ? 1100 : 650 });
+      (art.tipRoom?.anchor ?? art.portal.anchor).add(d.points);
       d.points.scale.set(1, 1, 1);
       d.extent = s;
       this.dust.set(art, d);
@@ -79,6 +83,7 @@ export class DiveDirector {
     portal.breath.front = 1 + amp * Math.sin(t * 0.97 + 4.4);
     portal.setLayout(depths);
     portal.setFeather(st.depthMix > 0.01);
+    art.tipRoom?.breathe(t, amp);
 
     // --- camera: along the wall normal, dolly-zoom, drift, head parallax -----
     const base = art.center.clone().addScaledVector(art.normal, st.e);
@@ -118,9 +123,12 @@ export class DiveDirector {
     // god rays from the light source found by CV (manifest.light), on the plate
     const L = art.manifest?.light;
     if (L && L.strength > 0 && st.inside) {
-      const s = (p.D + depths.background) / p.D * portal.breath.background;
-      this._v.set((L.x - 0.5) * art.width * s, (0.5 - L.y) * art.height * s, -depths.background);
-      portal.anchor.localToWorld(this._v);
+      if (art.tipRoom) art.tipRoom.backWallPoint(L.x, L.y, this._v);   // the light lies in the room's back wall
+      else {
+        const s = (p.D + depths.background) / p.D * portal.breath.background;
+        this._v.set((L.x - 0.5) * art.width * s, (0.5 - L.y) * art.height * s, -depths.background);
+        portal.anchor.localToWorld(this._v);
+      }
       this._v.project(this.camera);
       u.uGodPos.value.set((this._v.x + 1) / 2, (this._v.y + 1) / 2);
       u.uGodAmt.value = L.strength * st.life;
@@ -131,11 +139,17 @@ export class DiveDirector {
   /** Draw the frame: gallery (with the canvas as a window) or the layered scene. */
   render(art) {
     const st = this.state;
+    // multiplane: the GrabCut layers; tip: the Tour-Into-the-Picture room
+    const world = art.tipRoom?.scene ?? art.portal.scene;
     if (st.inside) {
-      art.portal.scene.background = art.portal.scene.background ?? new THREE.Color(0);
-      this.post.render(this.renderer, art.portal.scene, this.camera);
+      this.post.render(this.renderer, world, this.camera);
     } else {
-      art.portal.render(this.renderer, this.camera);
+      // the canvas is still a window: draw the world into its portal target
+      const prev = this.renderer.getRenderTarget();
+      this.renderer.setRenderTarget(art.portal.rt);
+      this.renderer.clear();
+      this.renderer.render(world, this.camera);
+      this.renderer.setRenderTarget(prev);
       this.post.render(this.renderer, this.scene, this.camera);
     }
   }
@@ -150,6 +164,7 @@ export class DiveDirector {
       art.portal.breath.background = art.portal.breath.mid = art.portal.breath.front = 1;
       art.portal.setFeather(false);
     }
+    art?.tipRoom?.breathe(0, 0);
     const d = art && this.dust.get(art);
     if (d) d.update(this.time, 0, 1);
     this.state = null;

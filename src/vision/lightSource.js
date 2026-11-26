@@ -5,7 +5,7 @@
 // god rays inside the painting.
 import { scope } from '../cv/matUtils.js';
 
-export const LIGHT_OPS = ['cvtColor(RGB→GRAY)', 'GaussianBlur(σ ≈ 0.4 % of width)', 'setTo(0, figure masks)', 'threshold(top 1.5 % luminance)',
+export const LIGHT_OPS = ['cvtColor(RGB→GRAY)', 'GaussianBlur(σ ≈ 0.4 % of width)', 'bitwise_and (figure masks → 0)', 'threshold(top 1.5 % luminance)',
   'morphologyEx(OPEN, CLOSE)', 'connectedComponentsWithStats', 'mean (brightest region)', 'moments (centroid)'];
 
 /** Value at the q-quantile of an 8-bit buffer (histogram). Pure. */
@@ -37,9 +37,7 @@ export function findLightSource(cv, rgb, { top = 0.015, work = 512, allow = null
     if (allow) {
       const a = track(new cv.Mat());
       cv.resize(allow, a, new cv.Size(small.cols, small.rows), 0, 0, cv.INTER_NEAREST);
-      const inv = track(new cv.Mat());
-      cv.bitwise_not(a, inv);
-      gray.setTo(new cv.Scalar(0), inv);   // excluded pixels can never pass the threshold
+      cv.bitwise_and(gray, a, gray);       // excluded pixels -> 0: they can never pass the threshold
     }
     const vals = allow ? gray.data.filter((v) => v > 0) : gray.data;
     // high percentile, but never below 75 % of the brightest allowed value (a small

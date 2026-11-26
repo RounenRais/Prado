@@ -102,3 +102,21 @@ describe('OpenCV stages (synthetic images)', () => {
     });
   });
 });
+
+describe('Mat helpers (OpenCV.js 4.12 quirks)', () => {
+  it('cloneMat makes a real copy (Mat.clone() shares the buffer in this build)', async () => {
+    const { cloneMat, copyMasked } = await import('../../src/cv/matUtils.js');
+    const a = new cv.Mat(4, 4, cv.CV_8UC3, new cv.Scalar(10, 20, 30));
+    const b = cloneMat(a);
+    b.data[0] = 99;
+    expect(a.data[0]).toBe(10);
+    const mask = new cv.Mat(4, 4, cv.CV_8UC1, new cv.Scalar(0));
+    mask.data[5] = 255;
+    const src = new cv.Mat(4, 4, cv.CV_8UC3, new cv.Scalar(1, 2, 3));
+    copyMasked(src, b, mask);
+    expect([...b.data.subarray(15, 18)]).toEqual([1, 2, 3]);
+    expect([...b.data.subarray(12, 15)]).toEqual([10, 20, 30]);
+    expect(a.data[15]).toBe(10);                       // the original is untouched
+    [a, b, mask, src].forEach((m) => m.delete());
+  });
+});
