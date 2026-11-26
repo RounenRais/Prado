@@ -3,7 +3,10 @@
 // focused artwork and runs the loop.
 import * as THREE from 'three';
 import { createScene } from './gallery/scene.js';
-import { buildRoom, buildLights } from './gallery/room.js';
+import { buildRoom } from './gallery/room.js';
+import { GalleryLights } from './gallery/lights.js';
+import { Minimap } from './ui/minimap.js';
+import { addStrings, t } from './ui/i18n.js';
 import { Artwork } from './gallery/artwork.js';
 import { loadRegistry } from './gallery/registry.js';
 import { GalleryControls } from './gallery/controls.js';
@@ -22,6 +25,11 @@ import { CalibrationOverlay } from './ui/calibrationOverlay.js';
 import { motifAt, Dwell } from './vision/motifs.js';
 import { InfoCard } from './ui/infoCard.js';
 
+addStrings({
+  tr: { 'load.artwork': 'Eser hazırlanıyor' },
+  en: { 'load.artwork': 'Preparing artwork' },
+});
+
 async function boot() {
   const hud = createHud(document.getElementById('ui'));
   const { renderer, scene, camera } = createScene(document.getElementById('scene'));
@@ -38,7 +46,7 @@ async function boot() {
   await new Promise((r) => setTimeout(r, 0)); // let the progress bar paint
   buildRoom(scene);
   for (const a of artworks) a.build(scene);
-  buildLights(scene, artworks[0].group);
+  const lights = new GalleryLights(scene, artworks);
 
   const controls = new GalleryControls(camera, renderer.domElement, artworks);
   const weave = new THREE.CanvasTexture(canvasWeave(1024));
@@ -48,6 +56,23 @@ async function boot() {
   const loadStages = (a, onProgress) => a.loadStages({
     cv, renderer, weave, viewDistance: a.focusPose(camera.fov).distance, onProgress,
   });
+  // Stage textures stay resident for the two most recently focused artworks
+  // (LRU of 2); the others fall back to their plain 'today' canvas.
+  const KEEP = 2;
+  const evict = () => {
+    const ready = artworks.filter((o) => o.stagesState === 'ready' && o !== controls.target)
+      .sort((x, y) => y.lastUsed - x.lastUsed);
+    for (const o of ready.slice(KEEP - 1)) o.disposeStages();
+  };
+  const pill = document.createElement('div');
+  pill.className = 'art-loading';
+  pill.innerHTML = '<span></span><div class="bar"><div class="fill"></div></div>';
+  hud.root.appendChild(pill);
+  const showLoading = (a, p) => {
+    pill.classList.toggle('on', p < 1);
+    pill.querySelector('span').textContent = `${t('load.artwork')} · ${a.title()}`;
+    pill.querySelector('.fill').style.width = `${Math.round(p * 100)}%`;
+  };
   // The starting artwork (the one you face) is prepared up front.
   await loadStages(controls.target, (p, key) => hud.progress(0.2 + 0.65 * p, key));
   controls.target.activate();
@@ -120,12 +145,16 @@ async function boot() {
     const a = e.detail;
     for (const o of artworks) if (o !== a) o.deactivate();
     a.activate();
+    time.set(0, 'api'); time.value = 0;   // every artwork starts 'today'
     slider.setPeriod(a.def.dive?.label_year ?? a.def.date);
     head.setScreenDist(controls.focusDistance);
     if (a.stagesState !== 'ready') {
-      await loadStages(a);
+      showLoading(a, 0);
+      await loadStages(a, (p) => showLoading(a, Math.min(0.99, p)));
+      showLoading(a, 1);
       resize();
     }
+    evict();
     if (controls.target !== a) return;
     debugHud.setStages(a.stages);
     card.setMotifs(a.motifs);
@@ -140,6 +169,8 @@ async function boot() {
     if (controls.mode === 'walk') hud.setHint(controls.locked ? 'hint.locked' : 'hint.walk');
   });
 
+  const minimap = new Minimap(hud.root, artworks, (a) => controls.teleportTo(a));
+
   hud.progress(1);
   hud.done();
 
@@ -152,6 +183,8 @@ async function boot() {
     controls.update(dt);
     slider.update(dt);
     const art = controls.target;
+    lights.setShadowTarget(controls.mode === 'walk' ? controls.pickArtwork() : art);
+    minimap.update(controls.position.x, controls.position.z, controls.yaw, controls.mode === 'walk' ? -1 : artworks.indexOf(art));
     const ready = art.stagesState === 'ready';
     const focused = isFocused() && ready;
     const h = head.update(dt, focused);
@@ -190,7 +223,7 @@ async function boot() {
   // Small debug/test API (used by Playwright).
   window.__prado = {
     ready: true, scene, camera, renderer, controls, artworks, THREE, cv,
-    debugHud, time, state, tracker, head, offAxis, card, dwell, pointer,
+    debugHud, time, state, tracker, head, offAxis, card, dwell, pointer, lights, minimap,
     // the focused artwork and its per-artwork data
     get painting() { return controls.target; },
     get stages() { return controls.target.stages; },

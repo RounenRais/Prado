@@ -98,3 +98,25 @@ body.focus .hint { opacity: 0; }
 .info-card .close { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--ink-dim); font-size: 20px; cursor: pointer; line-height: 1; }
 .info-card .close:hover { color: var(--ink); }
 @media (max-width: 700px) { .info-card { top: auto; bottom: 150px; transform: translate(0, 20px); } .info-card.open { transform: none; } }
+
+/* --- floor plan (bottom-left) ------------------------------------------- */
+.minimap { position: absolute; left: 14px; bottom: 14px; background: var(--panel); border: 1px solid rgba(201, 164, 92, 0.3); border-radius: 10px; padding: 8px 8px 4px; transition: opacity 0.4s; }
+.minimap svg { display: block; }
+.minimap .room { fill: rgba(255, 255, 255, 0.05); stroke: rgba(232, 220, 200, 0.55); stroke-width: 1.2; }
+.minimap .art { stroke: var(--gold); stroke-width: 3; stroke-linecap: round; }
+.minimap .num { cursor: pointer; }
+.minimap .num circle { fill: #1c1410; stroke: var(--gold); stroke-width: 1.2; }
+.minimap .num text { fill: var(--ink); font: 700 10px var(--sans); text-anchor: middle; pointer-events: none; }
+.minimap .num.on circle, .minimap .num:hover circle { fill: var(--gold); }
+.minimap .num.on text, .minimap .num:hover text { fill: #1a1208; }
+.minimap .me path { fill: #f4efe6; stroke: #000; stroke-width: 0.6; }
+.minimap .map-hint { font-size: 10px; color: var(--ink-dim); text-align: center; margin-top: 3px; }
+body.focus .minimap { opacity: 0.35; }
+body.focus .minimap:hover { opacity: 1; }
+@media (max-width: 760px) { body.focus .minimap { display: none; } }
+
+/* --- per-artwork loading pill ------------------------------------------- */
+.art-loading { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid rgba(201, 164, 92, 0.3); border-radius: 999px; padding: 6px 14px; font-size: 12px; color: var(--ink-dim); display: flex; align-items: center; gap: 10px; opacity: 0; transition: opacity 0.3s; }
+.art-loading.on { opacity: 1; }
+.art-loading .bar { width: 120px; height: 3px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
+.art-loading .fill { height: 100%; width: 0; background: var(--gold); transition: width 0.2s; }

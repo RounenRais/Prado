@@ -22,16 +22,16 @@ test.use({
 
 test('Haar tracker: calibrates, follows sway, lean-in moves time, parallax shifts', async ({ page }) => {
   test.skip(!existsSync(VIDEO), 'run: node tools/make-face-video.mjs');
-  test.setTimeout(360_000);
+  test.setTimeout(480_000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/?quality=low');   // no shadow maps: leaves CPU for the tracker worker
   await page.waitForFunction(() => window.__prado?.ready, null, { timeout: 120_000 });
   await page.evaluate(() => window.__prado.controls.enterFocus());
   await page.waitForFunction(() => window.__prado.controls.mode === 'focus', null, { timeout: 30_000 });
 
   await page.locator('.cam-btn').click();
-  await page.waitForFunction(() => window.__prado.tracker.state === 'running', null, { timeout: 120_000 });
+  await page.waitForFunction(() => window.__prado.tracker.state === 'running', null, { timeout: 240_000 });
   await page.waitForFunction(() => window.__prado.head.calibrator.calibrated, null, { timeout: 90_000 });
   await page.screenshot({ path: 'tests/e2e/__screens__/head-calibrated.png' });
 

@@ -167,6 +167,8 @@ export class Artwork {
  * extruded with a rounded bevel) plus a thin darker inner slip.
  */
 function buildFrame(w, h) {
+  // moulding width scales down for small pictures (Saturn) and caps at 20 cm
+  const B = Math.min(0.2, 0.11 * Math.min(w, h) + 0.07);
   const frame = new THREE.Group();
   const bump = gildingBump();
   const gold = new THREE.MeshStandardMaterial({
@@ -195,10 +197,10 @@ function buildFrame(w, h) {
   const slip = ring(w - 0.004, h - 0.004, 0.035, 0.02, 0.006, slipGold);
   slip.position.z = -0.01;
   frame.add(slip);
-  const outer = ring(w + 0.07, h + 0.07, 0.2, 0.07, 0.025, gold);
+  const outer = ring(w + 0.07, h + 0.07, B, 0.07, 0.025, gold);
   outer.position.z = -0.03;
   frame.add(outer);
-  const lip = ring(w + 0.47, h + 0.47, 0.035, 0.035, 0.012, gold);
+  const lip = ring(w + 0.07 + 2 * B, h + 0.07 + 2 * B, 0.035, 0.035, 0.012, gold);
   lip.position.z = -0.03;
   frame.add(lip);
   frame.name = 'frame';

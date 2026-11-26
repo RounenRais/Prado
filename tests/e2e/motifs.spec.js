@@ -30,8 +30,9 @@ test('every motif can be found with the reticle and opens its card', async ({ pa
       await page.screenshot({ path: `tests/e2e/__screens__/motif-${m.id}.png` });
     }
   }
-  // English toggle re-renders the open card
-  await page.locator('#lang').click();
+  // English toggle re-renders the open card (switched from the page: a real
+  // click would move the pointer off the motif and close the card)
+  await page.evaluate(() => document.querySelector('#lang').dispatchEvent(new MouseEvent('click')));
   await expect(page.locator('.info-card.open h2')).toHaveText(motifs[motifs.length - 1].name.length ? await page.evaluate(() => window.__prado.motifs.at(-1).name_en) : '');
   expect(errors).toEqual([]);
 });

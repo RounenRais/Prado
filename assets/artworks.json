@@ -1,5 +1,5 @@
 {
-  "_comment": "Artwork registry. The wall plaque uses the Spanish fields (es), like the Prado's own labels; the UI uses tr/en. One folder per artwork in assets/artworks/<id>/ (painting.jpg, motifs.json, derived/). size_cm = real H x W used for true-scale display. wall: centre of the canvas in hall coordinates (metres) and yaw (radians; 0 = canvas faces +z). dive.mode: 'tip' (Tour Into the Picture room) or 'multiplane'. dive.depths: layer depth behind the picture plane in metres at full separation (negative = in front). Fields with verify:true still need checking against museodelprado.es.",
+  "_comment": "Artwork registry. The wall plaque uses the Spanish fields (es), like the Prado's own labels; the UI uses tr/en. One folder per artwork in assets/artworks/<id>/ (painting.jpg, motifs.json, derived/). size_cm = real H x W used for true-scale display. wall: centre of the canvas in hall coordinates (metres) and yaw (radians; 0 = canvas faces +z). light: optional {intensity (×), color} of its spotlight. dive.mode: 'tip' (Tour Into the Picture room) or 'multiplane'. dive.depths: layer depth behind the picture plane in metres at full separation (negative = in front). Fields with verify:true still need checking against museodelprado.es.",
   "artworks": [
     {
       "id": "las-meninas",
@@ -37,7 +37,7 @@
         "position": [
           0,
           2.42,
-          -6.44
+          -9.94
         ],
         "yaw": 0
       },
@@ -88,9 +88,9 @@
       },
       "wall": {
         "position": [
-          -5.44,
+          -4.44,
           2.24,
-          0
+          -2.5
         ],
         "yaw": 1.5707963267948966
       },
@@ -139,9 +139,9 @@
       },
       "wall": {
         "position": [
-          5.44,
+          4.44,
           2.4,
-          0
+          -2.5
         ],
         "yaw": -1.5707963267948966
       },
@@ -195,7 +195,7 @@
         "position": [
           0,
           1.62,
-          6.44
+          13.34
         ],
         "yaw": 3.141592653589793
       },
@@ -207,6 +207,10 @@
           "mid": 0.8,
           "front": -0.12
         }
+      },
+      "light": {
+        "intensity": 0.32,
+        "color": "#ffcf9a"
       }
     }
   ]

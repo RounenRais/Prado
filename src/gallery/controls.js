@@ -7,12 +7,12 @@
 //             orientation); time travel and head-parallax are active there.
 //             Leave with Esc, S/↓ or Backspace.
 import * as THREE from 'three';
-import { ROOM } from './room.js';
+import { clampToHall } from './room.js';
 import { toWallFrame, angleDelta } from './registry.js';
 
 const EYE = 1.6;
 const SPEED = 2.4;            // m/s
-const FOCUS_ENTER_DIST = 4.4; // distance from the wall that triggers focus (focus pose sits at ~4 m)
+const FOCUS_ENTER_DIST = 4.4; // max. distance from the wall that triggers focus (focus pose sits at 2–5 m)
 const MARGIN = 0.5;           // keep this far from walls
 
 export class GalleryControls extends EventTarget {
@@ -32,7 +32,7 @@ export class GalleryControls extends EventTarget {
     this.keys = new Set();
     this.locked = false;
     this.cooldown = 0;          // seconds before auto-focus may trigger again
-    this.position = new THREE.Vector3(0, EYE, 2.5);
+    this.position = new THREE.Vector3(0, EYE, -0.6);   // in the hall, facing Las Meninas
     this._tween = null;
 
     dom.addEventListener('click', () => { if (this.mode === 'walk') dom.requestPointerLock?.(); });
@@ -100,6 +100,21 @@ export class GalleryControls extends EventTarget {
     this._startTween(back, 'walk');
   }
 
+  /**
+   * Jump to a spot a little behind `artwork`'s focus pose (keys 1–4 / the
+   * floor plan) and glide into focus from there.
+   */
+  teleportTo(artwork) {
+    if (this.mode === 'transition') this._tween = null;
+    const fp = artwork.focusPose(this.camera.fov);
+    const p = fp.position.clone().addScaledVector(artwork.normal, 1.0);
+    const c = clampToHall(p.x, p.z, MARGIN);
+    this.mode = 'walk';
+    this.position.set(c.x, EYE, c.z); this.yaw = fp.yaw; this.pitch = 0;
+    this._apply();
+    this.enterFocus(artwork);
+  }
+
   /** Teleport (used by tests and the debug API). */
   setPose(x, y, z, yaw = 0, pitch = 0) {
     this.position.set(x, y, z); this.yaw = yaw; this.pitch = pitch;
@@ -148,9 +163,8 @@ export class GalleryControls extends EventTarget {
       const move = fwd.multiplyScalar(f).add(right.multiplyScalar(r)).normalize().multiplyScalar(SPEED * dt);
       this.position.add(move);
     }
-    const hw = ROOM.WIDTH / 2 - MARGIN, hd = ROOM.DEPTH / 2 - MARGIN;
-    this.position.x = THREE.MathUtils.clamp(this.position.x, -hw, hw);
-    this.position.z = THREE.MathUtils.clamp(this.position.z, -hd + 0.6, hd);
+    const c = clampToHall(this.position.x, this.position.z, MARGIN);
+    this.position.x = c.x; this.position.z = c.z;
     this.position.y = EYE;
 
     // Auto-focus: close to an artwork's wall, roughly in front of it, facing it.
@@ -159,7 +173,7 @@ export class GalleryControls extends EventTarget {
       const f = toWallFrame(this.position, a.center, a.yaw);
       const inFront = f.along > 0 && Math.abs(f.lateral) < a.width * 0.75;
       const facing = Math.cos(angleDelta(a.yaw, this.yaw)) > 0.7;
-      if (f.along < FOCUS_ENTER_DIST && inFront && facing) { this.enterFocus(a); return; }
+      if (f.along < Math.min(FOCUS_ENTER_DIST, a.focusPose(this.camera.fov).distance + 0.6) && inFront && facing) { this.enterFocus(a); return; }
     }
   }
 

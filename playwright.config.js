@@ -11,7 +11,8 @@ export default defineConfig({
   workers: 1,
   use: {
     baseURL: 'http://localhost:5173',
-    viewport: { width: 1280, height: 800 },
+    // SwiftShader is fragment-bound: a modest viewport keeps headless frame times sane.
+    viewport: { width: 960, height: 600 },
     launchOptions: {
       args: [
         '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
