@@ -49,6 +49,164 @@
           "mid": 0.8,
           "front": -0.12
         }
+      },
+      "inventory_source": "Wikidata Q208758 (P217, collection Museo del Prado)"
+    },
+    {
+      "id": "goya-3-mayo",
+      "artist": "Francisco de Goya",
+      "artist_life": "1746–1828",
+      "title": {
+        "es": "El 3 de mayo de 1808 en Madrid",
+        "tr": "3 Mayıs 1808, Madrid",
+        "en": "The Third of May 1808 in Madrid"
+      },
+      "subtitle": {
+        "es": "Los fusilamientos"
+      },
+      "date": "1814",
+      "year": 1814,
+      "medium": {
+        "es": "Óleo sobre lienzo",
+        "tr": "Tuval üzerine yağlı boya",
+        "en": "Oil on canvas"
+      },
+      "size_cm": {
+        "h": 268,
+        "w": 347
+      },
+      "inventory": "P000749",
+      "inventory_source": "Wikidata Q1091086 (P217, collection Museo del Prado); museodelprado.es blocks automated requests",
+      "verify": [
+        "inventory",
+        "size_cm"
+      ],
+      "source": {
+        "commons_file": "El Tres de Mayo, by Francisco de Goya, from Prado in Google Earth.jpg",
+        "width": 3840,
+        "trim_margins": true
+      },
+      "wall": {
+        "position": [
+          -5.44,
+          2.24,
+          0
+        ],
+        "yaw": 1.5707963267948966
+      },
+      "dive": {
+        "mode": "multiplane",
+        "label_year": "1808",
+        "depths": {
+          "background": 2.4,
+          "mid": 0.8,
+          "front": -0.12
+        }
+      }
+    },
+    {
+      "id": "breda",
+      "artist": "Diego Velázquez",
+      "artist_life": "1599–1660",
+      "title": {
+        "es": "La rendición de Breda",
+        "tr": "Breda'nın Teslimi",
+        "en": "The Surrender of Breda"
+      },
+      "subtitle": {
+        "es": "Las lanzas"
+      },
+      "date": "1634–1635",
+      "year": 1635,
+      "medium": {
+        "es": "Óleo sobre lienzo",
+        "tr": "Tuval üzerine yağlı boya",
+        "en": "Oil on canvas"
+      },
+      "size_cm": {
+        "h": 307,
+        "w": 367
+      },
+      "inventory": "P001172",
+      "inventory_source": "Wikidata Q1133420 (P217, collection Museo del Prado); museodelprado.es blocks automated requests",
+      "verify": [
+        "inventory",
+        "size_cm"
+      ],
+      "source": {
+        "commons_file": "Velazquez-The Surrender of Breda.jpg",
+        "width": 3840
+      },
+      "wall": {
+        "position": [
+          5.44,
+          2.4,
+          0
+        ],
+        "yaw": -1.5707963267948966
+      },
+      "dive": {
+        "mode": "multiplane",
+        "label_year": "1625",
+        "depths": {
+          "background": 2.4,
+          "mid": 0.8,
+          "front": -0.12
+        }
+      }
+    },
+    {
+      "id": "saturn",
+      "artist": "Francisco de Goya",
+      "artist_life": "1746–1828",
+      "title": {
+        "es": "Saturno",
+        "tr": "Oğlunu Yiyen Satürn",
+        "en": "Saturn Devouring His Son"
+      },
+      "subtitle": {
+        "es": "Pinturas negras"
+      },
+      "date": "1820–1823",
+      "year": 1823,
+      "medium": {
+        "es": "Técnica mixta sobre revestimiento mural trasladado a lienzo",
+        "tr": "Duvar resmi, tuvale aktarılmış (karışık teknik)",
+        "en": "Mixed media mural transferred to canvas"
+      },
+      "size_cm": {
+        "h": 143.5,
+        "w": 81.4
+      },
+      "size_note": "Wikidata/Wikipedia give 143.5 × 81.4 cm; the Prado is reported to list ~81.5 cm width.",
+      "inventory": "P000763",
+      "inventory_source": "Wikidata Q1150997 (P217, collection Museo del Prado); museodelprado.es blocks automated requests",
+      "verify": [
+        "inventory",
+        "size_cm",
+        "date",
+        "medium"
+      ],
+      "source": {
+        "commons_file": "Francisco de Goya, Saturno devorando a su hijo (1819-1823).jpg",
+        "width": 3840
+      },
+      "wall": {
+        "position": [
+          0,
+          1.62,
+          6.44
+        ],
+        "yaw": 3.141592653589793
+      },
+      "dive": {
+        "mode": "multiplane",
+        "label_year": "1823",
+        "depths": {
+          "background": 2.4,
+          "mid": 0.8,
+          "front": -0.12
+        }
       }
     }
   ]

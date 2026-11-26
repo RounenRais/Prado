@@ -1,0 +1,452 @@
+{
+ "_comment": "Polygons are rough hand-placed outlines in normalised [0..1] image coordinates (x right, y down), placed by inspecting the painting with a coordinate grid. They only INITIALISE cv.grabCut; the final masks are computed. layer: 0 = foreground, 1 = middle ground, 2 = stays in the background plate (polygon only). seeds: sure-foreground circles [x, y, r] (r as a fraction of image width). verify:true marks statements to double-check before presenting (verify_note says what).",
+ "painting": {
+  "title": "La rendición de Breda (Las lanzas)",
+  "artist": "Diego Velázquez",
+  "year": 1635
+ },
+ "motifs": [
+  {
+   "id": "key",
+   "name_tr": "Anahtarın teslimi",
+   "name_en": "Handing over the key",
+   "layer": 1,
+   "polygon": [
+    [
+     0.39,
+     0.5
+    ],
+    [
+     0.44,
+     0.46
+    ],
+    [
+     0.47,
+     0.45
+    ],
+    [
+     0.5,
+     0.48
+    ],
+    [
+     0.54,
+     0.43
+    ],
+    [
+     0.57,
+     0.42
+    ],
+    [
+     0.595,
+     0.44
+    ],
+    [
+     0.62,
+     0.48
+    ],
+    [
+     0.66,
+     0.52
+    ],
+    [
+     0.69,
+     0.6
+    ],
+    [
+     0.69,
+     0.68
+    ],
+    [
+     0.66,
+     0.75
+    ],
+    [
+     0.64,
+     0.82
+    ],
+    [
+     0.62,
+     0.9
+    ],
+    [
+     0.58,
+     0.92
+    ],
+    [
+     0.54,
+     0.9
+    ],
+    [
+     0.52,
+     0.82
+    ],
+    [
+     0.49,
+     0.84
+    ],
+    [
+     0.47,
+     0.89
+    ],
+    [
+     0.42,
+     0.88
+    ],
+    [
+     0.38,
+     0.8
+    ],
+    [
+     0.33,
+     0.85
+    ],
+    [
+     0.31,
+     0.8
+    ],
+    [
+     0.34,
+     0.74
+    ],
+    [
+     0.35,
+     0.62
+    ],
+    [
+     0.36,
+     0.55
+    ]
+   ],
+   "seeds": [
+    [
+     0.45,
+     0.55,
+     0.022
+    ],
+    [
+     0.43,
+     0.68,
+     0.02
+    ],
+    [
+     0.58,
+     0.52,
+     0.02
+    ],
+    [
+     0.6,
+     0.62,
+     0.022
+    ],
+    [
+     0.585,
+     0.78,
+     0.014
+    ],
+    [
+     0.465,
+     0.475,
+     0.01
+    ],
+    [
+     0.565,
+     0.445,
+     0.01
+    ],
+    [
+     0.43,
+     0.8,
+     0.01
+    ],
+    [
+     0.475,
+     0.85,
+     0.008
+    ],
+    [
+     0.565,
+     0.83,
+     0.01
+    ],
+    [
+     0.625,
+     0.83,
+     0.008
+    ],
+    [
+     0.36,
+     0.63,
+     0.012
+    ]
+   ],
+   "blurb_tr": "Breda'nın Hollandalı valisi Nassaulu Justinus, şehrin anahtarını İspanyol ordusunun Cenovalı komutanı Ambrogio Spinola'ya verir (Haziran 1625). Spinola onun diz çökmesine izin vermez, elini omzuna koyar: yenilene saygı gösteren bir jest. Resim, Buen Retiro Sarayı'ndaki Krallıklar Salonu için yapıldı.",
+   "blurb_en": "Justinus of Nassau, the Dutch governor of Breda, hands the key of the city to Ambrogio Spinola, the Genoese commander of the Spanish army (June 1625). Spinola will not let him kneel and lays a hand on his shoulder, a gesture of respect for the defeated. The picture was painted for the Hall of Realms in the Buen Retiro Palace."
+  },
+  {
+   "id": "lances",
+   "name_tr": "Mızraklar",
+   "name_en": "The lances",
+   "layer": 2,
+   "polygon": [
+    [
+     0.61,
+     0.04
+    ],
+    [
+     1,
+     0.03
+    ],
+    [
+     1,
+     0.33
+    ],
+    [
+     0.61,
+     0.35
+    ]
+   ],
+   "blurb_tr": "İspanyol tarafında dimdik duran uzun mızraklar bir dikey çizgiler duvarı oluşturur; resmin halk arasındaki adı \"Las lanzas\" (Mızraklar) buradan gelir.",
+   "blurb_en": "On the Spanish side the upright pikes form a wall of verticals; they give the painting its popular name, \"Las lanzas\" (The Lances)."
+  },
+  {
+   "id": "dutch",
+   "name_tr": "Hollandalı askerler",
+   "name_en": "The Dutch troops",
+   "layer": 0,
+   "polygon": [
+    [
+     0,
+     0.38
+    ],
+    [
+     0.03,
+     0.34
+    ],
+    [
+     0.08,
+     0.37
+    ],
+    [
+     0.13,
+     0.36
+    ],
+    [
+     0.18,
+     0.37
+    ],
+    [
+     0.22,
+     0.4
+    ],
+    [
+     0.26,
+     0.4
+    ],
+    [
+     0.3,
+     0.42
+    ],
+    [
+     0.33,
+     0.48
+    ],
+    [
+     0.35,
+     0.55
+    ],
+    [
+     0.34,
+     0.62
+    ],
+    [
+     0.3,
+     0.7
+    ],
+    [
+     0.28,
+     0.8
+    ],
+    [
+     0.3,
+     0.92
+    ],
+    [
+     0.25,
+     0.98
+    ],
+    [
+     0.15,
+     0.99
+    ],
+    [
+     0.05,
+     0.99
+    ],
+    [
+     0,
+     0.98
+    ]
+   ],
+   "seeds": [
+    [
+     0.17,
+     0.55,
+     0.035
+    ],
+    [
+     0.08,
+     0.5,
+     0.02
+    ],
+    [
+     0.27,
+     0.5,
+     0.014
+    ],
+    [
+     0.19,
+     0.72,
+     0.02
+    ],
+    [
+     0.06,
+     0.75,
+     0.015
+    ]
+   ],
+   "blurb_tr": "Solda yenilen Hollandalılar: daha az sayıda, düzensiz duran mızrak ve teberleriyle, karşıdaki İspanyol mızrak ormanının tam tersidir.",
+   "blurb_en": "On the left, the defeated Dutch: their few, disordered pikes and halberds are the exact opposite of the Spanish forest of lances opposite."
+  },
+  {
+   "id": "horse",
+   "name_tr": "At",
+   "name_en": "The horse",
+   "layer": 0,
+   "polygon": [
+    [
+     0.7,
+     0.48
+    ],
+    [
+     0.76,
+     0.43
+    ],
+    [
+     0.82,
+     0.37
+    ],
+    [
+     0.87,
+     0.35
+    ],
+    [
+     0.92,
+     0.4
+    ],
+    [
+     0.96,
+     0.46
+    ],
+    [
+     0.99,
+     0.55
+    ],
+    [
+     0.99,
+     0.75
+    ],
+    [
+     0.96,
+     0.8
+    ],
+    [
+     0.94,
+     0.88
+    ],
+    [
+     0.88,
+     0.88
+    ],
+    [
+     0.86,
+     0.82
+    ],
+    [
+     0.8,
+     0.8
+    ],
+    [
+     0.78,
+     0.9
+    ],
+    [
+     0.73,
+     0.92
+    ],
+    [
+     0.71,
+     0.8
+    ],
+    [
+     0.7,
+     0.7
+    ],
+    [
+     0.69,
+     0.6
+    ]
+   ],
+   "seeds": [
+    [
+     0.84,
+     0.55,
+     0.035
+    ],
+    [
+     0.76,
+     0.65,
+     0.02
+    ],
+    [
+     0.92,
+     0.62,
+     0.02
+    ]
+   ],
+   "blurb_tr": "Sağ ön planda, arkadan ve güçlü bir perspektif kısalmasıyla görülen iri at kompozisyonu kapatır; genellikle Spinola'nın atı olarak tanımlanır.",
+   "blurb_en": "In the right foreground a large horse, seen from behind in strong foreshortening, closes the composition; it is usually described as Spinola's horse.",
+   "verify": true,
+   "verify_note": "That the horse is Spinola's — usual description, check against the Prado text."
+  },
+  {
+   "id": "landscape",
+   "name_tr": "Kuşatma manzarası",
+   "name_en": "The siege landscape",
+   "layer": 2,
+   "polygon": [
+    [
+     0,
+     0.14
+    ],
+    [
+     0.6,
+     0.14
+    ],
+    [
+     0.6,
+     0.37
+    ],
+    [
+     0.3,
+     0.38
+    ],
+    [
+     0,
+     0.36
+    ]
+   ],
+   "blurb_tr": "Uzakta, kuşatılmış şehrin çevresindeki geniş ovada yangınlardan dumanlar yükselir. Velázquez manzarayı ince, akıcı fırça darbeleriyle boyamıştır.",
+   "blurb_en": "In the distance, smoke from fires rises over the wide plain around the besieged city, painted in thin, fluid brushstrokes."
+  }
+ ]
+}

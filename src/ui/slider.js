@@ -63,8 +63,13 @@ export class TimeSlider {
     onLangChange(() => this._relabel());
   }
 
+  /** The last stage is named after the focused artwork's year (1656, 1814, …). */
+  setPeriod(label) { this.period = label; this._relabel(); }
+
+  _name(id) { return id === 'scene1656' && this.period ? this.period : t(`stage.${id}`); }
+
   _relabel() {
-    this.el.querySelectorAll('.ticks button').forEach((b) => { b.textContent = t(`stage.${b.dataset.stage}`); });
+    this.el.querySelectorAll('.ticks button').forEach((b) => { b.textContent = this._name(b.dataset.stage); });
     this.el.querySelector('.keys').textContent = t('slider.keys');
     this.simEl.textContent = t('simulation');
     this._lastStage = null;
@@ -83,7 +88,7 @@ export class TimeSlider {
     if (nearest !== this._lastStage) {
       this._lastStage = nearest;
       const id = STAGES[nearest].id;
-      this.nameEl.textContent = t(`stage.${id}`);
+      this.nameEl.textContent = this._name(id);
       this.descEl.textContent = t(`stage.${id}.d`);
       this.simEl.hidden = id !== 'restore';
       this.el.querySelectorAll('.ticks button').forEach((b, i) => b.classList.toggle('on', i === nearest));

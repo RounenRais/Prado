@@ -49,6 +49,36 @@ async function download(url, dest) {
 
 const exists = (p) => stat(p).then(() => true, () => false);
 
+/**
+ * Post-process a downloaded reproduction (never alters the picture itself):
+ *  - trim_margins: crop black scan margins found by threshold + boundingRect
+ *    (src/vision/margins.js), never by hand-typed numbers;
+ *  - re-encode very large JPEGs (> 4 MB) at quality 92 so the browser loads fast.
+ */
+async function postprocess(path, def) {
+  const sharp = (await import('sharp')).default;
+  const before = (await stat(path)).size;
+  let img = sharp(await readFile(path));
+  let note = '';
+  if (def.source.trim_margins) {
+    const { loadCvNode } = await import('./cv-node.mjs');
+    const { matFromBuffer } = await import('../src/cv/matUtils.js');
+    const { contentRect } = await import('../src/vision/margins.js');
+    const cv = await loadCvNode();
+    const { data, info } = await img.clone().removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const m = matFromBuffer(cv, data, info.width, info.height, 3);
+    const r = contentRect(cv, m);
+    m.delete();
+    console.log(`margins: content ${r.width}×${r.height} at (${r.x}, ${r.y}) of ${info.width}×${info.height}${r.trimmed ? ' → trimmed' : ' → none found'}`);
+    if (r.trimmed) { img = img.extract({ left: r.x, top: r.y, width: r.width, height: r.height }); note = 'trimmed'; }
+  }
+  if (note || before > 4e6) {
+    const buf = await img.jpeg({ quality: 92, mozjpeg: true }).toBuffer();
+    await writeFile(path, buf);
+    console.log(`re-encoded ${(before / 1e6).toFixed(1)} MB -> ${(buf.length / 1e6).toFixed(1)} MB`);
+  }
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const id = process.argv[2];
   const registry = JSON.parse(await readFile(join(ROOT, 'assets/artworks.json'), 'utf8')).artworks;
@@ -64,7 +94,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`${file}: ${info.width}×${info.height} ${info.mime}, licence: ${info.licence}`);
     console.log(`aspect W/H = ${(info.width / info.height).toFixed(4)}; registry size ${def.size_cm.w}/${def.size_cm.h} = ${(def.size_cm.w / def.size_cm.h).toFixed(4)}`);
     if (await exists(out) && !process.argv.includes('--force')) console.log('already present:', out);
-    else await download(info.thumbUrl && info.thumbWidth < info.width ? info.thumbUrl : info.url, out);
+    else {
+      await download(info.thumbUrl && info.thumbWidth < info.width ? info.thumbUrl : info.url, out);
+      await postprocess(out, def);
+    }
+    if (process.argv.includes('--postprocess')) await postprocess(out, def);
     if (process.argv.includes('--full')) await download(info.url, join(ROOT, `assets/artworks/${id}/source/original${file.slice(file.lastIndexOf('.'))}`));
   } catch (err) {
     console.error(`\nDownload failed: ${err.message}`);

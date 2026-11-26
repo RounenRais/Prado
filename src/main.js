@@ -59,6 +59,7 @@ async function boot() {
   const time = new TimeValue();
   const isFocused = () => controls.mode === 'focus';
   const slider = new TimeSlider(hud.root, time, isFocused);
+  slider.setPeriod(controls.target.def.dive?.label_year ?? controls.target.def.date);
 
   // --- head tracking (optional; mouse parallax + slider work without it) ---
   const tracker = new HeadTracker({ method: trackerMethodFromURL() });
@@ -119,6 +120,7 @@ async function boot() {
     const a = e.detail;
     for (const o of artworks) if (o !== a) o.deactivate();
     a.activate();
+    slider.setPeriod(a.def.dive?.label_year ?? a.def.date);
     head.setScreenDist(controls.focusDistance);
     if (a.stagesState !== 'ready') {
       await loadStages(a);

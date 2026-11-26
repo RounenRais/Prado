@@ -20,6 +20,6 @@ test('gallery boots, painting keeps its real aspect ratio, focus mode works', as
   await expect(page.locator('#hint')).toContainText(/Odak|Focus/);
 
   await page.locator('#lang').click();
-  await expect(page.locator('.brand')).toHaveText('Time Travel Through Las Meninas');
+  await expect(page.locator('.brand')).toHaveText('Time Travel Through the Prado');
   expect(errors).toEqual([]);
 });

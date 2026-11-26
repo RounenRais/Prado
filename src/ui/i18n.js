@@ -2,7 +2,7 @@
 // are re-rendered on language change; code can also call t(key).
 const STRINGS = {
   tr: {
-    title: 'Las Meninas\'ta Zaman Yolculuğu',
+    title: 'Prado\'da Zaman Yolculuğu',
     loading: 'Yükleniyor…',
     'load.painting': 'Tablo yükleniyor',
     'load.scene': 'Galeri oluşturuluyor',
@@ -15,7 +15,7 @@ const STRINGS = {
     lang: 'EN',
   },
   en: {
-    title: 'Time Travel Through Las Meninas',
+    title: 'Time Travel Through the Prado',
     loading: 'Loading…',
     'load.painting': 'Loading painting',
     'load.scene': 'Building gallery',

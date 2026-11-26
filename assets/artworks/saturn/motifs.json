@@ -1,0 +1,253 @@
+{
+ "_comment": "Polygons are rough hand-placed outlines in normalised [0..1] image coordinates (x right, y down), placed by inspecting the painting with a coordinate grid. They only INITIALISE cv.grabCut; the final masks are computed. layer: 0 = foreground, 1 = middle ground, 2 = stays in the background plate (polygon only). seeds: sure-foreground circles [x, y, r] (r as a fraction of image width). verify:true marks statements to double-check before presenting (verify_note says what).",
+ "painting": {
+  "title": "Saturno",
+  "artist": "Francisco de Goya",
+  "year": 1823
+ },
+ "motifs": [
+  {
+   "id": "saturn",
+   "name_tr": "Satürn",
+   "name_en": "Saturn",
+   "layer": 1,
+   "polygon": [
+    [
+     0.22,
+     0.18
+    ],
+    [
+     0.3,
+     0.13
+    ],
+    [
+     0.4,
+     0.12
+    ],
+    [
+     0.5,
+     0.15
+    ],
+    [
+     0.6,
+     0.2
+    ],
+    [
+     0.72,
+     0.21
+    ],
+    [
+     0.85,
+     0.2
+    ],
+    [
+     0.95,
+     0.25
+    ],
+    [
+     1,
+     0.3
+    ],
+    [
+     1,
+     0.62
+    ],
+    [
+     0.95,
+     0.75
+    ],
+    [
+     0.9,
+     0.88
+    ],
+    [
+     0.8,
+     0.92
+    ],
+    [
+     0.72,
+     0.9
+    ],
+    [
+     0.72,
+     0.8
+    ],
+    [
+     0.65,
+     0.74
+    ],
+    [
+     0.5,
+     0.72
+    ],
+    [
+     0.3,
+     0.73
+    ],
+    [
+     0.2,
+     0.8
+    ],
+    [
+     0.14,
+     0.8
+    ],
+    [
+     0.08,
+     0.74
+    ],
+    [
+     0.1,
+     0.7
+    ],
+    [
+     0.25,
+     0.64
+    ],
+    [
+     0.18,
+     0.55
+    ],
+    [
+     0.14,
+     0.52
+    ],
+    [
+     0.16,
+     0.45
+    ],
+    [
+     0.22,
+     0.4
+    ],
+    [
+     0.2,
+     0.3
+    ]
+   ],
+   "seeds": [
+    [
+     0.38,
+     0.22,
+     0.03
+    ],
+    [
+     0.75,
+     0.35,
+     0.04
+    ],
+    [
+     0.85,
+     0.55,
+     0.03
+    ],
+    [
+     0.15,
+     0.75,
+     0.02
+    ],
+    [
+     0.82,
+     0.83,
+     0.03
+    ],
+    [
+     0.3,
+     0.68,
+     0.02
+    ]
+   ],
+   "blurb_tr": "Mitolojide Satürn (Kronos), çocuklarından birinin onu tahttan indireceği kehanetinden korktuğu için oğullarını yutar. Goya'nın 1820–1823 civarında Madrid yakınındaki evi Quinta del Sordo'nun duvarlarına doğrudan yaptığı \"Kara Resimler\"den biridir; başlıklar ona ait değildir, sonradan verilmiştir.",
+   "blurb_en": "In myth, Saturn (Kronos) devours his sons because a prophecy says one of them will overthrow him. It is one of the \"Black Paintings\" Goya painted directly on the walls of his house near Madrid, the Quinta del Sordo, around 1820–1823; the titles are not his and were given later."
+  },
+  {
+   "id": "son",
+   "name_tr": "Yutulan beden",
+   "name_en": "The devoured body",
+   "layer": 0,
+   "polygon": [
+    [
+     0.43,
+     0.28
+    ],
+    [
+     0.5,
+     0.27
+    ],
+    [
+     0.6,
+     0.3
+    ],
+    [
+     0.67,
+     0.32
+    ],
+    [
+     0.66,
+     0.38
+    ],
+    [
+     0.6,
+     0.42
+    ],
+    [
+     0.62,
+     0.5
+    ],
+    [
+     0.61,
+     0.58
+    ],
+    [
+     0.6,
+     0.66
+    ],
+    [
+     0.58,
+     0.7
+    ],
+    [
+     0.55,
+     0.7
+    ],
+    [
+     0.53,
+     0.62
+    ],
+    [
+     0.5,
+     0.52
+    ],
+    [
+     0.49,
+     0.44
+    ],
+    [
+     0.46,
+     0.38
+    ]
+   ],
+   "seeds": [
+    [
+     0.55,
+     0.35,
+     0.02
+    ],
+    [
+     0.55,
+     0.48,
+     0.012
+    ],
+    [
+     0.565,
+     0.6,
+     0.007
+    ]
+   ],
+   "blurb_tr": "Başı ve bir kolu çoktan yenmiş, insan biçimli beden; parlak kırmızı kan, karanlık resimde gözün ilk gittiği yerdir. Duvar resimleri 1874 sonrasında tuvale aktarıldı ve 1881'den beri Prado'dadır.",
+   "blurb_en": "A human-shaped body whose head and one arm are already gone; the bright red blood is where the eye goes first in this dark picture. The murals were transferred to canvas after 1874 and have been in the Prado since 1881.",
+   "verify": true,
+   "verify_note": "Transfer date (c. 1874–78, Salvador Martínez Cubells) and arrival at the Prado (donated by Baron Émile d'Erlanger, 1881) — check against the Prado text."
+  }
+ ]
+}
