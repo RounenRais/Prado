@@ -2,8 +2,8 @@
 import { getLang, onLangChange, addStrings, t } from './i18n.js';
 
 addStrings({
-  tr: { 'card.close': 'Kapat', 'card.hint': 'Bir figürün üzerinde ~1 sn durun' },
-  en: { 'card.close': 'Close', 'card.hint': 'Rest on a figure for ~1 s' },
+  tr: { 'card.close': 'Kapat', 'card.hint': 'Bilgi için bir figüre tıklayın' },
+  en: { 'card.close': 'Close', 'card.hint': 'Click a figure for its story' },
 });
 
 export class InfoCard {

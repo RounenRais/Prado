@@ -45,7 +45,7 @@ npm run build && npm run preview           # production build
 | | |
 |---|---|
 | Click + **WASD** / arrows, mouse | walk and look (pointer lock) |
-| Walk up to a painting, **F** or double-click | enter **focus mode** (the painting starts at "today") |
+| **Click** an artwork, its frame or its wall label (or **F**) | go to it: **focus mode** (it starts at "today"); walking close does nothing |
 | **1 – 4** or the floor plan (bottom left) | teleport to an artwork and focus it |
 | **Esc / S** | leave focus mode |
 | Slider, mouse **wheel**, **Q / E** | move through time: Today → Original colours (simulation) → Painting in reverse → Underdrawing → the painting's year |
@@ -55,7 +55,7 @@ npm run build && npm run preview           # production build
 | **Head tracking** button | starts the webcam, then stand neutral for 2 s to calibrate |
 | Lean in / lean back | travel toward the past / return to today |
 | Move your head (or the mouse without a camera) | parallax, also inside the painting |
-| Rest the reticle (mouse or screen centre) on a figure ~1 s | contour highlight + info card |
+| Hover a figure / **click** it | contour highlight / info card |
 | **C** | recalibrate |
 | **D** (or the **CV** button) | CV debug HUD with the intermediate images and their OpenCV calls |
 | **TR / EN** | language (Turkish is the default) |

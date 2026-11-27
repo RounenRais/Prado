@@ -41,3 +41,17 @@ test('keys 1–4 teleport, lazy loading keeps an LRU of 2, ≤ 2 shadow maps', a
   }
   expect(errors).toEqual([]);
 });
+
+test('walking up does not focus; clicking the painting does', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto('/');
+  await page.waitForFunction(() => window.__prado?.ready, null, { timeout: 120_000 });
+  // stand right in front of Las Meninas, facing it: no auto-focus any more
+  await page.evaluate(() => window.__prado.controls.setPose(0, 1.6, -6, 0, 0));
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => window.__prado.controls.mode)).toBe('walk');
+  // a click on the canvas (screen centre) takes you to it
+  await page.mouse.click(480, 300);
+  await page.waitForFunction(() => window.__prado.controls.mode !== 'walk', null, { timeout: 30_000 });
+  expect(await page.evaluate(() => window.__prado.painting.id)).toBe('las-meninas');
+});

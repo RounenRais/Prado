@@ -22,7 +22,7 @@ import { OffAxisCamera } from './gallery/offAxis.js';
 import { HeadTracker, trackerMethodFromURL } from './vision/headTracker.js';
 import { HeadControl } from './vision/headControl.js';
 import { CalibrationOverlay } from './ui/calibrationOverlay.js';
-import { motifAt, Dwell } from './vision/motifs.js';
+import { motifAt } from './vision/motifs.js';
 import { InfoCard } from './ui/infoCard.js';
 import { DiveValue } from './dive/diveValue.js';
 import { DiveDirector } from './dive/diveDirector.js';
@@ -150,10 +150,10 @@ async function boot() {
     }
   });
 
-  // --- motifs: label-map hit test, dwell, contour highlight, info card ----
+  // --- motifs: label-map hit test, hover outline, info card on CLICK -------
   // (all per artwork: the focused one supplies motifs, label map and contours)
   const card = new InfoCard(hud.root, controls.target.motifs);
-  const dwell = new Dwell({ dwell: 1.0 });
+  let hoverId = -1;
   const raycaster = new THREE.Raycaster();
   // Reticle: follows the mouse while it is being used, otherwise sits at the
   // screen centre (the "gaze" point that head motion moves across the painting).
@@ -169,16 +169,38 @@ async function boot() {
       const hit = raycaster.intersectObject(art.canvasMesh, false)[0];
       if (hit?.uv) id = motifAt(art.lookup, hit.uv.x, hit.uv.y);
     }
-    const st = dwell.update(id, dt);
-    const active = focused ? st.active : -1;
-    card.show(active);
-    art.highlight.show(card.index);
+    hoverId = id;
+    if (!focused && card.index >= 0) card.show(-1);
+    // hovering only outlines a figure; the card opens when it is clicked
+    const shown = card.index >= 0 ? card.index : id;
+    art.highlight.show(shown);
     art.highlight.update(dt, renderer);
-    art.uniforms.uHighlightId.value = card.index + 1;
+    art.uniforms.uHighlightId.value = shown + 1;
     art.uniforms.uHighlightAmt.value = art.highlight.opacity;
-    card.setReticle(px, py, st.progress, st.hover >= 0);
-    return st;
+    card.setReticle(px, py, 0, id >= 0);
+    return { hover: id, active: card.index };
   };
+
+  // Clicks: in the hall, clicking an artwork (canvas, frame or wall label)
+  // takes you to it; in focus mode, clicking a figure opens its card.
+  const artOf = (o) => { while (o) { const a = artworks.find((x) => x.group === o); if (a) return a; o = o.parent; } return null; };
+  renderer.domElement.addEventListener('click', (e) => {
+    if (controls.mode === 'focus') {
+      if (dive.active || journey.active) return;
+      card.dismissed = undefined;
+      card.show(hoverId);
+      return;
+    }
+    if (controls.mode !== 'walk') return;
+    const ndc = controls.locked ? new THREE.Vector2(0, 0)
+      : new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    raycaster.far = 14;
+    const hit = raycaster.intersectObjects(artworks.map((a) => a.group), true)[0];
+    raycaster.far = Infinity;
+    const a = hit && artOf(hit.object);
+    if (a) controls.enterFocus(a);
+  });
 
   const resize = () => {
     const v = renderer.getDrawingBufferSize(new THREE.Vector2());
@@ -299,7 +321,7 @@ async function boot() {
   // Small debug/test API (used by Playwright).
   window.__prado = {
     ready: true, scene, camera, renderer, controls, artworks, THREE, cv,
-    debugHud, time, state, tracker, head, offAxis, card, dwell, pointer, lights, minimap,
+    debugHud, time, state, tracker, head, offAxis, card, pointer, lights, minimap,
     // the focused artwork and its per-artwork data
     get painting() { return controls.target; },
     get stages() { return controls.target.stages; },

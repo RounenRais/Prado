@@ -1,8 +1,8 @@
 // Walking controls (WASD + pointer-lock mouse look) and "focus mode".
 //
 // Walk mode : click the canvas to lock the pointer, WASD/arrows to walk.
-// Focus mode: entered automatically when you walk close to an artwork and
-//             face it (or press F / double-click). The camera glides to a
+// Focus mode: entered by clicking an artwork, its frame or its wall label
+//             (or F / double-click / keys 1–4). Walking close does nothing. The camera glides to a
 //             fixed pose straight in front of that artwork's wall (any wall
 //             orientation); time travel and head-parallax are active there.
 //             Leave with Esc, S/↓ or Backspace.
@@ -12,7 +12,6 @@ import { toWallFrame, angleDelta } from './registry.js';
 
 const EYE = 1.6;
 const SPEED = 2.4;            // m/s
-const FOCUS_ENTER_DIST = 4.4; // max. distance from the wall that triggers focus (focus pose sits at 2–5 m)
 const MARGIN = 0.5;           // keep this far from walls
 
 export class GalleryControls extends EventTarget {
@@ -170,15 +169,6 @@ export class GalleryControls extends EventTarget {
     const c = clampToHall(this.position.x, this.position.z, MARGIN);
     this.position.x = c.x; this.position.z = c.z;
     this.position.y = EYE;
-
-    // Auto-focus: close to an artwork's wall, roughly in front of it, facing it.
-    if (this.cooldown > 0) return;
-    for (const a of this.artworks) {
-      const f = toWallFrame(this.position, a.center, a.yaw);
-      const inFront = f.along > 0 && Math.abs(f.lateral) < a.width * 0.75;
-      const facing = Math.cos(angleDelta(a.yaw, this.yaw)) > 0.7;
-      if (f.along < Math.min(FOCUS_ENTER_DIST, a.focusPose(this.fov).distance + 0.6) && inFront && facing) { this.enterFocus(a); return; }
-    }
   }
 
   _apply() {

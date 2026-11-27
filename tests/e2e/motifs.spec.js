@@ -1,4 +1,4 @@
-// Resting the reticle on each motif opens its info card and highlight.
+// Hovering a motif outlines it; clicking it opens its info card.
 import { test, expect } from '@playwright/test';
 
 test('every motif can be found with the reticle and opens its card', async ({ page }) => {
@@ -22,9 +22,11 @@ test('every motif can be found with the reticle and opens its card', async ({ pa
       p.painting.canvasMesh.localToWorld(v); v.project(p.camera);
       p.pointer.x = (v.x + 1) / 2 * innerWidth; p.pointer.y = (1 - v.y) / 2 * innerHeight;
       p.pointer.lastMove = performance.now() + 1e9;
-      return true;
+      return { x: p.pointer.x, y: p.pointer.y };
     }, m.i);
-    expect(ok).toBe(true);
+    // wait until a frame has seen the hover, then click there
+    await page.waitForFunction((i) => window.__prado.state.motif?.hover === i, m.i, { timeout: 20_000 });
+    await page.evaluate(({ x, y }) => window.__prado.renderer.domElement.dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y, bubbles: true })), ok);
     await expect(page.locator('.info-card.open h2'), `card for ${m.id}`).toHaveText(m.name, { timeout: 20_000 });
     if (['mirror', 'infanta', 'velazquez'].includes(m.id)) {
       await page.screenshot({ path: `tests/e2e/__screens__/motif-${m.id}.png` });
