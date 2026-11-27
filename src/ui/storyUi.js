@@ -19,7 +19,9 @@ export class StoryUi {
     onLangChange(() => this._render());
   }
 
-  open(n) {
+  /** @param keys optional key-hint text (default: the painting story's) */
+  open(n, keys = null) {
+    this.keyText = keys;
     this.el.classList.add('on');
     this.dots.innerHTML = Array.from({ length: n }, () => '<i></i>').join('');
     this._render();
@@ -38,7 +40,7 @@ export class StoryUi {
 
   _render() {
     const lang = getLang();
-    this.keys.textContent = lang === 'tr' ? '→ sonraki · ← önceki · Esc bugüne dön' : '→ next · ← previous · Esc back to today';
+    this.keys.textContent = this.keyText ?? (lang === 'tr' ? '→ sonraki · ← önceki · Esc bugüne dön' : '→ next · ← previous · Esc back to today');
     const b = this.beat;
     if (!b) return;
     const L = (o) => (this.fill ? this.fill(o?.[lang] ?? o?.en ?? '') : (o?.[lang] ?? ''));

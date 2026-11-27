@@ -15,6 +15,13 @@ export const HALL = {
   rooms: [
     { id: 'hall', x0: -4.5, x1: 4.5, z0: -10, z1: 10, height: 5.2 },
     { id: 'alcove', x0: -1.5, x1: 1.5, z0: 10, z1: 13.4, height: 3.2 },
+    { id: 'court', x0: -14.5, x1: -4.5, z0: 0, z1: 10, height: 6.2 },
+  ],
+  // openings between rooms: the alcove's full front, and a doorway in the
+  // hall's left wall into the sculpture court
+  doors: [
+    { axis: 'z', at: 10, from: -1.5, to: 1.5, height: 3.2 },
+    { axis: 'x', at: -4.5, from: 3.5, to: 6.5, height: 3.6 },
   ],
 };
 
@@ -39,18 +46,16 @@ export function clampToHall(x, z, margin = 0.5, plan = HALL) {
  */
 function walkableRects(plan, m) {
   const out = plan.rooms.map((r) => [r.x0 + m, r.x1 - m, r.z0 + m, r.z1 - m]);
-  for (const a of plan.rooms) {
-    for (const b of plan.rooms) {
-      if (a === b || Math.abs(a.z1 - b.z0) > 1e-6) continue;
-      const x0 = Math.max(a.x0, b.x0) + m, x1 = Math.min(a.x1, b.x1) - m;
-      if (x1 > x0) out.push([x0, x1, a.z1 - m, a.z1 + m]);
-    }
+  for (const d of plan.doors ?? []) {
+    if (d.axis === 'z') out.push([d.from + m, d.to - m, d.at - m, d.at + m]);
+    else out.push([d.at - m, d.at + m, d.from + m, d.to - m]);
   }
   return out;
 }
 
 export function buildRoom(scene) {
-  const [hall, alcove] = HALL.rooms;
+  const [hall, alcove, court] = HALL.rooms;
+  const cd = HALL.doors[1];
   const H = hall.height, HA = alcove.height;
   const group = new THREE.Group();
   group.name = 'room';
@@ -62,9 +67,15 @@ export function buildRoom(scene) {
       map: pq.map, bumpMap: pq.bump, bumpScale: 0.6, roughnessMap: pq.roughness, roughness: 0.75, metalness: 0,
     });
   };
+  const stoneFloor = (w, d) => {
+    const st = plasterTextures([150, 142, 128], 512, [w / 3, d / 3]);
+    return new THREE.MeshStandardMaterial({ map: st.map, bumpMap: st.bump, bumpScale: 0.15, roughness: 0.7, metalness: 0 });
+  };
   for (const r of HALL.rooms) {
     const w = r.x1 - r.x0, d = r.z1 - r.z0;
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(w, d), floorMat(w, d));
+    // the court gets large pale stone flags instead of parquet
+    const mat = r.id === 'court' ? stoneFloor(w, d) : floorMat(w, d);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
     f.rotation.x = -Math.PI / 2;
     f.position.set((r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2);
     f.receiveShadow = true;
@@ -84,7 +95,9 @@ export function buildRoom(scene) {
   // [width, height, centre x, centre z, rotationY, base y, material, trims?]
   const walls = [
     [hall.x1 - hall.x0, H, 0, hall.z0, 0, 0, hallWall, true],                       // end wall (Las Meninas)
-    [hall.z1 - hall.z0, H, hall.x0, 0, Math.PI / 2, 0, hallWall, true],              // left long wall
+    [cd.from - hall.z0, H, hall.x0, (hall.z0 + cd.from) / 2, Math.PI / 2, 0, hallWall, true],   // left long wall, up to the court door
+    [hall.z1 - cd.to, H, hall.x0, (cd.to + hall.z1) / 2, Math.PI / 2, 0, hallWall, true],     // … after it
+    [cd.to - cd.from, H - cd.height, hall.x0, (cd.from + cd.to) / 2, Math.PI / 2, cd.height, hallWall, false], // lintel
     [hall.z1 - hall.z0, H, hall.x1, 0, -Math.PI / 2, 0, hallWall, true],             // right long wall
     [op.x0 - hall.x0, H, (hall.x0 + op.x0) / 2, hall.z1, Math.PI, 0, hallWall, true], // entrance wall, left of the alcove
     [hall.x1 - op.x1, H, (op.x1 + hall.x1) / 2, hall.z1, Math.PI, 0, hallWall, true], // … right of the alcove
@@ -93,6 +106,18 @@ export function buildRoom(scene) {
     [alcove.z1 - alcove.z0, HA, alcove.x0, (alcove.z0 + alcove.z1) / 2, Math.PI / 2, 0, alcoveWall, true],
     [alcove.z1 - alcove.z0, HA, alcove.x1, (alcove.z0 + alcove.z1) / 2, -Math.PI / 2, 0, alcoveWall, true],
   ];
+  // sculpture court: pale lime stone walls, the door wall seen from inside
+  const pc = plasterTextures([168, 158, 140], 512, [3, 1.5]);
+  const courtWall = new THREE.MeshStandardMaterial({ map: pc.map, bumpMap: pc.bump, bumpScale: 0.2, roughness: 0.95 });
+  const HC = court.height;
+  walls.push(
+    [court.z1 - court.z0, HC, court.x0, (court.z0 + court.z1) / 2, Math.PI / 2, 0, courtWall, true],   // west wall
+    [court.x1 - court.x0, HC, (court.x0 + court.x1) / 2, court.z0, 0, 0, courtWall, true],              // north
+    [court.x1 - court.x0, HC, (court.x0 + court.x1) / 2, court.z1, Math.PI, 0, courtWall, true],        // south
+    [cd.from - court.z0, HC, court.x1, (court.z0 + cd.from) / 2, -Math.PI / 2, 0, courtWall, true],     // east wall, door side
+    [court.z1 - cd.to, HC, court.x1, (cd.to + court.z1) / 2, -Math.PI / 2, 0, courtWall, true],
+    [cd.to - cd.from, HC - cd.height, court.x1, (cd.from + cd.to) / 2, -Math.PI / 2, cd.height, courtWall, false],
+  );
   for (const [w, h, x, z, ry, y0, mat] of walls) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     m.position.set(x, y0 + h / 2, z);
@@ -130,6 +155,14 @@ export function buildRoom(scene) {
   };
   ceil(hall, ceilMat);
   ceil(alcove, new THREE.MeshStandardMaterial({ color: 0x2c2723, roughness: 1 }));
+  ceil(court, ceilMat);
+  {
+    // a large skylight over the sculptures
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ color: 0xfff6e8 }));
+    sky.rotation.x = Math.PI / 2;
+    sky.position.set((court.x0 + court.x1) / 2, court.height - 0.01, (court.z0 + court.z1) / 2);
+    group.add(sky);
+  }
   const lay = new THREE.MeshBasicMaterial({ color: 0xfff3dc });
   for (const zc of [-5, 5]) {
     const l = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 7.5), lay);
@@ -141,6 +174,7 @@ export function buildRoom(scene) {
   // --- museum benches ----------------------------------------------------------
   const b1 = buildBench(wood); b1.position.set(0, 0, -2.2); group.add(b1);              // facing Las Meninas
   const b2 = buildBench(wood); b2.position.set(0, 0, 4.2); b2.rotation.y = Math.PI / 2; group.add(b2);
+  const b3 = buildBench(wood); b3.position.set(-7.2, 0, 5); b3.rotation.y = Math.PI / 2; group.add(b3);   // in the court, facing the statues
 
   scene.add(group);
   return group;

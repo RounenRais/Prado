@@ -43,6 +43,23 @@ transferred to canvas. Museo del Prado (P000763*). 143.5 × 81.4 cm*. **Public d
 Q1091086, Q1133420, Q1150997, Q208758. museodelprado.es refuses automated requests (HTTP 403), so they could not
 be checked against the Prado's own pages; they are marked `verify` in `assets/artworks.json`.
 
+## Sculptures (3D scans)
+Both are photogrammetry/structured-light scans of **plaster casts**, used as scanned: the geometry is not
+edited, smoothed or completed (no generated shapes). Only scale (to the real height) and orientation are set.
+
+- **Venus de Milo (Aphrodite of Milos)**, c. 150–125 BC, attributed to Alexandros of Antioch; marble original in
+  the Louvre. Scan of the plaster cast KAS434, Royal Cast Collection (Den Kongelige Afstøbningssamling),
+  **SMK – National Gallery of Denmark**. Licence: **CC0 1.0** (SMK Open; stated on SMK's Sketchfab page).
+  Source: https://api.smk.dk/api/v1/download-3d/h128nk52f_KAS434_small.stl (274,272 triangles).
+  `assets/sculptures/venus-de-milo/model.mesh` is that STL with shared vertices welded and positions stored
+  as 16-bit integers (`tools/convert-stl.mjs`); no triangle is added or removed.
+- **The Greek Slave (model)**, Hiram Powers, 1843, plaster and metal pins, **Smithsonian American Art Museum**.
+  Scan by Smithsonian 3D Digitization, file `greek-slave-plaster-cast-150k-2048-medium.glb` (Draco-compressed),
+  https://3d-api.si.edu/content/document/3d_package:8edffe56-c358-4c3a-a61f-019f615ccef0/ . Smithsonian 3D
+  models are released as **Smithsonian Open Access (CC0)**; the object page returned HTTP 403 to automated
+  requests, so **verify** the rights text in a browser before redistributing.
+- The Draco decoder in `public/vendor/draco/` is copied from three.js (`examples/jsm/libs/draco/gltf`), Apache 2.0.
+
 ## Derived images
 Everything in `assets/artworks/<id>/derived/` is computed from that artwork's painting by classical image-processing
 algorithms (see `docs/ALGORITHMS.md`). Nothing is hand-painted or AI-generated. This includes the

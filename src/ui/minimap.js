@@ -4,8 +4,8 @@ import { HALL } from '../gallery/room.js';
 import { addStrings, t, onLangChange, getLang } from './i18n.js';
 
 addStrings({
-  tr: { 'map.title': 'Kat planı', 'map.hint': '1–4: esere git' },
-  en: { 'map.title': 'Floor plan', 'map.hint': '1–4: go to artwork' },
+  tr: { 'map.title': 'Kat planı', 'map.hint': '1–9: esere git' },
+  en: { 'map.title': 'Floor plan', 'map.hint': '1–9: go to artwork' },
 });
 
 const S = 7; // px per metre

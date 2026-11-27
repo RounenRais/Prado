@@ -1,0 +1,269 @@
+{
+  "_note": "Free-standing sculptures in the court (x -14.5…-4.5, z 0…10). Real 3D scans of plaster casts; no geometry is generated. position = floor point under the statue, yaw = the direction the statue faces (0 = +z). Tour beats: az = camera azimuth around the statue in degrees (0 = in front), at = look-at height as a fraction of the statue's height, dist = camera distance in metres, light = key-light azimuth in degrees.",
+  "sculptures": [
+    {
+      "id": "venus-de-milo",
+      "kind": "sculpture",
+      "artist": "Alexandros of Antioch (attributed)",
+      "title": {
+        "orig": "Aphrodite of Milos",
+        "tr": "Milo Venüsü",
+        "en": "Venus de Milo"
+      },
+      "date": "c. 150–125 BC",
+      "year": -150,
+      "medium": {
+        "tr": "Alçı döküm (mermer orijinalden)",
+        "en": "Plaster cast (of the marble original)"
+      },
+      "height_cm": 202,
+      "verify": [
+        "height_cm"
+      ],
+      "height_note": "The Louvre gives 202 cm for the marble original; the cast is taken as the same height.",
+      "collection": "Royal Cast Collection, SMK Copenhagen (KAS434)",
+      "file": "model.mesh",
+      "rotate_deg": 0,
+      "position": [
+        -11.6,
+        0,
+        2.8
+      ],
+      "yaw": 1.5707963267948966,
+      "source": {
+        "scan": "SMK – National Gallery of Denmark, Venus de Milo (Aphrodite of Milos), 274k triangles",
+        "url": "https://api.smk.dk/api/v1/download-3d/h128nk52f_KAS434_small.stl",
+        "license": "CC0 1.0 (public domain), as stated on SMK's Sketchfab page"
+      },
+      "tour": [
+        {
+          "az": 0,
+          "at": 0.5,
+          "dist": 4.4,
+          "light": -55,
+          "dur": 8,
+          "kicker": {
+            "tr": "Milos, 1820",
+            "en": "Milos, 1820"
+          },
+          "title": {
+            "tr": "Topraktan çıkan tanrıça",
+            "en": "A goddess out of the ground"
+          },
+          "line": {
+            "tr": "Ege'deki Milos adasında bir köylü onu antik bir duvarın yanında buldu. Bir yıl sonra Louvre'daydı.",
+            "en": "A farmer on the Aegean island of Milos found her beside an ancient wall. A year later she was in the Louvre."
+          }
+        },
+        {
+          "az": -38,
+          "at": 0.5,
+          "dist": 3.3,
+          "light": -100,
+          "dur": 8,
+          "kicker": {
+            "tr": "Duruş",
+            "en": "Pose"
+          },
+          "title": {
+            "tr": "Bir S eğrisi",
+            "en": "An S-curve"
+          },
+          "line": {
+            "tr": "Ağırlık bir bacağa verilmiş; kalça bir yana, omuzlar öbür yana kayıyor. Mermer, dönüyormuş gibi durur.",
+            "en": "Her weight rests on one leg; the hips shift one way, the shoulders the other. The marble seems to turn."
+          }
+        },
+        {
+          "az": 30,
+          "at": 0.78,
+          "dist": 1.9,
+          "light": 70,
+          "dur": 8,
+          "kicker": {
+            "tr": "Kayıp kollar",
+            "en": "The missing arms"
+          },
+          "title": {
+            "tr": "Eksik olan, en çok bakılan",
+            "en": "What is missing is what we look at"
+          },
+          "line": {
+            "tr": "Kollar hiç bulunamadı. Ne tuttuğu iki yüz yıldır tartışılıyor; heykel bu soruyla birlikte ünlendi.",
+            "en": "The arms were never found. What she held has been argued over for two centuries; the statue grew famous with the question."
+          }
+        },
+        {
+          "az": 160,
+          "at": 0.55,
+          "dist": 3,
+          "light": 120,
+          "dur": 8,
+          "kicker": {
+            "tr": "Arkası",
+            "en": "The back"
+          },
+          "title": {
+            "tr": "Önden görülmek için",
+            "en": "Made to be seen from the front"
+          },
+          "line": {
+            "tr": "Arka yüz daha az işlenmiş. Heykel büyük olasılıkla bir nişe ya da duvar önüne konmak üzere yapıldı.",
+            "en": "The back is less finished. She was most likely carved to stand in a niche or against a wall."
+          }
+        },
+        {
+          "az": -12,
+          "at": 0.62,
+          "dist": 3.4,
+          "light": -30,
+          "dur": 9,
+          "kicker": {
+            "tr": "Bu bir alçı döküm",
+            "en": "This is a plaster cast"
+          },
+          "title": {
+            "tr": "Bir kopyanın kopyası",
+            "en": "A copy of a copy"
+          },
+          "line": {
+            "tr": "Önünüzdeki form, Kopenhag'daki döküm koleksiyonunda bu alçının 3B taramasıdır: hiçbir yüzey uydurulmadı.",
+            "en": "The form in front of you is a 3D scan of this cast in Copenhagen's cast collection: no surface was invented."
+          }
+        }
+      ]
+    },
+    {
+      "id": "greek-slave",
+      "kind": "sculpture",
+      "artist": "Hiram Powers",
+      "title": {
+        "orig": "The Greek Slave (model)",
+        "tr": "Yunan Köle (model)",
+        "en": "The Greek Slave (model)"
+      },
+      "date": "1843",
+      "year": 1843,
+      "medium": {
+        "tr": "Alçı ve metal çiviler",
+        "en": "Plaster and metal pins"
+      },
+      "height_cm": 167,
+      "verify": [
+        "height_cm"
+      ],
+      "height_note": "The scan's own extent is 66 (inches) tall, ≈ 167 cm.",
+      "collection": "Smithsonian American Art Museum",
+      "file": "model.glb",
+      "rotate_deg": -90,
+      "position": [
+        -11.6,
+        0,
+        7.2
+      ],
+      "yaw": 1.5707963267948966,
+      "source": {
+        "scan": "Smithsonian 3D Digitization, Model of the Greek Slave (plaster cast), 150k triangles, 2048 texture",
+        "url": "https://3d-api.si.edu/content/document/3d_package:8edffe56-c358-4c3a-a61f-019f615ccef0/greek-slave-plaster-cast-150k-2048-medium.glb",
+        "license": "Smithsonian Open Access (CC0). The rights text on the object page could not be fetched automatically; verify it before redistribution."
+      },
+      "tour": [
+        {
+          "az": 0,
+          "at": 0.5,
+          "dist": 3.9,
+          "light": 50,
+          "dur": 8,
+          "kicker": {
+            "tr": "Floransa, 1843",
+            "en": "Florence, 1843"
+          },
+          "title": {
+            "tr": "Mermerden önceki beden",
+            "en": "The body before the marble"
+          },
+          "line": {
+            "tr": "Amerikalı heykeltıraş Hiram Powers onu önce kilden, sonra alçıdan yaptı. Önünüzdeki o alçı modeldir.",
+            "en": "The American sculptor Hiram Powers modelled her in clay, then in plaster. This is that plaster model."
+          }
+        },
+        {
+          "az": 10,
+          "at": 0.5,
+          "dist": 1.4,
+          "light": 95,
+          "dur": 8,
+          "kicker": {
+            "tr": "Bilekler",
+            "en": "The wrists"
+          },
+          "title": {
+            "tr": "Zincir",
+            "en": "The chain"
+          },
+          "line": {
+            "tr": "Yunan Bağımsızlık Savaşı'nda tutsak düşmüş bir kadın, köle pazarında satışa çıkarılmış olarak tasvir edilir.",
+            "en": "She is a Greek woman taken captive in the Greek War of Independence, shown for sale at a slave market."
+          }
+        },
+        {
+          "az": -48,
+          "at": 0.45,
+          "dist": 2.2,
+          "light": -80,
+          "dur": 8,
+          "kicker": {
+            "tr": "Direk",
+            "en": "The post"
+          },
+          "title": {
+            "tr": "Haç ve madalyon",
+            "en": "A cross and a locket"
+          },
+          "line": {
+            "tr": "Bıraktığı giysinin üstünde bir haç ve bir madalyon asılı: inancını ve geride kalanları hatırlatan işaretler.",
+            "en": "On the robe she has let fall hang a cross and a locket: signs of her faith and of those she left behind."
+          }
+        },
+        {
+          "az": 20,
+          "at": 0.8,
+          "dist": 1.3,
+          "light": 140,
+          "dur": 8,
+          "kicker": {
+            "tr": "Siyah noktalar",
+            "en": "The black dots"
+          },
+          "title": {
+            "tr": "Puantalama çivileri",
+            "en": "Pointing pins"
+          },
+          "line": {
+            "tr": "Yüzeydeki metal çiviler ölçü noktalarıdır: taşçılar mermer kopyaları bu noktaları tek tek aktararak oydu.",
+            "en": "The metal pins in the surface are measuring points: carvers cut the marble copies by transferring them one by one."
+          }
+        },
+        {
+          "az": -10,
+          "at": 0.55,
+          "dist": 3.2,
+          "light": 35,
+          "dur": 9,
+          "kicker": {
+            "tr": "1847 – 1851",
+            "en": "1847 – 1851"
+          },
+          "title": {
+            "tr": "Bir heykelin turnesi",
+            "en": "A statue on tour"
+          },
+          "line": {
+            "tr": "Mermer kopyası Amerika'yı dolaştı, 1851'de Londra'daki Büyük Sergi'de gösterildi ve kölelik tartışmasının ortasına düştü.",
+            "en": "A marble version toured America, was shown at London's Great Exhibition of 1851 and landed in the middle of the slavery debate."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -31,6 +31,8 @@ import { DiveUi } from './ui/diveUi.js';
 import { STAGES } from './timeline/transitions.js';
 import { StoryUi } from './ui/storyUi.js';
 import { StoryPlayer } from './story/storyPlayer.js';
+import { Sculpture } from './gallery/sculpture.js';
+import { SculptureTour } from './story/sculptureTour.js';
 
 addStrings({
   tr: { 'load.artwork': 'Eser hazırlanıyor' },
@@ -44,15 +46,21 @@ async function boot() {
 
   hud.progress(0.05, 'load.painting');
   const defs = await loadRegistry();
-  const artworks = defs.map((d) => new Artwork(d));
-  await Promise.all(artworks.map((a) => a.loadImage(renderer)));
+  const paintings = defs.map((d) => new Artwork(d));
+  // free-standing sculptures (real 3D scans) in the court
+  const sdefs = await fetch('/assets/sculptures.json').then((r) => (r.ok ? r.json() : { sculptures: [] })).then((j) => j.sculptures);
+  const sculptures = sdefs.map((d) => new Sculpture(d));
+  await Promise.all([...paintings.map((a) => a.loadImage(renderer)), ...sculptures.map((x) => x.load())]);
+  // everything you can walk up to and click: paintings first, then sculptures
+  const artworks = [...paintings, ...sculptures];
+  const isSculpture = (a) => a?.kind === 'sculpture';
 
   hud.progress(0.15, 'load.cv');
   const cv = await loadOpenCV();
 
   hud.progress(0.2, 'load.scene');
   await new Promise((r) => setTimeout(r, 0)); // let the progress bar paint
-  buildRoom(scene);
+  const room = buildRoom(scene);
   for (const a of artworks) a.build(scene);
   const lights = new GalleryLights(scene, artworks);
 
@@ -120,6 +128,13 @@ async function boot() {
     story.stop(); story = null;
     document.body.classList.remove('story');
   };
+  // narrated walk around a sculpture, while one is in focus
+  let tour = null;
+  const endTour = () => {
+    if (!tour) return;
+    tour.stop(); tour = null;
+    document.body.classList.remove('story', 'sculpture');
+  };
   const periodOf = (a) => a.def.dive?.label_year ?? a.def.date;
   diveUi.setYear(periodOf(controls.target));
   controls.galleryFov = GALLERY_FOV;
@@ -129,7 +144,7 @@ async function boot() {
   const enterDive = () => { if (canEnter() && !dive.active) { returnToToday = false; dive.play(1); } };
   const backToToday = () => { if (dive.active) { returnToToday = true; dive.play(0); } };
   const startJourney = () => {
-    if (dive.active) return;
+    if (dive.active || isSculpture(controls.target)) return;
     if (!isFocused()) { pendingJourney = true; controls.enterFocus(); return; }
     time.set(0, 'auto'); time.value = 0;
     journey.start();
@@ -152,6 +167,8 @@ async function boot() {
     if (e.target instanceof HTMLInputElement && e.target.type !== 'range') return;
     if (story && (e.code === 'ArrowRight' || e.code === 'Space')) { story.next(); e.preventDefault(); return; }
     if (story && e.code === 'ArrowLeft') { story.prev(); e.preventDefault(); return; }
+    if (tour && (e.code === 'ArrowRight' || e.code === 'Space')) { tour.next(); e.preventDefault(); return; }
+    if (tour && e.code === 'ArrowLeft') { tour.prev(); e.preventDefault(); return; }
     if (e.code === 'KeyJ') startJourney();
     else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') {
       if (journey.active) { journey.skip(); e.preventDefault(); }
@@ -198,6 +215,7 @@ async function boot() {
   const artOf = (o) => { while (o) { const a = artworks.find((x) => x.group === o); if (a) return a; o = o.parent; } return null; };
   renderer.domElement.addEventListener('click', (e) => {
     if (controls.mode === 'focus') {
+      if (tour) { tour.click(); return; }
       if (story) { story.next(); return; }
       if (dive.active || journey.active) return;
       card.dismissed = undefined;
@@ -209,7 +227,8 @@ async function boot() {
       : new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
     raycaster.far = 14;
-    const hit = raycaster.intersectObjects(artworks.map((a) => a.group), true)[0];
+    // walls take part in the test: a statue behind a wall is not clickable through it
+    const hit = raycaster.intersectObjects([...artworks.map((a) => a.group), room], true)[0];
     raycaster.far = Infinity;
     const a = hit && artOf(hit.object);
     if (a) controls.enterFocus(a);
@@ -231,8 +250,15 @@ async function boot() {
   controls.addEventListener('targetchange', async (e) => {
     const a = e.detail;
     endStory();
-    if (dive.active || director.state) { dive.set(0); for (const o of artworks) director.reset(o); }
+    endTour();
+    if (dive.active || director.state) { dive.set(0); for (const o of paintings) director.reset(o); }
     journey.cancel();
+    card.show(-1);
+    if (isSculpture(a)) {
+      for (const o of artworks) if (o !== a) o.deactivate();
+      a.activate();
+      return;
+    }
     diveUi.setYear(periodOf(a));
     for (const o of artworks) if (o !== a) o.deactivate();
     a.activate();
@@ -274,6 +300,25 @@ async function boot() {
     controls.update(dt);
     slider.update(dt);
     const art = controls.target;
+    if (isSculpture(art)) {
+      // --- a sculpture: the tour owns camera and light while it is in focus
+      if (isFocused()) {
+        if (!tour) {
+          const st = new SculptureTour(art, { camera, controls, lights, ui: storyUi, dom: renderer.domElement });
+          if (st.ok) { tour = st; tour.start(); document.body.classList.add('story', 'sculpture'); }
+        }
+        tour?.update(dt);
+      } else {
+        endTour();
+        lights.setShadowTarget(controls.mode === 'walk' ? controls.pickArtwork() : art);
+      }
+      offAxis.release();
+      document.body.classList.remove('diving');
+      minimap.update(controls.position.x, controls.position.z, controls.yaw, controls.mode === 'walk' ? -1 : artworks.indexOf(art));
+      renderer.render(scene, camera);
+      debugHud.tick();
+      return;
+    }
     lights.setShadowTarget(controls.mode === 'walk' ? controls.pickArtwork() : art);
     minimap.update(controls.position.x, controls.position.z, controls.yaw, controls.mode === 'walk' ? -1 : artworks.indexOf(art));
     const ready = art.stagesState === 'ready';
@@ -350,7 +395,7 @@ async function boot() {
     get uniforms() { return controls.target.uniforms; },
     get motifs() { return controls.target.motifs; },
     get contours() { return controls.target.contours; },
-    dive, journey, director, diveUi, get story() { return story; },
+    dive, journey, director, diveUi, get story() { return story; }, get tour() { return tour; }, sculptures, paintings,
     /** Jump instantly to time t (tests/screenshots). */
     setTime(t) { time.set(t, 'api'); time.value = time.target; },
     /** Jump instantly to dive value d (tests/screenshots; needs focus and t = 1). */

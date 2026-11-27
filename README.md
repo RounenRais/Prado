@@ -1,7 +1,7 @@
 # Prado 3D — Time Travel Through the Prado
 
 An interactive museum experience built for an Image Processing course. Walk through a
-procedural gallery hall with four public-domain masterpieces of the Museo del Prado:
+procedural gallery hall with six public-domain paintings, and a sculpture court with two real 3D scans:
 
 | # | Artwork | Where |
 |---|---|---|
@@ -9,6 +9,15 @@ procedural gallery hall with four public-domain masterpieces of the Museo del Pr
 | 2 | Francisco de Goya, *The 3rd of May 1808 in Madrid*, 1814 | left long wall |
 | 3 | Diego Velázquez, *The Surrender of Breda (Las lanzas)*, 1634–35 | right long wall, facing Goya |
 | 4 | Francisco de Goya, *Saturn* (Black Paintings), c. 1820–23 | small dark alcove |
+| 5 | Francisco de Goya, *The Dog* (Black Paintings), c. 1820–23 | alcove side wall |
+| 6 | Fra Angelico, *The Annunciation*, c. 1425–26 | right long wall |
+| 7 | *Venus de Milo* (Aphrodite of Milos), c. 150–125 BC, plaster cast | sculpture court (door in the left wall) |
+| 8 | Hiram Powers, *The Greek Slave*, plaster model, 1843 | sculpture court |
+
+Paintings tell their meaning with an animated narration once you are inside them. The
+sculptures have a different kind of telling: a **narrated walk around the statue**. The court
+goes dark, one raking light circles the figure and pulls the form out of the shadow, and the
+camera moves from beat to beat (drag to walk round yourself, wheel to step closer).
 
 In front of each painting you can travel back in time, from today's varnished surface to a
 layered scene you look into by moving your head, and then **step inside the painting** in a
@@ -46,7 +55,8 @@ npm run build && npm run preview           # production build
 |---|---|
 | Click + **WASD** / arrows, mouse | walk and look (pointer lock) |
 | **Click** an artwork, its frame or its wall label (or **F**) | go to it: **focus mode** (it starts at "today"); walking close does nothing |
-| **1 – 4** or the floor plan (bottom left) | teleport to an artwork and focus it |
+| **1 – 8** or the floor plan (bottom left) | teleport to an artwork and focus it |
+| Click a **sculpture** | narrated tour around it: → / ← / click step, drag orbits, wheel zooms, Esc leaves |
 | **Esc / S** | leave focus mode |
 | Slider, mouse **wheel**, **Q / E** | move through time: Today → Original colours (simulation) → Painting in reverse → Underdrawing → the painting's year |
 | **Enter / Space** or the **"1656'ya gir ▶"** button (at the end of the slider) | dive into the painting (~6 s) |
@@ -110,7 +120,7 @@ cascade → 2 s calibration → One Euro filter → off-axis camera and lean con
 
 ```
 src/cv/          OpenCV loader, Mat helpers (scope/auto-delete, cloneMat, masked copies, polygon masks)
-src/gallery/     scene, hall (room.js), lights (shadow budget), registry, artwork, controls,
+src/gallery/     scene, hall + sculpture court (room.js), lights (shadow budget), registry, artwork, sculpture, controls,
                  off-axis camera, layer portal, motif highlight
 src/dive/        diveMath (pure geometry/timing), diveValue, diveDirector, atmosphere (dust,
                  candle), postfx (god rays, flash, grain, vignette), tipRoom, autoJourney
@@ -118,10 +128,12 @@ src/vision/      stages/{restore,kmeans,sketch}, layers (GrabCut/plate), motifs,
                  lightSource, vanishingPoint, tip (TIP geometry), tipRectify,
                  headTracker + trackerWorker (Haar), fallbackTracker (skin), calibration, oneEuro
 src/timeline/    time value, transitions (pure), painting shader
+src/story/       storyPlayer (narration inside a painting), sculptureTour (orbit + raking light)
 src/ui/          i18n (TR/EN), HUD, slider, info card, calibration overlay, CV debug HUD, minimap, dive UI
 assets/          artworks.json (registry), artworks/<id>/{painting.jpg, motifs.json, derived/}, CREDITS.md
-public/          vendored opencv.js, Haar cascade XML
-tools/           fetch-artwork, build-derived, build-all, vendor-opencv, make-face-video, screenshot
+                 sculptures.json (court + tour beats), sculptures/<id>/model.{glb,mesh} (3D scans)
+public/          vendored opencv.js, Haar cascade XML, Draco decoder (three.js)
+tools/           convert-stl (STL scan → compact .mesh), fetch-artwork, build-derived, build-all, vendor-opencv, make-face-video, screenshot
 tests/unit/      Vitest (geometry, filters, calibration, dive math, TIP, RANSAC, light source, masks …)
 tests/e2e/       Playwright (gallery, hall, every artwork, stages, dive, head tracking, motifs)
 docs/            ALGORITHMS.md, img/ (mask overlays, vp-overlay, plate before/after)
@@ -180,5 +192,8 @@ inventory numbers and sizes below come from Wikidata and are marked `verify` in
 - Breda: the horse described as Spinola's.
 - Saturn: transfer to canvas c. 1874–78 (Martínez Cubells), at the Prado since 1881 (d'Erlanger gift);
   painted in the dining room of the Quinta del Sordo (reveal text in the torch experience).
+- Sculpture heights (`assets/sculptures.json`, `verify`): Venus de Milo 202 cm (Louvre's figure for the
+  marble), Greek Slave model ≈ 167 cm (the scan's own extent, 66 in). The Smithsonian scan's rights text
+  could not be fetched automatically (HTTP 403); check it says CC0 before redistributing.
 - The reproductions' aspect ratios differ from the catalogue sizes by 1.4 % (Breda) and 4 %
   (Saturn). The app keeps each image's own ratio at the real height.

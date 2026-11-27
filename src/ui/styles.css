@@ -158,3 +158,8 @@ body.diving .timebar, body.diving .minimap, body.diving .info-card, body.diving 
 .story-ui.on .story-keys { opacity: 1; }
 body.story .topbar, body.story .dive-back, body.story .dive-inside { opacity: 0 !important; pointer-events: none !important; }
 body.story .topbar { transition: opacity 0.8s; }
+
+/* sculpture tour: no time slider, reticle or dive controls; the statue can be dragged */
+body.sculpture .timebar, body.sculpture .reticle, body.sculpture .dive-ui, body.sculpture .info-card, body.sculpture .art-loading { opacity: 0 !important; pointer-events: none !important; }
+body.sculpture #scene { cursor: grab; }
+body.sculpture #scene:active { cursor: grabbing; }

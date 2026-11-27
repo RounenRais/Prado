@@ -55,7 +55,7 @@ export class GalleryLights {
       rig.color = new THREE.Color(L.color ?? 0xffe2b8);
       const s = new THREE.SpotLight(rig.color, rig.intensity, 16, rig.angle, 0.55, 1.6);
       s.position.copy(rig.pos);
-      s.target = a.group;
+      s.target = a.lightTarget ?? a.group;
       s.name = `spot-${a.id}`;
       scene.add(s);
       rig.plain = s;
@@ -85,7 +85,7 @@ export class GalleryLights {
     this.pool.forEach((s, i) => {
       const side = i === 0 ? -1 : 1;
       s.position.copy(rig.pos).addScaledVector(rig.right, side * rig.spread);
-      s.target = art.group;
+      s.target = art.lightTarget ?? art.group;
       s.angle = rig.angle;
       s.color.copy(rig.color);
       s.shadow.needsUpdate = true;
