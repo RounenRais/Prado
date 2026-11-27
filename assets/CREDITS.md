@@ -45,7 +45,11 @@ be checked against the Prado's own pages; they are marked `verify` in `assets/ar
 
 ## Derived images
 Everything in `assets/artworks/<id>/derived/` is computed from that artwork's painting by classical image-processing
-algorithms (see `docs/ALGORITHMS.md`). Nothing is hand-painted or AI-generated.
+algorithms (see `docs/ALGORITHMS.md`). Nothing is hand-painted or AI-generated. This includes the
+rectified room planes and figure billboards of *Las Meninas* (`derived/tip/`), the background plates and the
+light-source positions. The only hand-made inputs are the rough motif polygons/seeds and the TIP hints
+(back-wall rectangle, vanishing-point hint, room depth) in each `motifs.json`, read off the paintings on a
+coordinate grid.
 
 ## Gallery materials
 Walls, plaster, parquet, wood, gilding and canvas weave are generated procedurally at runtime

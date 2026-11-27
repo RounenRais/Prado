@@ -1,5 +1,8 @@
 # Algorithms — feature → OpenCV function(s) → purpose
 
+Applies to all four artworks (`assets/artworks.json`); per-artwork outputs live in
+`assets/artworks/<id>/derived/` with a `manifest.json` that records the OpenCV calls and timings.
+
 Every image shown in the app is either the real painting or **computed from it** by the
 classical algorithms below. No deep learning, no training, no generated images.
 The only pre-trained component is the Viola–Jones Haar cascade for face detection
@@ -21,9 +24,33 @@ Where it runs: **B** = in the browser at load / per frame, **O** = offline in
 | Canvas weave | – (procedural value noise / fBm) | Linen texture under the underdrawing | B | `src/gallery/proceduralTextures.js` `canvasWeave` |
 | **Stage 4 – Figure masks** | `fillPoly` (polygon → trimap), `dilate` (probable-background band), `distanceTransform` (sure-foreground core), `circle` (seed scribbles), **`grabCut(GC_INIT_WITH_MASK, 5 iter)`**, `morphologyEx(OPEN/CLOSE)`, `connectedComponentsWithStats`, `floodFill` (hole filling), `resize` | Rough hand-placed polygons only *initialise* GrabCut; the final masks are computed (GMM colour models + graph cut). Falls back to the polygon if GrabCut keeps < 35 % of it | O | `src/vision/layers.js` `grabCutMotif` |
 | Layer mattes | `erode` + `GaussianBlur`, `split`/`merge` (RGBA) | Feathered alpha for the foreground (layer 0) and middle (layer 1) planes | O | `featherMask`, `extractLayers` |
-| **Background plate** | `pyrDown`/`pyrUp` push-pull (normalised convolution), **`inpaint(INPAINT_TELEA)`** on the seam band | Fills the holes the figures leave: smooth pyramid fill inside large holes, Telea fast-marching inpainting along the borders to continue the surrounding texture | O | `pushPullFill`, `inpaintBackground` |
-| Motif label map | `setTo(label, mask)` | One byte per pixel = which motif it belongs to (hit-testing + highlight glow) | O | `extractLayers` |
+| **Background plate** | `pyrDown`/`pyrUp` push-pull (normalised convolution), `GaussianBlur` + **`distanceTransformWithLabels`** (mirrored detail), **`inpaint(INPAINT_TELEA)`** on the seam band, `copyMakeBorder(BORDER_REFLECT_101)` | Fills the holes the figures leave: smooth pyramid fill inside large holes; then the high-frequency detail (I − blur) of the known pixel mirrored across the nearest hole border (2q − p) is added back, so brushwork continues instead of a flat blob; Telea along the borders. The outer scan edge is replaced by a reflected interior so the plate can be shown with mirrored overscan | O | `pushPullFill`, `mirrorDetail`, `inpaintBackground`, `reflectBorder` |
+| Motif label map | label written per motif mask (JS masked write, see notes) | One byte per pixel = which motif it belongs to (hit-testing + highlight glow) | O | `extractLayers` |
 | Mask check image | `threshold`, `subtract`, `findContours`, `drawContours`, `polylines`, `addWeighted` | `docs/img/mask-overlay-<id>.jpg`: computed masks vs. the initial polygons, for visual verification | O | `tools/build-derived.mjs` |
+
+## Getting the reproductions
+
+| Feature | OpenCV function(s) | Purpose | Where | Code |
+|---|---|---|---|---|
+| Black scan margins | `cvtColor(→GRAY)`, `threshold`, `morphologyEx(OPEN 9×9)`, `boundingRect` (of the mask) | Content rectangle of a reproduction whose border may be black; cropped only if a real margin is found (none was, for the four files used) | O | `src/vision/margins.js`, `tools/fetch-artwork.mjs` |
+
+## Diving into the painting
+
+| Feature | OpenCV function(s) / method | Purpose | Where | Code |
+|---|---|---|---|---|
+| **Light source** (god-ray origin) | `cvtColor(→GRAY)`, `GaussianBlur`, `bitwise_and` (figures excluded, except motifs marked `emits_light`), `threshold` (top 1.5 % but ≥ 75 % of the max), `morphologyEx(OPEN, CLOSE)`, **`connectedComponentsWithStats`**, `mean`, **`moments`** | The brightest sizeable region's centroid: the doorway in *Las Meninas*, the lantern in *3rd of May*, the sky in *Breda*; *Saturn* has none (mean below 90 → no rays) | O | `src/vision/lightSource.js` |
+| God rays | screen-space radial blur toward the projected light (32 samples, decay 0.955) | Shafts of light from the source found above | B (shader) | `src/dive/postfx.js` |
+| **Line segments** | `CLAHE`, `GaussianBlur`, `Canny`, **`HoughLinesP`**; segments on figures removed (`bitwise_and` with an eroded non-figure mask) | Candidate room edges | O | `src/vision/vanishingPoint.js` `detectSegments` |
+| **Vanishing point** | angle filter (drop |θ| < 12° and > 78°: those edges are parallel to the picture plane), **RANSAC** (hypothesis = intersection of two random segments inside the back wall; score = total length of segments whose direction points at it within 1.2°), weighted least squares on the inliers | One-point perspective centre. Accepted only with ≥ 8 inliers; on *Las Meninas* (dark, few receding edges) it finds 5, so the hand-placed hint is used — `docs/img/vp-overlay.jpg` shows both | O | `ransacVanishingPoint`, `refineLeastSquares` |
+| Back wall | horizontal / vertical Hough segments voted in 2-px bins within ±2.5 % of each edge of `tip.backWall` | Snaps the rough inner rectangle to real edges | O | `refineBackWall` |
+| **Box geometry** (Tour Into the Picture, Horry et al. 1997) | – (pure geometry) | Eye E = the focus pose. Back corners `E + λ_b(C − E)`; floor, ceiling, side walls each contain one back edge and the receding direction r = (VP − E)/|VP − E|. Everything reprojects onto the painting from E. λ_b is art-directed (room plausible, not metric) | B + O | `src/vision/tip.js` `tipGeometry` |
+| **Plane rectification** | **`getPerspectiveTransform`** (image quad → plane rectangle), **`warpPerspective`** (painting, figure mask, "inside the image" mask) | A fronto-parallel texture per plane | O | `src/vision/tipRectify.js` |
+| Hole filling in rectified space | push-pull + mirrored detail + `inpaint(TELEA)` (as the plate) | Floor/ceiling/wall textures are stationary once rectified, so they fill far better than in the perspective image. A plane with < 15 % known pixels (left wall, behind the big canvas) takes the mirrored, darkened opposite wall | O | `rectifyPlanes` |
+| Plate from planes | `warpPerspective(WARP_INVERSE_MAP)` of each filled plane, `fillPoly` region masks | The new *Las Meninas* background plate (also used by the time-travel layers): `docs/img/plate-before-after-las-meninas.jpg` | O | `rectifyPlanes` |
+| **Figure depth** (floor law) | ray–plane intersection | A figure whose feet touch the floor at image row y stands at λ = ((Q − E)·n)/((C − E)·n); with the eye on the VP axis this is λ = λ_b (y_b − y_h)/(y − y_h), i.e. **depth ∝ 1 / (y − y_horizon)** | B + O | `floorLambda`, `billboard` |
+| Billboards | `compare (label == id)`, `boundingRect`, `erode` + `GaussianBlur` (matte), `split`/`merge` | One RGBA cut-out per figure, standing at its floor depth, parallel to the canvas | O + B | `cutFigures`, `src/dive/tipRoom.js` |
+| Dive camera | – (pure) | Dolly from the focus distance D toward the canvas; inside-fov rule keeps the middle layer's width framed (dolly-zoom); the canvas fills the screen at the switch distance D·d_mid / (F(D + d_mid) − D), where the scene is drawn directly; the plate is scaled so it covers the end view | B | `src/dive/diveMath.js` |
+| Atmosphere | – (procedural) | Candle flicker (3-octave smooth noise on exposure and warmth), film grain, drift, ≤ 0.4 % breathing, `THREE.Points` dust with perspective size | B | `src/dive/atmosphere.js`, `postfx.js` |
 
 ## Head tracking and interaction
 
@@ -36,6 +63,14 @@ Where it runs: **B** = in the browser at load / per frame, **O** = offline in
 | Lean → time | – (dead-zone + hysteresis state machine) | Face width / baseline > 1.10 → travel toward 1656; < 0.92 → back to today | B | `LeanController` |
 | "Screen as a window" | – (off-axis / asymmetric frustum) | Head offset → eye position; frustum through a fixed virtual screen in the painting plane | B | `src/gallery/offAxis.js` |
 | Motif highlight | `inRange` (label == id), **`findContours(RETR_EXTERNAL)`**, `approxPolyDP`, `contourArea` | Outline of the hovered motif, derived at runtime from its computed mask | B | `src/vision/motifs.js` |
+
+## Notes on OpenCV.js 4.12
+
+- `Mat.clone()` is bound to the C++ copy constructor: it returns a header that **shares** the
+  pixel buffer. All copies use `cloneMat()` (`mat_clone`).
+- Masked writes (`copyTo(dst, mask)`, `setTo(v, mask)`) are done in JS (`copyMasked`,
+  `setMasked`) after they were seen writing into a Mat that shared memory with the destination.
+- No `ximgproc.thinning` (Zhang–Suen implemented in JS), no `KalmanFilter` (One Euro filter).
 
 ## Test fixtures
 

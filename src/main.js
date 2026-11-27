@@ -289,6 +289,8 @@ async function boot() {
         head.calibrator.calibrated ? `lean: ${head.lean.state}${p ? ` · scale ${p.scale.toFixed(2)}` : ''}` : '',
         p ? `x ${p.x.toFixed(2)} y ${p.y.toFixed(2)} (face widths)` : '',
         `parallax: ${h.source} · detect ${debugHud.trackerMs?.toFixed?.(1) ?? '–'} ms`,
+        dive.active ? `dive ${dive.value.toFixed(2)} · ${art.tipRoom ? 'TIP room' : 'multiplane'}${director.state?.inside ? ' · inside' : ''}` : '',
+        art.manifest?.light ? `light source (CC + moments): ${art.manifest.light.x.toFixed(2)}, ${art.manifest.light.y.toFixed(2)}${art.manifest.light.strength ? '' : ' · too dim, no rays'}` : '',
       ].filter(Boolean).join('\n'));
       if (tracker.video) debugHud.drawCamera(tracker.video, debugHud.lastFace);
     }
