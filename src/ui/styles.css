@@ -137,3 +137,17 @@ body.focus .minimap:hover { opacity: 1; }
 .dive-ui [hidden] { display: none !important; }
 body.diving .timebar, body.diving .minimap, body.diving .info-card, body.diving .reticle { opacity: 0 !important; pointer-events: none !important; }
 @media (max-width: 560px) { .dive-enter { bottom: 150px; font-size: 16px; } .dive-auto { bottom: 150px; } }
+
+/* --- meaning experience panel ------------------------------------------------ */
+.meaning-ui { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); text-align: center; background: rgba(12, 9, 7, 0.55); border: 1px solid rgba(201, 164, 92, 0.3); border-radius: 12px; padding: 10px 16px 12px; backdrop-filter: blur(3px); }
+.meaning-ui[hidden] { display: none; }
+.meaning-ui .m-title { font: 600 18px var(--serif); color: var(--ink); }
+.meaning-ui .m-hint { font-size: 13px; color: var(--ink-dim); margin-top: 3px; }
+.meaning-ui .m-buttons { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.meaning-ui .m-buttons:empty { display: none; }
+.meaning-ui .m-buttons .pill.on { background: var(--gold); color: #1a1208; }
+.meaning-ui .m-chart { display: block; margin: 8px auto 0; max-width: 100%; }
+.meaning-ui .m-chart[hidden] { display: none; }
+.meaning-ui .m-reveal { font: italic 14px var(--serif); color: #f3d9a4; margin-top: 6px; }
+.meaning-ui .m-reveal[hidden] { display: none; }
+body.meaning .dive-inside { display: none !important; }

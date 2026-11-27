@@ -136,6 +136,36 @@ export class DiveDirector {
     return st;
   }
 
+  /** The scene that holds the painting's world (TIP room or the layers). */
+  world(art) { return art.tipRoom?.scene ?? art.portal.scene; }
+
+  /**
+   * World-space position of image point (u, v) on a given part of the
+   * painting's world: a layer ('front' | 'mid' | 'background') for the
+   * multiplane dive, or a figure id / 'back' for the TIP room.
+   */
+  worldAt(art, u, v, where, out = new THREE.Vector3()) {
+    const { width: w, height: h } = art;
+    if (art.tipRoom) {
+      const t = art.tipRoom;
+      const f = t.figures.find((x) => x.id === where);
+      const lam = f ? f.lambda : t.tip.depth;
+      out.set((u - 0.5) * w * lam, (0.5 - v) * h * lam, t.D * (1 - lam));
+      return out.applyMatrix4(t.anchor.matrix);
+    }
+    const P = art.portal;
+    const d = P.layout?.[where] ?? 0;
+    const s = (P.D + d) / P.D * (P.breath[where] ?? 1);
+    out.set((u - 0.5) * w * s, (0.5 - v) * h * s, -d);
+    return out.applyMatrix4(P.anchor.matrix);
+  }
+
+  /** Screen uv (0..1, y up) of a world point. */
+  toScreen(p, out = new THREE.Vector2()) {
+    this._v.copy(p).project(this.camera);
+    return out.set((this._v.x + 1) / 2, (this._v.y + 1) / 2);
+  }
+
   /** Draw the frame: gallery (with the canvas as a window) or the layered scene. */
   render(art) {
     const st = this.state;

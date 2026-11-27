@@ -966,5 +966,37 @@
    "velazquez": 0.84,
    "marcela": 0.83
   }
+ },
+ "meaning": {
+  "_comment": "Inputs of the interactive \"meaning\" experience inside the painting. Points are normalised image coords read on a coordinate grid; hough: regions where line segments are detected offline (Canny + HoughLinesP, tools/build-derived.mjs --only=meaning) with an angle filter in degrees (image coords, 0 = horizontal, ±90 = vertical).",
+  "type": "gaze",
+  "eyes": {
+   "velazquez": [
+    0.242,
+    0.523
+   ],
+   "infanta": [
+    0.482,
+    0.67
+   ],
+   "isabel": [
+    0.629,
+    0.593
+   ],
+   "maribarbola": [
+    0.837,
+    0.64
+   ],
+   "nieto": [
+    0.586,
+    0.538
+   ]
+  },
+  "mirror": [
+   0.387,
+   0.523,
+   0.453,
+   0.608
+  ]
  }
 }

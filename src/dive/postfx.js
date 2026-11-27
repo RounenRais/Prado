@@ -22,6 +22,11 @@ export class DivePost {
       uStreaks: { value: 0 },
       uGodPos: { value: new THREE.Vector2(0.5, 0.3) },
       uGodAmt: { value: 0 },
+      // meaning experiences: darkness with up to two soft light pools (torch / spotlight)
+      uDarkness: { value: 0 },
+      uTorch: { value: new THREE.Vector4(0.5, 0.5, 0.18, 0) },   // x, y (uv), radius (screen heights), strength
+      uSpot: { value: new THREE.Vector4(0.5, 0.5, 0.12, 0) },
+      uTorchColor: { value: new THREE.Color(1.0, 0.82, 0.55) },
     };
     this.material = new THREE.ShaderMaterial({
       uniforms: this.uniforms,
@@ -32,7 +37,9 @@ export class DivePost {
       fragmentShader: /* glsl */`
         uniform sampler2D tScene;
         uniform vec2 uRes, uGodPos;
-        uniform float uTime, uVignette, uExposure, uWarmth, uGrain, uFlash, uStreaks, uGodAmt;
+        uniform float uTime, uVignette, uExposure, uWarmth, uGrain, uFlash, uStreaks, uGodAmt, uDarkness;
+        uniform vec4 uTorch, uSpot;
+        uniform vec3 uTorchColor;
         varying vec2 vUv;
         float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
         float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
@@ -60,6 +67,14 @@ export class DivePost {
               decay *= 0.955;
             }
             col += rays * uGodAmt * 0.11 * vec3(1.0, 0.9, 0.72);
+          }
+          // darkness pierced by a torch / spotlight (meaning experiences)
+          if (uDarkness > 0.001) {
+            vec2 asp = vec2(uRes.x / uRes.y, 1.0);
+            float t1 = uTorch.w * (1.0 - smoothstep(uTorch.z * 0.35, uTorch.z, length((vUv - uTorch.xy) * asp)));
+            float t2 = uSpot.w * (1.0 - smoothstep(uSpot.z * 0.35, uSpot.z, length((vUv - uSpot.xy) * asp)));
+            float lit = clamp(t1 + t2, 0.0, 1.0);
+            col *= mix(1.0 - uDarkness, 1.0, lit) * mix(vec3(1.0), uTorchColor * 1.25, t1 * uDarkness * 0.6);
           }
           // candlelight: exposure flicker and a warmer white balance
           col *= uExposure;

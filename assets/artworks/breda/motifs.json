@@ -448,5 +448,53 @@
    "blurb_tr": "Uzakta, kuşatılmış şehrin çevresindeki geniş ovada yangınlardan dumanlar yükselir. Velázquez manzarayı ince, akıcı fırça darbeleriyle boyamıştır.",
    "blurb_en": "In the distance, smoke from fires rises over the wide plain around the besieged city, painted in thin, fluid brushstrokes."
   }
- ]
+ ],
+ "meaning": {
+  "_comment": "Inputs of the interactive \"meaning\" experience inside the painting. Points are normalised image coords read on a coordinate grid; hough: regions where line segments are detected offline (Canny + HoughLinesP, tools/build-derived.mjs --only=meaning) with an angle filter in degrees (image coords, 0 = horizontal, ±90 = vertical).",
+  "type": "order",
+  "key": [
+   0.505,
+   0.535
+  ],
+  "hough": {
+   "spanish": {
+    "region": [
+     0.6,
+     0.03,
+     1,
+     0.34
+    ],
+    "absAngleMin": 55,
+    "opts": {
+     "canny": [
+      50,
+      150
+     ],
+     "thresh": 50,
+     "minLen": 0.06,
+     "maxGap": 0.006,
+     "clip": 1
+    }
+   },
+   "dutch": {
+    "region": [
+     0,
+     0.14,
+     0.34,
+     0.48
+    ],
+    "absAngleMin": 55,
+    "opts": {
+     "canny": [
+      50,
+      150
+     ],
+     "thresh": 50,
+     "minLen": 0.06,
+     "maxGap": 0.006,
+     "clip": 1
+    }
+   }
+  }
+ }
 }

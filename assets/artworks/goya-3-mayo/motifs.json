@@ -634,5 +634,41 @@
    "blurb_tr": "Tepenin (Príncipe Pío) ardında, karanlık gökyüzünün altında bir kilise kulesiyle şehrin silueti görünür. Goya resmi 1814'te, Fransızların çekilmesinden sonra yaptı.",
    "blurb_en": "Behind the hill (Príncipe Pío) the silhouette of the city with a church tower rises against the dark sky. Goya painted the picture in 1814, after the French had withdrawn."
   }
- ]
+ ],
+ "meaning": {
+  "_comment": "Inputs of the interactive \"meaning\" experience inside the painting. Points are normalised image coords read on a coordinate grid; hough: regions where line segments are detected offline (Canny + HoughLinesP, tools/build-derived.mjs --only=meaning) with an angle filter in degrees (image coords, 0 = horizontal, ±90 = vertical).",
+  "type": "lantern",
+  "lantern": [
+   0.6,
+   0.74
+  ],
+  "target": [
+   0.335,
+   0.5
+  ],
+  "hough": {
+   "rifles": {
+    "region": [
+     0.38,
+     0.475,
+     0.66,
+     0.545
+    ],
+    "angle": [
+     -15,
+     10
+    ],
+    "opts": {
+     "canny": [
+      50,
+      150
+     ],
+     "thresh": 35,
+     "minLen": 0.035,
+     "maxGap": 0.004,
+     "clip": 1
+    }
+   }
+  }
+ }
 }

@@ -95,6 +95,14 @@ The dive into the painting (a second value `dive` ∈ [0, 1], independent of tim
   floating dust with parallax, and god rays from the painting's light source. The light source
   is found with threshold + `connectedComponentsWithStats` + `moments`.
 
+Once inside, each painting has its own **interactive meaning experience**:
+*Las Meninas* — you stand where the king and queen stand. The figures' gaze lines follow you,
+and with the camera on, the mirror shows *you*. *3rd of May* — you hold the lantern in the
+dark. The rifle lines found by `HoughLinesP` all lock onto the man in white, and the soldiers
+never get a face. *Breda* — the upright Spanish lances vs. the few tilted Dutch pikes (Hough
+lines + a tilt histogram), and a spotlight on the key. *Saturn* — search the darkness with a
+torch until you find the face.
+
 Head tracking runs in a Web Worker at about 15 Hz on 320×240 frames. The pipeline is Haar
 cascade → 2 s calibration → One Euro filter → off-axis camera and lean controller.
 
@@ -170,6 +178,7 @@ inventory numbers and sizes below come from Wikidata and are marked `verify` in
 - 3rd of May: the stigma-like mark on the right palm of the man in white; the kneeling figure as
   a friar.
 - Breda: the horse described as Spinola's.
-- Saturn: transfer to canvas c. 1874–78 (Martínez Cubells), at the Prado since 1881 (d'Erlanger gift).
+- Saturn: transfer to canvas c. 1874–78 (Martínez Cubells), at the Prado since 1881 (d'Erlanger gift);
+  painted in the dining room of the Quinta del Sordo (reveal text in the torch experience).
 - The reproductions' aspect ratios differ from the catalogue sizes by 1.4 % (Breda) and 4 %
   (Saturn). The app keeps each image's own ratio at the real height.

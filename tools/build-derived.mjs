@@ -2,7 +2,7 @@
 // Runs the SAME modules the browser uses (src/vision/**), so every derived
 // image is computed from the real painting by classical algorithms.
 //
-//   node tools/build-derived.mjs --art=<id> [--only=kmeans,sketch,layers,light,tip]
+//   node tools/build-derived.mjs --art=<id> [--only=kmeans,sketch,layers,light,meaning,tip]
 //
 // Reads assets/artworks/<id>/{painting.jpg, motifs.json} (default id:
 // las-meninas) and writes assets/artworks/<id>/derived/ plus manifest.json
@@ -113,6 +113,37 @@ if (want('light')) {
   // A dim 'brightest region' (Saturn's black background) is not a light: no god rays.
   manifest.light = { ...light, strength: Math.max(0, Math.min(1, (light.mean - 90) / 90)), ops: LIGHT_OPS, ms };
   console.log('  light', JSON.stringify(manifest.light));
+}
+
+// --- meaning experience: line structure (Hough) ---------------------------------
+if (want('meaning')) {
+  const { meaning } = JSON.parse(await readFile(join(ROOT, ART_DIR, 'motifs.json'), 'utf8'));
+  if (meaning?.hough) {
+    const lines = {}, stats = {};
+    for (const [name, spec] of Object.entries(meaning.hough)) {
+      const [x0, y0, x1, y1] = spec.region;
+      const allow = new cv.Mat(H, W, cv.CV_8UC1, new cv.Scalar(0));
+      cv.rectangle(allow, new cv.Point(Math.round(x0 * W), Math.round(y0 * H)), new cv.Point(Math.round(x1 * W), Math.round(y1 * H)), new cv.Scalar(255), -1);
+      const segs = detectSegments(cv, rgb, { allow, ...spec.opts });
+      allow.delete();
+      const out = [];
+      for (const s of segs) {
+        let a = Math.atan2(s[3] - s[1], s[2] - s[0]) * 180 / Math.PI;
+        if (a > 90) a -= 180; if (a < -90) a += 180;
+        if (spec.angle && (a < spec.angle[0] || a > spec.angle[1])) continue;
+        if (spec.absAngleMin && Math.abs(a) < spec.absAngleMin) continue;
+        out.push({ seg: [s[0] / W, s[1] / H, s[2] / W, s[3] / H].map((v) => +v.toFixed(4)), angle: +a.toFixed(1) });
+      }
+      // tilt from vertical (for lances) / from horizontal (for rifles), length-weighted spread
+      const dev = out.map((o) => (Math.abs(o.angle) > 45 ? 90 - Math.abs(o.angle) : Math.abs(o.angle)));
+      const mean = dev.reduce((a, b) => a + b, 0) / Math.max(1, dev.length);
+      const sd = Math.sqrt(dev.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, dev.length));
+      lines[name] = out;
+      stats[name] = { count: out.length, meanTilt: +mean.toFixed(1), sdTilt: +sd.toFixed(1) };
+      console.log(`  meaning ${name}: ${out.length} segments, mean tilt ${mean.toFixed(1)}°, sd ${sd.toFixed(1)}°`);
+    }
+    manifest.meaning = { lines, stats, ops: ['cvtColor(→GRAY)', 'CLAHE', 'GaussianBlur', 'Canny', 'HoughLinesP (inside region)', 'angle filter'] };
+  }
 }
 
 // --- Tour Into the Picture room (dive.mode 'tip') -----------------------------

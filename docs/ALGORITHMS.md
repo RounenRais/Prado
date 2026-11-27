@@ -52,6 +52,18 @@ Where it runs: **B** = in the browser at load / per frame, **O** = offline in
 | Dive camera | – (pure) | Dolly from the focus distance D toward the canvas; inside-fov rule keeps the middle layer's width framed (dolly-zoom); the canvas fills the screen at the switch distance D·d_mid / (F(D + d_mid) − D), where the scene is drawn directly; the plate is scaled so it covers the end view | B | `src/dive/diveMath.js` |
 | Atmosphere | – (procedural) | Candle flicker (3-octave smooth noise on exposure and warmth), film grain, drift, ≤ 0.4 % breathing, `THREE.Points` dust with perspective size | B | `src/dive/atmosphere.js`, `postfx.js` |
 
+## Meaning experiences (inside the painting)
+
+| Feature | OpenCV function(s) / method | Purpose | Where | Code |
+|---|---|---|---|---|
+| Rifles (*3rd of May*) | `CLAHE(1.0)`, `Canny(50/150)`, **`HoughLinesP`** inside the squad's barrel band, angle filter −15°…10° | 12 barrel segments; drawn in 3D from the squad layer and extended until they meet the man in white | O + B | `tools/build-derived.mjs --only=meaning`, `src/meaning/experiences.js` |
+| Lances vs pikes (*Breda*) | same Hough, then tilt-from-vertical statistics (count, mean, s.d.) and a 3° histogram | Spanish side: 63 segments, mean tilt 2.7°; Dutch side: 7 segments, 13° — order vs. defeat, shown as lines and a chart | O + B | same |
+| Lantern / torch / spotlight | screen-space darkness with up to two soft light pools (post pass) | You hold the lantern (*3rd of May*) or a torch (*Saturn*); the painting's own light (from the light-source detection) stays lit | B | `src/dive/postfx.js` |
+| Gaze (*Las Meninas*) | – (annotated eye points on the TIP billboards) | Gaze lines from the figures who look out of the picture re-aim at the viewer every frame; the mirror shows the webcam image (warm, blurred "silvering" shader) | B | `Gaze` |
+
+The low CLAHE clip limit matters: with the default contrast boost, Hough mostly finds the
+±45° twill of the canvas weave instead of brush-painted lines.
+
 ## Head tracking and interaction
 
 | Feature | OpenCV function(s) | Purpose | Where | Code |
