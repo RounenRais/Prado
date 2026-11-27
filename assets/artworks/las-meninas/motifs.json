@@ -998,5 +998,157 @@
    0.453,
    0.608
   ]
- }
+ },
+ "story": [
+  {
+   "view": [
+    0.5,
+    0.62
+   ],
+   "zoom": 0,
+   "dur": 6,
+   "focus": null,
+   "kicker": {
+    "tr": "Madrid · 1656",
+    "en": "Madrid · 1656"
+   },
+   "title": {
+    "tr": "Ressamın atölyesi",
+    "en": "The painter's studio"
+   },
+   "line": {
+    "tr": "Alcázar Sarayı'nda, kral ailesinin günlük bir anı.",
+    "en": "A moment of royal everyday life in the Alcázar palace."
+   }
+  },
+  {
+   "view": [
+    0.48,
+    0.74
+   ],
+   "zoom": 0.5,
+   "dur": 6,
+   "focus": "infanta",
+   "kicker": {
+    "tr": "Merkezde",
+    "en": "At the centre"
+   },
+   "title": {
+    "tr": "İnfanta Margarita Teresa",
+    "en": "Infanta Margarita Teresa"
+   },
+   "line": {
+    "tr": "Beş yaşında; sahnenin bütün ışığı onun üzerinde.",
+    "en": "Five years old; all the light of the scene falls on her."
+   }
+  },
+  {
+   "view": [
+    0.26,
+    0.6
+   ],
+   "zoom": 0.55,
+   "dur": 6,
+   "focus": "velazquez",
+   "kicker": {
+    "tr": "Solda",
+    "en": "On the left"
+   },
+   "title": {
+    "tr": "Diego Velázquez",
+    "en": "Diego Velázquez"
+   },
+   "line": {
+    "tr": "Ressam kendini de resme koydu: fırçası elinde, bize bakıyor.",
+    "en": "The painter put himself in the picture: brush in hand, looking at us."
+   }
+  },
+  {
+   "view": [
+    0.52,
+    0.62
+   ],
+   "zoom": 0.1,
+   "dur": 6.5,
+   "focus": null,
+   "fx": "gaze",
+   "kicker": {
+    "tr": "Bakışlar",
+    "en": "Their gaze"
+   },
+   "title": {
+    "tr": "Herkes buraya bakıyor",
+    "en": "They all look out here"
+   },
+   "line": {
+    "tr": "Ressam, İnfanta, Mari Bárbola: bakışlar resmin önündeki bir noktada buluşur.",
+    "en": "The painter, the Infanta, Mari Bárbola: their gazes meet at a point in front of the picture."
+   }
+  },
+  {
+   "view": [
+    0.42,
+    0.565
+   ],
+   "zoom": 1.3,
+   "dur": 7,
+   "focus": "mirror",
+   "fx": "mirror",
+   "kicker": {
+    "tr": "Arka duvarda",
+    "en": "On the back wall"
+   },
+   "title": {
+    "tr": "Ayna",
+    "en": "The mirror"
+   },
+   "line": {
+    "tr": "Aynada IV. Felipe ile Kraliçe Mariana: tam bizim durduğumuz yerde.",
+    "en": "In the mirror, Philip IV and Queen Mariana: standing exactly where we stand."
+   }
+  },
+  {
+   "view": [
+    0.59,
+    0.6
+   ],
+   "zoom": 1,
+   "dur": 6,
+   "focus": "nieto",
+   "kicker": {
+    "tr": "Kapıda",
+    "en": "In the doorway"
+   },
+   "title": {
+    "tr": "José Nieto",
+    "en": "José Nieto"
+   },
+   "line": {
+    "tr": "Arkadaki ışıklı kapıda bir an duraklamış.",
+    "en": "Pausing for a moment in the bright doorway at the back."
+   }
+  },
+  {
+   "view": [
+    0.5,
+    0.62
+   ],
+   "zoom": 0,
+   "dur": 6,
+   "focus": null,
+   "kicker": {
+    "tr": "Diego Velázquez",
+    "en": "Diego Velázquez"
+   },
+   "title": {
+    "tr": "Las Meninas",
+    "en": "Las Meninas"
+   },
+   "line": {
+    "tr": "1656 · Museo Nacional del Prado",
+    "en": "1656 · Museo Nacional del Prado"
+   }
+  }
+ ],
+ "_story_comment": "Animated narration inside the painting (src/story/storyPlayer.js): view = image point the camera glides to, zoom = magnification, focus = motif that stays lit, fx = effect, dur = seconds. {stat} placeholders are filled from derived/manifest.json (CV results)."
 }

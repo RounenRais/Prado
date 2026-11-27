@@ -27,6 +27,8 @@ export class DivePost {
       uTorch: { value: new THREE.Vector4(0.5, 0.5, 0.18, 0) },   // x, y (uv), radius (screen heights), strength
       uSpot: { value: new THREE.Vector4(0.5, 0.5, 0.12, 0) },
       uTorchColor: { value: new THREE.Color(1.0, 0.82, 0.55) },
+      uFrame: { value: new THREE.Vector4(0, 0, 1, 1) },   // painting rectangle on screen (uv)
+      uFrameAmt: { value: 0 },
     };
     this.material = new THREE.ShaderMaterial({
       uniforms: this.uniforms,
@@ -38,7 +40,8 @@ export class DivePost {
         uniform sampler2D tScene;
         uniform vec2 uRes, uGodPos;
         uniform float uTime, uVignette, uExposure, uWarmth, uGrain, uFlash, uStreaks, uGodAmt, uDarkness;
-        uniform vec4 uTorch, uSpot;
+        uniform vec4 uTorch, uSpot, uFrame;
+        uniform float uFrameAmt;
         uniform vec3 uTorchColor;
         varying vec2 vUv;
         float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
@@ -75,6 +78,13 @@ export class DivePost {
             float t2 = uSpot.w * (1.0 - smoothstep(uSpot.z * 0.35, uSpot.z, length((vUv - uSpot.xy) * asp)));
             float lit = clamp(t1 + t2, 0.0, 1.0);
             col *= mix(1.0 - uDarkness, 1.0, lit) * mix(vec3(1.0), uTorchColor * 1.25, t1 * uDarkness * 0.6);
+          }
+          // the painting floats in darkness: fade everything outside its rectangle
+          if (uFrameAmt > 0.001) {
+            float e = 0.012;
+            float inside = smoothstep(uFrame.x - e, uFrame.x + e, vUv.x) * smoothstep(uFrame.z + e, uFrame.z - e, vUv.x)
+                         * smoothstep(uFrame.y - e, uFrame.y + e, vUv.y) * smoothstep(uFrame.w + e, uFrame.w - e, vUv.y);
+            col *= mix(1.0, inside, uFrameAmt);
           }
           // candlelight: exposure flicker and a warmer white balance
           col *= uExposure;

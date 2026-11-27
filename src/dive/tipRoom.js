@@ -97,6 +97,16 @@ export class TipRoom {
     return out.applyMatrix4(this.anchor.matrix);
   }
 
+  /**
+   * Story focus: the figure `id` stays lit, everything else dims (amt 0..1).
+   * id null → nothing is singled out (only a gentle overall dim).
+   */
+  setFocus(id, amt) {
+    const dim = 1 - 0.72 * amt;
+    for (const m of Object.values(this.planes)) m.material.color.setScalar(id ? dim : 1 - 0.2 * amt);
+    for (const f of this.figures) f.mesh.material.color.setScalar(id === f.id ? 1 + 0.12 * amt : (id ? dim : 1));
+  }
+
   /** Tiny "alive" breathing of the figures (≤ amplitude, different phases). */
   breathe(t, amp) {
     for (const f of this.figures) {

@@ -1,0 +1,193 @@
+{
+  "source": "assets/artworks/goya-dog/painting.jpg",
+  "width": 1206,
+  "height": 2048,
+  "files": {
+    "kmeans_64.jpg": {
+      "ops": [
+        "bilateralFilter ×1 (σc=20)",
+        "cvtColor(RGB→Lab)",
+        "kmeans(k=64, KMEANS_PP_CENTERS)",
+        "nearest-centre labelling",
+        "medianBlur(3) on labels"
+      ],
+      "width": 1206,
+      "height": 2048,
+      "channels": 3,
+      "ms": 1321,
+      "k": 64
+    },
+    "kmeans_16.jpg": {
+      "ops": [
+        "bilateralFilter ×2 (σc=40)",
+        "cvtColor(RGB→Lab)",
+        "kmeans(k=16, KMEANS_PP_CENTERS)",
+        "nearest-centre labelling",
+        "medianBlur(5) on labels"
+      ],
+      "width": 1206,
+      "height": 2048,
+      "channels": 3,
+      "ms": 1158,
+      "k": 16
+    },
+    "kmeans_8.jpg": {
+      "ops": [
+        "bilateralFilter ×3 (σc=60)",
+        "cvtColor(RGB→Lab)",
+        "kmeans(k=8, KMEANS_PP_CENTERS)",
+        "nearest-centre labelling",
+        "medianBlur(7) on labels"
+      ],
+      "width": 1206,
+      "height": 2048,
+      "channels": 3,
+      "ms": 4789,
+      "k": 8
+    },
+    "kmeans_4.jpg": {
+      "ops": [
+        "bilateralFilter ×4 (σc=80)",
+        "cvtColor(RGB→Lab)",
+        "kmeans(k=4, KMEANS_PP_CENTERS)",
+        "nearest-centre labelling",
+        "medianBlur(9) on labels"
+      ],
+      "width": 1206,
+      "height": 2048,
+      "channels": 3,
+      "ms": 6429,
+      "k": 4
+    },
+    "edges.png": {
+      "ops": [
+        "cvtColor(RGB→GRAY)",
+        "CLAHE(2.0, 8×8)",
+        "bilateralFilter",
+        "Canny (auto thresholds from median)",
+        "Sobel |∇| + keep strongest 6 %",
+        "Zhang–Suen thinning (morphological skeleton)",
+        "connectedComponentsWithStats (remove specks)"
+      ],
+      "width": 1206,
+      "height": 2048,
+      "channels": 1,
+      "ms": 3046,
+      "canny": [
+        88,
+        174
+      ],
+      "sobelThreshold": 31,
+      "components": 13135,
+      "contours": 1475
+    },
+    "strokes.png": {
+      "ops": [
+        "cvtColor(RGB→GRAY)",
+        "CLAHE(2.0, 8×8)",
+        "bilateralFilter",
+        "Canny (auto thresholds from median)",
+        "Sobel |∇| + keep strongest 6 %",
+        "Zhang–Suen thinning (morphological skeleton)",
+        "connectedComponentsWithStats (remove specks)",
+        "findContours(RETR_LIST, CHAIN_APPROX_NONE) → stroke order",
+        "dilate (time propagation)",
+        "GaussianBlur (anti-aliased line)"
+      ],
+      "width": 1206,
+      "height": 2048,
+      "channels": 3,
+      "ms": 3046,
+      "encoding": "R = stroke time (1..254, 255 = never), G = line coverage"
+    },
+    "layer_front.png": {
+      "ops": [
+        "fillPoly (polygon → trimap)",
+        "distanceTransform + seed circles (sure foreground)",
+        "grabCut(GC_INIT_WITH_MASK, 5 iter)",
+        "morphologyEx(OPEN/CLOSE)",
+        "connectedComponentsWithStats (keep main blobs)",
+        "GaussianBlur (feather)"
+      ],
+      "width": 1206,
+      "height": 2048,
+      "channels": 4,
+      "ms": 1924,
+      "report": [
+        {
+          "id": "dog",
+          "layer": 0,
+          "method": "grabCut",
+          "keptRatio": 0.614
+        }
+      ]
+    },
+    "layer_mid.png": {
+      "ops": [
+        "fillPoly (polygon → trimap)",
+        "distanceTransform + seed circles (sure foreground)",
+        "grabCut(GC_INIT_WITH_MASK, 5 iter)",
+        "morphologyEx(OPEN/CLOSE)",
+        "connectedComponentsWithStats (keep main blobs)",
+        "GaussianBlur (feather)"
+      ],
+      "width": 1206,
+      "height": 2048,
+      "channels": 4,
+      "report": []
+    },
+    "background.jpg": {
+      "ops": [
+        "bitwise_or (union of layer masks)",
+        "dilate",
+        "pyrDown/pyrUp push-pull (normalised convolution)",
+        "inpaint(INPAINT_TELEA) seam band",
+        "copyMakeBorder(BORDER_REFLECT_101) (scan edge → reflected interior)"
+      ],
+      "width": 1206,
+      "height": 2048,
+      "channels": 3
+    },
+    "labels.png": {
+      "ops": [
+        "grabCut / fillPoly per motif",
+        "setTo(label, mask)"
+      ],
+      "width": 1206,
+      "height": 2048,
+      "channels": 1,
+      "encoding": "pixel value = motif index + 1 (0 = none), index into motifs[]"
+    }
+  },
+  "light": {
+    "x": 0.3575425393091271,
+    "y": 0.6693419342693354,
+    "area": 0.01664036630794702,
+    "threshold": 188,
+    "mean": 191.75126311698406,
+    "components": 15,
+    "strength": 1,
+    "ops": [
+      "cvtColor(RGB→GRAY)",
+      "GaussianBlur(σ ≈ 0.4 % of width)",
+      "bitwise_and (figure masks → 0)",
+      "threshold(top 1.5 % luminance)",
+      "morphologyEx(OPEN, CLOSE)",
+      "connectedComponentsWithStats",
+      "mean (brightest region)",
+      "moments (centroid)"
+    ],
+    "ms": 86
+  },
+  "meaning": {
+    "detail": "detail.png",
+    "emptyFraction": 0.076,
+    "emptyThreshold": 22,
+    "figureFraction": 0.005,
+    "dominantColour": 0.323,
+    "ops": [
+      "GrabCut mask area (labels)",
+      "kmeans k = 4 → share of the most frequent colour"
+    ]
+  }
+}

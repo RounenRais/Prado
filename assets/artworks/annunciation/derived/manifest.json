@@ -1,0 +1,243 @@
+{
+  "source": "assets/artworks/annunciation/painting.jpg",
+  "width": 2048,
+  "height": 2021,
+  "files": {
+    "kmeans_64.jpg": {
+      "ops": [
+        "bilateralFilter ×1 (σc=20)",
+        "cvtColor(RGB→Lab)",
+        "kmeans(k=64, KMEANS_PP_CENTERS)",
+        "nearest-centre labelling",
+        "medianBlur(3) on labels"
+      ],
+      "width": 2048,
+      "height": 2021,
+      "channels": 3,
+      "ms": 3777,
+      "k": 64
+    },
+    "kmeans_16.jpg": {
+      "ops": [
+        "bilateralFilter ×2 (σc=40)",
+        "cvtColor(RGB→Lab)",
+        "kmeans(k=16, KMEANS_PP_CENTERS)",
+        "nearest-centre labelling",
+        "medianBlur(5) on labels"
+      ],
+      "width": 2048,
+      "height": 2021,
+      "channels": 3,
+      "ms": 6316,
+      "k": 16
+    },
+    "kmeans_8.jpg": {
+      "ops": [
+        "bilateralFilter ×3 (σc=60)",
+        "cvtColor(RGB→Lab)",
+        "kmeans(k=8, KMEANS_PP_CENTERS)",
+        "nearest-centre labelling",
+        "medianBlur(7) on labels"
+      ],
+      "width": 2048,
+      "height": 2021,
+      "channels": 3,
+      "ms": 10149,
+      "k": 8
+    },
+    "kmeans_4.jpg": {
+      "ops": [
+        "bilateralFilter ×4 (σc=80)",
+        "cvtColor(RGB→Lab)",
+        "kmeans(k=4, KMEANS_PP_CENTERS)",
+        "nearest-centre labelling",
+        "medianBlur(9) on labels"
+      ],
+      "width": 2048,
+      "height": 2021,
+      "channels": 3,
+      "ms": 11128,
+      "k": 4
+    },
+    "edges.png": {
+      "ops": [
+        "cvtColor(RGB→GRAY)",
+        "CLAHE(2.0, 8×8)",
+        "bilateralFilter",
+        "Canny (auto thresholds from median)",
+        "Sobel |∇| + keep strongest 6 %",
+        "Zhang–Suen thinning (morphological skeleton)",
+        "connectedComponentsWithStats (remove specks)"
+      ],
+      "width": 2048,
+      "height": 2021,
+      "channels": 1,
+      "ms": 5406,
+      "canny": [
+        71,
+        141
+      ],
+      "sobelThreshold": 44,
+      "components": 4550,
+      "contours": 5962
+    },
+    "strokes.png": {
+      "ops": [
+        "cvtColor(RGB→GRAY)",
+        "CLAHE(2.0, 8×8)",
+        "bilateralFilter",
+        "Canny (auto thresholds from median)",
+        "Sobel |∇| + keep strongest 6 %",
+        "Zhang–Suen thinning (morphological skeleton)",
+        "connectedComponentsWithStats (remove specks)",
+        "findContours(RETR_LIST, CHAIN_APPROX_NONE) → stroke order",
+        "dilate (time propagation)",
+        "GaussianBlur (anti-aliased line)"
+      ],
+      "width": 2048,
+      "height": 2021,
+      "channels": 3,
+      "ms": 5406,
+      "encoding": "R = stroke time (1..254, 255 = never), G = line coverage"
+    },
+    "layer_front.png": {
+      "ops": [
+        "fillPoly (polygon → trimap)",
+        "distanceTransform + seed circles (sure foreground)",
+        "grabCut(GC_INIT_WITH_MASK, 5 iter)",
+        "morphologyEx(OPEN/CLOSE)",
+        "connectedComponentsWithStats (keep main blobs)",
+        "GaussianBlur (feather)"
+      ],
+      "width": 2048,
+      "height": 2021,
+      "channels": 4,
+      "ms": 21269,
+      "report": [
+        {
+          "id": "gabriel",
+          "layer": 0,
+          "method": "grabCut",
+          "keptRatio": 0.796
+        },
+        {
+          "id": "mary",
+          "layer": 0,
+          "method": "grabCut",
+          "keptRatio": 0.971
+        }
+      ]
+    },
+    "layer_mid.png": {
+      "ops": [
+        "fillPoly (polygon → trimap)",
+        "distanceTransform + seed circles (sure foreground)",
+        "grabCut(GC_INIT_WITH_MASK, 5 iter)",
+        "morphologyEx(OPEN/CLOSE)",
+        "connectedComponentsWithStats (keep main blobs)",
+        "GaussianBlur (feather)"
+      ],
+      "width": 2048,
+      "height": 2021,
+      "channels": 4,
+      "report": [
+        {
+          "id": "adam-eve",
+          "layer": 1,
+          "method": "grabCut",
+          "keptRatio": 0.846
+        }
+      ]
+    },
+    "background.jpg": {
+      "ops": [
+        "bitwise_or (union of layer masks)",
+        "dilate",
+        "pyrDown/pyrUp push-pull (normalised convolution)",
+        "inpaint(INPAINT_TELEA) seam band",
+        "copyMakeBorder(BORDER_REFLECT_101) (scan edge → reflected interior)"
+      ],
+      "width": 2048,
+      "height": 2021,
+      "channels": 3
+    },
+    "labels.png": {
+      "ops": [
+        "grabCut / fillPoly per motif",
+        "setTo(label, mask)"
+      ],
+      "width": 2048,
+      "height": 2021,
+      "channels": 1,
+      "encoding": "pixel value = motif index + 1 (0 = none), index into motifs[]"
+    }
+  },
+  "light": {
+    "x": 0.07475502145085804,
+    "y": 0.07743933519717026,
+    "area": 0.004958230198019802,
+    "threshold": 153,
+    "mean": 176.17940717628707,
+    "components": 11,
+    "strength": 0.957548968625412,
+    "ops": [
+      "cvtColor(RGB→GRAY)",
+      "GaussianBlur(σ ≈ 0.4 % of width)",
+      "bitwise_and (figure masks → 0)",
+      "threshold(top 1.5 % luminance)",
+      "morphologyEx(OPEN, CLOSE)",
+      "connectedComponentsWithStats",
+      "mean (brightest region)",
+      "moments (centroid)"
+    ],
+    "ms": 130
+  },
+  "meaning": {
+    "lines": {
+      "ray": [
+        {
+          "seg": [
+            0.1274,
+            0.0762,
+            0.2905,
+            0.1519
+          ],
+          "angle": 24.6
+        },
+        {
+          "seg": [
+            0.189,
+            0.1291,
+            0.2905,
+            0.1781
+          ],
+          "angle": 25.5
+        },
+        {
+          "seg": [
+            0.333,
+            0.1712,
+            0.4355,
+            0.2197
+          ],
+          "angle": 25
+        }
+      ]
+    },
+    "stats": {
+      "ray": {
+        "count": 3,
+        "meanTilt": 25,
+        "sdTilt": 0.4
+      }
+    },
+    "ops": [
+      "cvtColor(→GRAY)",
+      "CLAHE",
+      "GaussianBlur",
+      "Canny",
+      "HoughLinesP (inside region)",
+      "angle filter"
+    ]
+  }
+}

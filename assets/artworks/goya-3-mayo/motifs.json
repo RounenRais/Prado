@@ -670,5 +670,136 @@
     }
    }
   }
- }
+ },
+ "story": [
+  {
+   "view": [
+    0.5,
+    0.5
+   ],
+   "zoom": 0,
+   "dur": 6,
+   "focus": null,
+   "kicker": {
+    "tr": "Madrid · 3 Mayıs 1808",
+    "en": "Madrid · 3 May 1808"
+   },
+   "title": {
+    "tr": "Ayaklanmanın ertesi gecesi",
+    "en": "The night after the uprising"
+   },
+   "line": {
+    "tr": "Fransız askerleri yakalananları kurşuna diziyor.",
+    "en": "French soldiers execute the men they have taken."
+   }
+  },
+  {
+   "view": [
+    0.74,
+    0.55
+   ],
+   "zoom": 0.35,
+   "dur": 6.5,
+   "focus": "firing-squad",
+   "fx": "rifles",
+   "kicker": {
+    "tr": "Sağda",
+    "en": "On the right"
+   },
+   "title": {
+    "tr": "Yüzsüz bir sıra",
+    "en": "A faceless row"
+   },
+   "line": {
+    "tr": "Sırtları dönük askerler; tüfekleri tek bir makine gibi.",
+    "en": "Soldiers with their backs turned; their rifles like a single machine."
+   }
+  },
+  {
+   "view": [
+    0.33,
+    0.55
+   ],
+   "zoom": 0.55,
+   "dur": 6.5,
+   "focus": "white-shirt",
+   "fx": "rifles-target",
+   "kicker": {
+    "tr": "Bütün namlular ona dönük",
+    "en": "Every barrel points at him"
+   },
+   "title": {
+    "tr": "Beyaz gömlekli adam",
+    "en": "The man in the white shirt"
+   },
+   "line": {
+    "tr": "Kolları iki yana açık; ışık yalnızca onun üzerinde.",
+    "en": "Arms flung wide; the light falls on him alone."
+   }
+  },
+  {
+   "view": [
+    0.6,
+    0.72
+   ],
+   "zoom": 0.6,
+   "dur": 5.5,
+   "focus": "lantern",
+   "kicker": {
+    "tr": "Yerde",
+    "en": "On the ground"
+   },
+   "title": {
+    "tr": "Fener",
+    "en": "The lantern"
+   },
+   "line": {
+    "tr": "Sahnenin tek ışık kaynağı: kurbanları aydınlatır, askerleri gölgede bırakır.",
+    "en": "The only light in the scene: it lights the victims and leaves the soldiers in shadow."
+   }
+  },
+  {
+   "view": [
+    0.2,
+    0.78
+   ],
+   "zoom": 0.45,
+   "dur": 6,
+   "focus": "the-dead",
+   "kicker": {
+    "tr": "Önce, şimdi, sonra",
+    "en": "Before, now, after"
+   },
+   "title": {
+    "tr": "Ölüler",
+    "en": "The dead"
+   },
+   "line": {
+    "tr": "Ölenler, ölmek üzere olanlar ve sıradakiler aynı resimde.",
+    "en": "The dead, the dying and those next in line, in one picture."
+   }
+  },
+  {
+   "view": [
+    0.5,
+    0.5
+   ],
+   "zoom": "fit",
+   "dur": 6,
+   "focus": null,
+   "kicker": {
+    "tr": "Francisco de Goya",
+    "en": "Francisco de Goya"
+   },
+   "title": {
+    "tr": "3 Mayıs 1808",
+    "en": "The Third of May 1808"
+   },
+   "line": {
+    "tr": "1814 · Museo Nacional del Prado",
+    "en": "1814 · Museo Nacional del Prado"
+   }
+  }
+ ],
+ "_story_comment": "Animated narration inside the painting (src/story/storyPlayer.js): view = image point the camera glides to, zoom = magnification, focus = motif that stays lit, fx = effect, dur = seconds. {stat} placeholders are filled from derived/manifest.json (CV results)."
 }

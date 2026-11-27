@@ -29,8 +29,8 @@ import { DiveDirector } from './dive/diveDirector.js';
 import { AutoJourney } from './dive/autoJourney.js';
 import { DiveUi } from './ui/diveUi.js';
 import { STAGES } from './timeline/transitions.js';
-import { MeaningUi } from './ui/meaningUi.js';
-import { createExperience } from './meaning/experiences.js';
+import { StoryUi } from './ui/storyUi.js';
+import { StoryPlayer } from './story/storyPlayer.js';
 
 addStrings({
   tr: { 'load.artwork': 'Eser hazırlanıyor' },
@@ -112,13 +112,13 @@ async function boot() {
   // --- dive into the painting + auto journey ---------------------------------
   const director = new DiveDirector({ renderer, camera, scene, lights, offAxis, galleryFov: GALLERY_FOV });
   const diveUi = new DiveUi(hud.root);
-  // interactive "meaning" experience, once you are inside the painting
-  const meaningUi = new MeaningUi(hud.root);
-  let experience = null;
-  const endExperience = () => {
-    if (!experience) return;
-    experience.exit(); experience.dispose(); experience = null;
-    document.body.classList.remove('meaning');
+  // animated narration ("story"), once you are inside the painting
+  const storyUi = new StoryUi(hud.root);
+  let story = null;
+  const endStory = () => {
+    if (!story) return;
+    story.stop(); story = null;
+    document.body.classList.remove('story');
   };
   const periodOf = (a) => a.def.dive?.label_year ?? a.def.date;
   diveUi.setYear(periodOf(controls.target));
@@ -150,6 +150,8 @@ async function boot() {
   diveUi.addEventListener('auto', startJourney);
   window.addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement && e.target.type !== 'range') return;
+    if (story && (e.code === 'ArrowRight' || e.code === 'Space')) { story.next(); e.preventDefault(); return; }
+    if (story && e.code === 'ArrowLeft') { story.prev(); e.preventDefault(); return; }
     if (e.code === 'KeyJ') startJourney();
     else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') {
       if (journey.active) { journey.skip(); e.preventDefault(); }
@@ -196,7 +198,7 @@ async function boot() {
   const artOf = (o) => { while (o) { const a = artworks.find((x) => x.group === o); if (a) return a; o = o.parent; } return null; };
   renderer.domElement.addEventListener('click', (e) => {
     if (controls.mode === 'focus') {
-      if (experience) { experience.onClick(new THREE.Vector2(e.clientX / window.innerWidth, 1 - e.clientY / window.innerHeight)); return; }
+      if (story) { story.next(); return; }
       if (dive.active || journey.active) return;
       card.dismissed = undefined;
       card.show(hoverId);
@@ -228,7 +230,7 @@ async function boot() {
   // Switching artworks: only the focused one carries the time-travel material.
   controls.addEventListener('targetchange', async (e) => {
     const a = e.detail;
-    endExperience();
+    endStory();
     if (dive.active || director.state) { dive.set(0); for (const o of artworks) director.reset(o); }
     journey.cancel();
     diveUi.setYear(periodOf(a));
@@ -294,17 +296,14 @@ async function boot() {
       updateMotifs(dt, false, art);
       state.stage = applyTime(art.uniforms, time.value);
       const st = director.update(dt, art, dive.value, h.eye);
-      if (!experience && st.inside && dive.target === 1 && dive.value > 0.97) {
-        experience = createExperience(art, {
-          director, camera, renderer, post: director.post, tracker, pointer, ui: meaningUi,
-          startCamera: () => calib.toggleCamera(),
-        });
-        if (experience) { experience.enter(); document.body.classList.add('meaning'); }
-      } else if (experience && (dive.target === 0 || dive.value < 0.9)) endExperience();
-      experience?.update(dt);
+      if (!story && st.inside && dive.target === 1 && dive.value > 0.97) {
+        const sp = new StoryPlayer(art, { director, camera, renderer, post: director.post, tracker, ui: storyUi });
+        if (sp.ok) { story = sp; story.start(); document.body.classList.add('story'); }
+      } else if (story && (dive.target === 0 || dive.value < 0.9)) endStory();
+      story?.update(dt);
       director.render(art);
     } else {
-      endExperience();
+      endStory();
       if (director.state) director.reset(art);
       if (focused) {
         const fp = controls.focusPose;
@@ -351,7 +350,7 @@ async function boot() {
     get uniforms() { return controls.target.uniforms; },
     get motifs() { return controls.target.motifs; },
     get contours() { return controls.target.contours; },
-    dive, journey, director, diveUi, get experience() { return experience; },
+    dive, journey, director, diveUi, get story() { return story; },
     /** Jump instantly to time t (tests/screenshots). */
     setTime(t) { time.set(t, 'api'); time.value = time.target; },
     /** Jump instantly to dive value d (tests/screenshots; needs focus and t = 1). */

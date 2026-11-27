@@ -1,0 +1,235 @@
+{
+ "_comment": "Polygons are rough hand-placed outlines in normalised [0..1] image coordinates (x right, y down), placed by inspecting the painting with a coordinate grid. They only INITIALISE cv.grabCut; the final masks are computed. layer: 0 = foreground, 1 = middle ground, 2 = stays in the background plate (polygon only). seeds: sure-foreground circles [x, y, r] (r as a fraction of image width). verify:true marks statements to double-check before presenting (verify_note says what).",
+ "painting": {
+  "title": "Perro semihundido",
+  "artist": "Francisco de Goya",
+  "year": 1823
+ },
+ "motifs": [
+  {
+   "id": "dog",
+   "name_tr": "Köpek",
+   "name_en": "The dog",
+   "layer": 0,
+   "polygon": [
+    [
+     0.31,
+     0.81
+    ],
+    [
+     0.35,
+     0.79
+    ],
+    [
+     0.4,
+     0.783
+    ],
+    [
+     0.44,
+     0.79
+    ],
+    [
+     0.475,
+     0.79
+    ],
+    [
+     0.475,
+     0.825
+    ],
+    [
+     0.43,
+     0.835
+    ],
+    [
+     0.36,
+     0.85
+    ],
+    [
+     0.32,
+     0.845
+    ]
+   ],
+   "seeds": [
+    [
+     0.38,
+     0.81,
+     0.01
+    ],
+    [
+     0.455,
+     0.803,
+     0.006
+    ]
+   ],
+   "blurb_tr": "Karanlık bir yokuşun ardından yalnızca bir köpeğin başı görünür; yukarı bakar. Kara Resimler'den biridir ve ne anlattığı hâlâ tartışılır.",
+   "blurb_en": "Only a dog's head shows above a dark slope, looking up. It is one of the Black Paintings, and what it means is still debated."
+  },
+  {
+   "id": "slope",
+   "name_tr": "Yokuş",
+   "name_en": "The slope",
+   "layer": 2,
+   "polygon": [
+    [
+     0,
+     0.87
+    ],
+    [
+     0.3,
+     0.845
+    ],
+    [
+     0.6,
+     0.78
+    ],
+    [
+     1,
+     0.7
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "blurb_tr": "Köpeği neredeyse yutan koyu kütle: kum mu, su mu, toprak mı olduğu belirsizdir.",
+   "blurb_en": "The dark mass that almost swallows the dog: whether it is sand, water or earth is left unclear."
+  },
+  {
+   "id": "void",
+   "name_tr": "Boşluk",
+   "name_en": "The void",
+   "layer": 2,
+   "polygon": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     0.68
+    ],
+    [
+     0.6,
+     0.76
+    ],
+    [
+     0.3,
+     0.83
+    ],
+    [
+     0,
+     0.85
+    ]
+   ],
+   "blurb_tr": "Resmin büyük bölümü neredeyse boş, okre bir yüzeydir. Bu boşluk köpeğin yalnızlığını büyütür.",
+   "blurb_en": "Most of the picture is an almost empty ochre surface; the emptiness magnifies the dog's solitude."
+  }
+ ],
+ "meaning": {
+  "_comment": "Inputs of the interactive \"meaning\" experience inside the painting. Points are normalised image coords read on a coordinate grid; hough: regions where line segments are detected offline (Canny + HoughLinesP, tools/build-derived.mjs --only=meaning) with an angle filter in degrees (image coords, 0 = horizontal, ±90 = vertical).",
+  "type": "void",
+  "eye": [
+   0.4,
+   0.795
+  ],
+  "look": [
+   0.74,
+   0.3
+  ]
+ },
+ "story": [
+  {
+   "view": [
+    0.5,
+    0.5
+   ],
+   "zoom": "fit",
+   "dur": 7,
+   "focus": null,
+   "kicker": {
+    "tr": "Kara Resimler",
+    "en": "The Black Paintings"
+   },
+   "title": {
+    "tr": "Boşluk",
+    "en": "Emptiness"
+   },
+   "line": {
+    "tr": "Resmin neredeyse tamamı okre, boş bir yüzey.",
+    "en": "Almost the whole picture is an empty ochre surface."
+   }
+  },
+  {
+   "view": [
+    0.39,
+    0.79
+   ],
+   "zoom": 0.9,
+   "dur": 7,
+   "focus": "dog",
+   "kicker": {
+    "tr": "Aşağıda",
+    "en": "Far below"
+   },
+   "title": {
+    "tr": "Bir köpek",
+    "en": "A dog"
+   },
+   "line": {
+    "tr": "Yalnızca başı görünür; yukarı, göremediğimiz bir şeye bakar.",
+    "en": "Only its head shows; it looks up at something we cannot see."
+   }
+  },
+  {
+   "view": [
+    0.5,
+    0.5
+   ],
+   "zoom": "fit",
+   "dur": 6.5,
+   "focus": "dog",
+   "kicker": {
+    "tr": "GrabCut maskesi",
+    "en": "GrabCut mask"
+   },
+   "title": {
+    "tr": "%{figure}",
+    "en": "{figure} %"
+   },
+   "line": {
+    "tr": "Köpek resmin yalnızca bu kadarını kaplar.",
+    "en": "That is all of the picture the dog occupies."
+   }
+  },
+  {
+   "view": [
+    0.5,
+    0.5
+   ],
+   "zoom": "fit",
+   "dur": 6,
+   "focus": null,
+   "kicker": {
+    "tr": "Francisco de Goya",
+    "en": "Francisco de Goya"
+   },
+   "title": {
+    "tr": "Köpek",
+    "en": "The Dog"
+   },
+   "line": {
+    "tr": "c. 1820–1823 · Museo Nacional del Prado",
+    "en": "c. 1820–1823 · Museo Nacional del Prado"
+   }
+  }
+ ],
+ "_story_comment": "Animated narration inside the painting (src/story/storyPlayer.js): view = image point the camera glides to, zoom = magnification, focus = motif that stays lit, fx = effect, dur = seconds. {stat} placeholders are filled from derived/manifest.json (CV results)."
+}

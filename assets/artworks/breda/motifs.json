@@ -496,5 +496,115 @@
     }
    }
   }
- }
+ },
+ "story": [
+  {
+   "view": [
+    0.5,
+    0.5
+   ],
+   "zoom": 0,
+   "dur": 6,
+   "focus": null,
+   "kicker": {
+    "tr": "Breda · Haziran 1625",
+    "en": "Breda · June 1625"
+   },
+   "title": {
+    "tr": "Bir şehrin teslimi",
+    "en": "A city surrenders"
+   },
+   "line": {
+    "tr": "Kuşatılmış Breda, İspanyol ordusuna teslim olur.",
+    "en": "Besieged Breda surrenders to the Spanish army."
+   }
+  },
+  {
+   "view": [
+    0.8,
+    0.22
+   ],
+   "zoom": 0.35,
+   "dur": 7,
+   "focus": "lances",
+   "fx": "spanish",
+   "kicker": {
+    "tr": "Galipler",
+    "en": "The victors"
+   },
+   "title": {
+    "tr": "Mızrak ormanı",
+    "en": "A forest of lances"
+   },
+   "line": {
+    "tr": "Bilgisayarlı görü {spanish.count} dimdik çizgi buluyor: düzenin kendisi.",
+    "en": "Computer vision finds {spanish.count} upright lines: order itself."
+   }
+  },
+  {
+   "view": [
+    0.17,
+    0.42
+   ],
+   "zoom": 0.35,
+   "dur": 6.5,
+   "focus": "dutch",
+   "fx": "dutch",
+   "kicker": {
+    "tr": "Yenilenler",
+    "en": "The defeated"
+   },
+   "title": {
+    "tr": "Dağınık mızraklar",
+    "en": "Scattered pikes"
+   },
+   "line": {
+    "tr": "Karşıda yalnızca {dutch.count} mızrak, ortalama {dutch.meanTilt}° eğik.",
+    "en": "Opposite, only {dutch.count} pikes, tilted {dutch.meanTilt}° on average."
+   }
+  },
+  {
+   "view": [
+    0.5,
+    0.55
+   ],
+   "zoom": 0.65,
+   "dur": 7,
+   "focus": "key",
+   "kicker": {
+    "tr": "Merkezde",
+    "en": "At the centre"
+   },
+   "title": {
+    "tr": "Anahtar",
+    "en": "The key"
+   },
+   "line": {
+    "tr": "Spinola, yenilen komutanın diz çökmesine izin vermez; elini omzuna koyar.",
+    "en": "Spinola will not let the defeated commander kneel; he lays a hand on his shoulder."
+   }
+  },
+  {
+   "view": [
+    0.5,
+    0.5
+   ],
+   "zoom": "fit",
+   "dur": 6,
+   "focus": null,
+   "kicker": {
+    "tr": "Diego Velázquez",
+    "en": "Diego Velázquez"
+   },
+   "title": {
+    "tr": "Breda'nın Teslimi",
+    "en": "The Surrender of Breda"
+   },
+   "line": {
+    "tr": "1634–1635 · Museo Nacional del Prado",
+    "en": "1634–1635 · Museo Nacional del Prado"
+   }
+  }
+ ],
+ "_story_comment": "Animated narration inside the painting (src/story/storyPlayer.js): view = image point the camera glides to, zoom = magnification, focus = motif that stays lit, fx = effect, dur = seconds. {stat} placeholders are filled from derived/manifest.json (CV results)."
 }

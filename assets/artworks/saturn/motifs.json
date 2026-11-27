@@ -261,5 +261,96 @@
    0.56,
    0.42
   ]
- }
+ },
+ "story": [
+  {
+   "view": [
+    0.5,
+    0.5
+   ],
+   "zoom": "fit",
+   "dur": 7,
+   "focus": null,
+   "fx": "dark",
+   "kicker": {
+    "tr": "Quinta del Sordo",
+    "en": "Quinta del Sordo"
+   },
+   "title": {
+    "tr": "Kara Resimler",
+    "en": "The Black Paintings"
+   },
+   "line": {
+    "tr": "Goya bunları 1820–1823 civarında kendi evinin duvarlarına boyadı.",
+    "en": "Goya painted them on the walls of his own house around 1820–1823."
+   }
+  },
+  {
+   "view": [
+    0.37,
+    0.22
+   ],
+   "zoom": 0.8,
+   "dur": 7,
+   "focus": "saturn",
+   "fx": "heartbeat",
+   "kicker": {
+    "tr": "Mitoloji",
+    "en": "Myth"
+   },
+   "title": {
+    "tr": "Satürn",
+    "en": "Saturn"
+   },
+   "line": {
+    "tr": "Çocuklarından birinin onu tahttan indireceği kehanetinden korkar.",
+    "en": "He fears the prophecy that one of his children will overthrow him."
+   }
+  },
+  {
+   "view": [
+    0.55,
+    0.45
+   ],
+   "zoom": 0.55,
+   "dur": 6,
+   "focus": "son",
+   "fx": "heartbeat",
+   "kicker": {
+    "tr": "Ellerinde",
+    "en": "In his hands"
+   },
+   "title": {
+    "tr": "Yutulan beden",
+    "en": "The devoured body"
+   },
+   "line": {
+    "tr": "Başı ve bir kolu çoktan yok olmuş.",
+    "en": "Its head and one arm are already gone."
+   }
+  },
+  {
+   "view": [
+    0.5,
+    0.5
+   ],
+   "zoom": "fit",
+   "dur": 6,
+   "focus": null,
+   "fx": "dark",
+   "kicker": {
+    "tr": "Francisco de Goya",
+    "en": "Francisco de Goya"
+   },
+   "title": {
+    "tr": "Satürn",
+    "en": "Saturn"
+   },
+   "line": {
+    "tr": "c. 1820–1823 · Museo Nacional del Prado",
+    "en": "c. 1820–1823 · Museo Nacional del Prado"
+   }
+  }
+ ],
+ "_story_comment": "Animated narration inside the painting (src/story/storyPlayer.js): view = image point the camera glides to, zoom = magnification, focus = motif that stays lit, fx = effect, dur = seconds. {stat} placeholders are filled from derived/manifest.json (CV results)."
 }

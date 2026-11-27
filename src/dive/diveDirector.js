@@ -76,7 +76,8 @@ export class DiveDirector {
     const depths = mixDepths(timeDepths, p.depths, st.depthMix);
     const t = this.time;
     const amp = 0.004 * st.life;                       // ≤ 0.4 % "breathing"
-    const panEnd = [(p.focus[0] - 0.5) * art.width, (0.5 - p.focus[1]) * art.height];
+    // the story may pan anywhere inside the painting: cover the worst case
+    const panEnd = art.tipRoom ? [0, 0] : [0.22 * art.width, 0.22 * art.height];
     const cover = plateCover(p, p.depths.background, panEnd);   // plate fills the view at the end
     portal.breath.background = (1 + (cover - 1) * st.depthMix) * (1 + amp * 0.5 * Math.sin(t * 0.9 + 0.3));
     portal.breath.mid = 1 + amp * Math.sin(t * 1.13 + 2.1);
@@ -90,8 +91,25 @@ export class DiveDirector {
     // drift toward the artwork's point of interest (registry dive.focus) as we go in
     const pan = smoothstep(0.5, 0.92, dive);          // only once the canvas is crossed
     const right = this._r.set(art.normal.z, 0, -art.normal.x);
-    base.addScaledVector(right, (p.focus[0] - 0.5) * art.width * pan);
-    base.y += (0.5 - p.focus[1]) * art.height * pan;
+    // look-at point: the artwork's dive.focus, or the current story beat (this.view)
+    const v = this.view, va = v ? v.amt : 0;
+    const fu = p.focus[0] + ((v?.u ?? p.focus[0]) - p.focus[0]) * va;
+    const fv = p.focus[1] + ((v?.v ?? p.focus[1]) - p.focus[1]) * va;
+    const zoom = Math.max(0.2, 1 + (v?.zoom ?? 0) * va);
+    // a camera translation of x moves the view by x on every layer; keep the
+    // zoomed view inside the painting at the middle layer
+    const midS = (p.D + p.dMid) / p.D;
+    const maxX = (art.width / 2) * midS * (1 - 1 / zoom);
+    const clampAbs = (x, m) => Math.max(-m, Math.min(m, x));
+    // inside a story the painting may float in darkness (frame mask), so the
+    // camera may pan up to the painting's edges; otherwise stay inside the image
+    const limX = va > 0 ? (art.width / 2) * midS * 0.9 : Math.max(maxX, Math.abs((p.focus[0] - 0.5) * art.width));
+    const limY = va > 0 ? (art.height / 2) * midS * 0.9 : Math.max(this._maxY(art, p, zoom), Math.abs((0.5 - p.focus[1]) * art.height));
+    const offX = !art.tipRoom ? clampAbs((fu - 0.5) * art.width * (va > 0 ? midS : 1), limX) : (fu - 0.5) * art.width;
+    const offY = !art.tipRoom ? clampAbs((0.5 - fv) * art.height * (va > 0 ? midS : 1), limY) : (0.5 - fv) * art.height;
+    base.addScaledVector(right, offX * pan);
+    base.y += offY * pan;
+    this.zoom = zoom;
     const drift = st.life;
     const k = st.inside ? 0.35 : 1;                     // smaller head range inside the scene
     // head range inside is clamped to the plate's safety margin (see plateCover)
@@ -99,9 +117,20 @@ export class DiveDirector {
     const ex = cl((eye?.x ?? 0) * k, 0.05) + drift * (0.02 * Math.sin(t * 0.23) + 0.008 * Math.sin(t * 0.61 + 1));
     const ey = cl((eye?.y ?? 0) * k, 0.035) + drift * (0.014 * Math.sin(t * 0.19 + 2) + 0.006 * Math.sin(t * 0.47));
     const ez = (eye?.z ?? 0) * k * 0.5;
-    this.camera.fov = st.fov;
+    this.camera.fov = 2 * Math.atan(Math.tan((st.fov * Math.PI) / 360) / (this.zoom ?? 1)) * 180 / Math.PI;
     this.offAxis.screenDist = st.e + p.dMid;
     this.offAxis.apply(base, art.yaw, { x: ex, y: ey, z: ez });
+
+    // story framing: everything outside the painting's rectangle (middle layer)
+    // fades to black, so a zoomed-out or panned view shows the painting
+    // floating in darkness instead of mirrored overscan
+    const u0 = this.post.uniforms;
+    if (!art.tipRoom && va > 0) {
+      this.camera.updateMatrixWorld();
+      const a = this.toScreen(this.worldAt(art, 0, 0, 'mid')), b = this.toScreen(this.worldAt(art, 1, 1, 'mid'));
+      u0.uFrame.value.set(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.max(a.x, b.x), Math.max(a.y, b.y));
+      u0.uFrameAmt.value = va * st.life;
+    } else u0.uFrameAmt.value = 0;
 
     // --- gallery fades out ----------------------------------------------------
     this.lights.setDim(st.lightsDim);
@@ -134,6 +163,25 @@ export class DiveDirector {
       u.uGodAmt.value = L.strength * st.life;
     } else u.uGodAmt.value = 0;
     return st;
+  }
+
+  /** Zoom (as used in story beats) that fits the whole painting in the view. */
+  fitZoom(art) {
+    const p = this.params(art), end = diveState(1, p);
+    const T = Math.tan((end.fov * Math.PI) / 360);
+    const visH = (end.e + p.dMid) * T, visW = visH * p.aspect;
+    const midS = (p.D + p.dMid) / p.D;
+    // fit between the story's letterbox bars (11 % + 17 % of the height) with a margin
+    const f = Math.min(visH * 0.64 / ((art.height / 2) * midS), visW * 0.9 / ((art.width / 2) * midS));
+    return Math.min(0, f - 1);
+  }
+
+  /** Vertical pan limit at the middle layer for a zoomed view (multiplane). */
+  _maxY(art, p, zoom) {
+    const midS = (p.D + p.dMid) / p.D;
+    const T = Math.tan((diveState(1, p).fov * Math.PI) / 360) / zoom;
+    const visibleHalfH = (diveState(1, p).e + p.dMid) * T;
+    return Math.max(0, (art.height / 2) * midS - visibleHalfH);
   }
 
   /** The scene that holds the painting's world (TIP room or the layers). */

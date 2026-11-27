@@ -125,6 +125,7 @@ export class Artwork {
       }, this.portal.rt.texture);
       this.timeMaterial = material;
       this.uniforms = uniforms;
+      this.portal.focus.labels.value = uniforms.uHighlight.value;   // story focus uses the label map
       this.highlight = new MotifHighlight(this, this.contours);
       // Tour-Into-the-Picture room for the dive (Las Meninas)
       if (this.def.dive?.mode === 'tip' && manifest.tip) this.tipRoom = await TipRoom.load(this, renderer, viewDistance);

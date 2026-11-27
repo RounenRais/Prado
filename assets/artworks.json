@@ -228,6 +228,124 @@
         "intensity": 0.32,
         "color": "#ffcf9a"
       }
+    },
+    {
+      "id": "goya-dog",
+      "artist": "Francisco de Goya",
+      "artist_life": "1746–1828",
+      "title": {
+        "es": "Perro semihundido",
+        "tr": "Köpek",
+        "en": "The Dog"
+      },
+      "subtitle": {
+        "es": "Pinturas negras"
+      },
+      "date": "1820–1823",
+      "year": 1823,
+      "medium": {
+        "es": "Técnica mixta sobre revestimiento mural trasladado a lienzo",
+        "tr": "Duvar resmi, tuvale aktarılmış (karışık teknik)",
+        "en": "Mixed media mural transferred to canvas"
+      },
+      "size_cm": {
+        "h": 131,
+        "w": 79
+      },
+      "size_note": "Wikidata gives 131 × 79 cm; the Prado is reported to list 131.5 × 79.3 cm.",
+      "inventory": "P000767",
+      "inventory_source": "Wikidata Q500936 (P217, collection Museo del Prado); museodelprado.es blocks automated requests",
+      "verify": [
+        "inventory",
+        "size_cm",
+        "date",
+        "medium"
+      ],
+      "source": {
+        "commons_file": "Goya Dog.jpg",
+        "width": 3840
+      },
+      "wall": {
+        "position": [
+          1.44,
+          1.56,
+          11.7
+        ],
+        "yaw": -1.5707963267948966
+      },
+      "light": {
+        "intensity": 0.3,
+        "color": "#ffcf9a"
+      },
+      "dive": {
+        "mode": "multiplane",
+        "label_year": "1823",
+        "depths": {
+          "background": 2.4,
+          "mid": 0.8,
+          "front": -0.12
+        },
+        "focus": [
+          0.5,
+          0.45
+        ]
+      }
+    },
+    {
+      "id": "annunciation",
+      "artist": "Fra Angelico",
+      "artist_life": "c. 1395–1455",
+      "title": {
+        "es": "La Anunciación",
+        "tr": "Müjde",
+        "en": "The Annunciation"
+      },
+      "date": "c. 1425–1426",
+      "year": 1426,
+      "medium": {
+        "es": "Temple sobre tabla",
+        "tr": "Ahşap üzerine tempera",
+        "en": "Tempera on panel"
+      },
+      "size_cm": {
+        "h": 194,
+        "w": 194
+      },
+      "size_note": "Commonly cited as 194 × 194 cm for the whole altarpiece with its predella (the reproduction shows all of it); Wikidata lists 162.3 × 191.5 cm, probably a different measurement. The app keeps the image ratio at this height.",
+      "inventory": "P000015",
+      "inventory_source": "Wikidata Q2378567 (P217, collection Museo del Prado); museodelprado.es blocks automated requests",
+      "verify": [
+        "inventory",
+        "size_cm",
+        "date",
+        "medium"
+      ],
+      "source": {
+        "commons_file": "La Anunciación, by Fra Angelico, from Prado in Google Earth.jpg",
+        "width": 3840,
+        "trim_margins": true
+      },
+      "wall": {
+        "position": [
+          4.44,
+          2,
+          5.2
+        ],
+        "yaw": -1.5707963267948966
+      },
+      "dive": {
+        "mode": "multiplane",
+        "label_year": "1426",
+        "depths": {
+          "background": 2.4,
+          "mid": 0.8,
+          "front": -0.12
+        },
+        "focus": [
+          0.5,
+          0.4
+        ]
+      }
     }
   ]
 }

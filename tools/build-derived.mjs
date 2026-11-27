@@ -118,6 +118,21 @@ if (want('light')) {
 // --- meaning experience: line structure (Hough) ---------------------------------
 if (want('meaning')) {
   const { meaning } = JSON.parse(await readFile(join(ROOT, ART_DIR, 'motifs.json'), 'utf8'));
+  if (meaning?.type === 'void') {
+    // How much of the picture is "the subject"? the dog's GrabCut mask area, and
+    // the share of the dominant colour cluster in the k = 4 quantisation.
+    const motifs = JSON.parse(await readFile(join(ROOT, ART_DIR, 'motifs.json'), 'utf8')).motifs;
+    const lab = await sharp(join(OUT, 'labels.png')).resize(W, H, { kernel: 'nearest' }).extractChannel(0).raw().toBuffer();
+    const fig = motifs.map((m, i) => ((m.layer ?? 2) <= 1 ? i + 1 : -1));
+    let figPx = 0; for (const v of lab) if (fig.includes(v)) figPx++;
+    const k4 = await sharp(join(OUT, 'kmeans_4.jpg')).resize(256, 256, { fit: 'inside', kernel: 'nearest' }).removeAlpha().raw().toBuffer();
+    const counts = new Map();
+    for (let i = 0; i < k4.length; i += 3) { const key = (k4[i] >> 4) << 8 | (k4[i + 1] >> 4) << 4 | (k4[i + 2] >> 4); counts.set(key, (counts.get(key) ?? 0) + 1); }
+    const dominant = Math.max(...counts.values()) / (k4.length / 3);
+    manifest.meaning = { ...(manifest.meaning ?? {}), figureFraction: +(figPx / lab.length).toFixed(4), dominantColour: +dominant.toFixed(3),
+      ops: ['GrabCut mask area (labels)', 'kmeans k = 4 → share of the most frequent colour'] };
+    console.log(`  meaning void: figure ${(100 * figPx / lab.length).toFixed(2)} % of the picture, dominant colour ${(100 * dominant).toFixed(1)} %`);
+  }
   if (meaning?.hough) {
     const lines = {}, stats = {};
     for (const [name, spec] of Object.entries(meaning.hough)) {

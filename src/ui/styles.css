@@ -138,16 +138,23 @@ body.focus .minimap:hover { opacity: 1; }
 body.diving .timebar, body.diving .minimap, body.diving .info-card, body.diving .reticle { opacity: 0 !important; pointer-events: none !important; }
 @media (max-width: 560px) { .dive-enter { bottom: 150px; font-size: 16px; } .dive-auto { bottom: 150px; } }
 
-/* --- meaning experience panel ------------------------------------------------ */
-.meaning-ui { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); text-align: center; background: rgba(12, 9, 7, 0.55); border: 1px solid rgba(201, 164, 92, 0.3); border-radius: 12px; padding: 10px 16px 12px; backdrop-filter: blur(3px); }
-.meaning-ui[hidden] { display: none; }
-.meaning-ui .m-title { font: 600 18px var(--serif); color: var(--ink); }
-.meaning-ui .m-hint { font-size: 13px; color: var(--ink-dim); margin-top: 3px; }
-.meaning-ui .m-buttons { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
-.meaning-ui .m-buttons:empty { display: none; }
-.meaning-ui .m-buttons .pill.on { background: var(--gold); color: #1a1208; }
-.meaning-ui .m-chart { display: block; margin: 8px auto 0; max-width: 100%; }
-.meaning-ui .m-chart[hidden] { display: none; }
-.meaning-ui .m-reveal { font: italic 14px var(--serif); color: #f3d9a4; margin-top: 6px; }
-.meaning-ui .m-reveal[hidden] { display: none; }
-body.meaning .dive-inside { display: none !important; }
+/* --- story (animated narration inside a painting) ------------------------- */
+.story-ui { position: absolute; inset: 0; pointer-events: none; }
+.story-ui .lb { position: absolute; left: 0; right: 0; height: 0; background: #050302; transition: height 1.2s cubic-bezier(.2,.7,.2,1); }
+.story-ui .lb-top { top: 0; }
+.story-ui .lb-bottom { bottom: 0; }
+.story-ui.on .lb { height: 11vh; }
+.story-ui.on .lb-bottom { height: 17vh; }
+.story-cap { position: absolute; left: 50%; bottom: 3.2vh; transform: translate(-50%, 8px); width: min(760px, calc(100vw - 48px)); text-align: center; opacity: 0; transition: opacity 0.9s ease, transform 0.9s ease; }
+.story-cap.show { opacity: 1; transform: translate(-50%, 0); }
+.story-cap .s-kicker { font: 600 11px var(--sans); letter-spacing: 0.32em; text-transform: uppercase; color: #c9a45c; }
+.story-cap .s-title { font: 400 clamp(22px, 3.4vh, 34px) var(--serif); color: #f4ecdc; margin-top: 4px; letter-spacing: 0.01em; }
+.story-cap .s-line { font: italic clamp(14px, 1.9vh, 18px) var(--serif); color: rgba(244, 236, 220, 0.72); margin-top: 4px; }
+.story-dots { position: absolute; top: 4.6vh; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; opacity: 0; transition: opacity 1s 0.6s; }
+.story-ui.on .story-dots { opacity: 1; }
+.story-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(244, 236, 220, 0.25); transition: background 0.6s, transform 0.6s; }
+.story-dots i.on { background: #c9a45c; transform: scale(1.5); }
+.story-keys { position: absolute; right: 20px; bottom: 1.4vh; font: 10px var(--sans); letter-spacing: 0.14em; color: rgba(244, 236, 220, 0.3); opacity: 0; transition: opacity 1s 1.2s; }
+.story-ui.on .story-keys { opacity: 1; }
+body.story .topbar, body.story .dive-back, body.story .dive-inside { opacity: 0 !important; pointer-events: none !important; }
+body.story .topbar { transition: opacity 0.8s; }

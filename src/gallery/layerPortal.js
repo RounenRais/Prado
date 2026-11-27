@@ -74,6 +74,7 @@ export class LayerPortal {
     this.noFeather = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
     this.noFeather.needsUpdate = true;
     this.breath = { background: 1, mid: 1, front: 1 };
+    this.focus = { labels: { value: null }, id: { value: 0 }, amt: { value: 0 } };
     order.forEach(([key, overscan], i) => {
       const t = textures[key];
       // background: mirrored wrap continues the room plausibly beyond its
@@ -86,10 +87,28 @@ export class LayerPortal {
       for (let j = 0; j < uv.count; j++) {
         uv.setXY(j, uv.getX(j) * (1 + 2 * overscan) - overscan, uv.getY(j) * (1 + 2 * overscan) - overscan);
       }
-      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+      const mat = new THREE.MeshBasicMaterial({
         map: t, transparent: key !== 'background', depthTest: false, depthWrite: false, toneMapped: false,
         alphaMap: key === 'background' ? null : this.noFeather,
-      }));
+      });
+      // story focus: everything except the focused motif (label map) dims softly
+      mat.onBeforeCompile = (sh) => {
+        sh.uniforms.uFocusLabels = this.focus.labels;
+        sh.uniforms.uFocusId = this.focus.id;
+        sh.uniforms.uFocusAmt = this.focus.amt;
+        sh.fragmentShader = sh.fragmentShader
+          .replace('void main() {', `uniform sampler2D uFocusLabels; uniform float uFocusId, uFocusAmt;
+            float isFocus(vec2 uv) { return abs(floor(texture2D(uFocusLabels, clamp(uv, 0.0, 1.0)).r * 255.0 + 0.5) - uFocusId) < 0.5 ? 1.0 : 0.0; }
+            void main() {`)
+          .replace('#include <map_fragment>', `#include <map_fragment>
+            if (uFocusAmt > 0.001) {
+              float o = 0.006;
+              float f = (isFocus(vMapUv) * 2.0 + isFocus(vMapUv + vec2(o, 0.0)) + isFocus(vMapUv - vec2(o, 0.0)) + isFocus(vMapUv + vec2(0.0, o)) + isFocus(vMapUv - vec2(0.0, o))) / 6.0;
+              diffuseColor.rgb *= mix(1.0, mix(0.28, 1.12, f), uFocusAmt);
+            }`);
+      };
+      mat.customProgramCacheKey = () => 'layer-focus-v1';
+      const mesh = new THREE.Mesh(geo, mat);
       mesh.renderOrder = i;
       mesh.name = `layer-${key}`;
       this.anchor.add(mesh);
