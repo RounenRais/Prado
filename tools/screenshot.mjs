@@ -21,7 +21,7 @@ for (let i = 0; i < shots.length; i++) {
   if (shots[i]) await page.evaluate(`(async () => { const p = window.__prado; ${shots[i]} })()`);
   await page.waitForTimeout(Number(process.env.SHOT_WAIT || 1500));
   const f = `${outDir}/shot-${i}.png`;
-  await page.screenshot({ path: f });
+  await page.screenshot({ path: f, timeout: 120000 });   // software WebGL: heavy scenes take a while per frame
   console.log('saved', f);
 }
 await browser.close();

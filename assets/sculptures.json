@@ -1,5 +1,5 @@
 {
-  "_note": "Free-standing sculptures in the court (x -14.5…-4.5, z 0…10). Real 3D scans of plaster casts; no geometry is generated. position = floor point under the statue, yaw = the direction the statue faces (0 = +z). Tour beats: az = camera azimuth around the statue in degrees (0 = in front), at = look-at height as a fraction of the statue's height, dist = camera distance in metres, light = key-light azimuth in degrees.",
+  "_note": "Free-standing sculptures in the court (x -14.5…-4.5, z 0…10) and the Prisoners' room (z -10…0). Real 3D scans of plaster casts; no geometry is generated. position = floor point under the statue, yaw = the direction the statue faces (0 = +z). Tour beats: az = camera azimuth around the statue in degrees (0 = in front), at = look-at height as a fraction of the statue's height, dist = camera distance in metres, light = key-light azimuth in degrees. Optional block: [from, to] shows a marble block and moves a cut from its front (0) toward its back (1) during the beat.",
   "sculptures": [
     {
       "id": "venus-de-milo",
@@ -261,6 +261,382 @@
           "line": {
             "tr": "Mermer kopyası Amerika'yı dolaştı, 1851'de Londra'daki Büyük Sergi'de gösterildi ve kölelik tartışmasının ortasına düştü.",
             "en": "A marble version toured America, was shown at London's Great Exhibition of 1851 and landed in the middle of the slavery debate."
+          }
+        }
+      ]
+    },
+    {
+      "id": "dying-slave",
+      "kind": "sculpture",
+      "artist": "Michelangelo Buonarroti",
+      "room": "prisoners",
+      "title": {
+        "orig": "Schiavo morente",
+        "tr": "Ölen Köle",
+        "en": "The Dying Slave"
+      },
+      "date": "c. 1513–1516",
+      "year": 1513,
+      "medium": {
+        "tr": "Alçı döküm (mermer orijinalden)",
+        "en": "Plaster cast (of the marble original)"
+      },
+      "height_cm": 228,
+      "verify": [
+        "height_cm",
+        "date"
+      ],
+      "height_note": "SMK lists the cast at 228 cm (netto).",
+      "collection": "Royal Cast Collection, SMK Copenhagen (KAS87) · original: Louvre",
+      "file": "model.mesh",
+      "rotate_deg": 0,
+      "position": [
+        -9.5,
+        0,
+        -6.8
+      ],
+      "yaw": 0,
+      "source": {
+        "scan": "SMK – National Gallery of Denmark, Royal Cast Collection KAS87 (plaster cast), 400,016 triangles",
+        "url": "https://api.smk.dk/api/v1/download-3d/dv13zz66c_KAS87_small.stl",
+        "license": "Public Domain Mark 1.0 (SMK Open, public_domain: true)"
+      },
+      "tour": [
+        {
+          "az": 0,
+          "at": 0.5,
+          "dist": 4.6,
+          "light": -45,
+          "dur": 8,
+          "kicker": {
+            "tr": "Roma, 1513 civarı",
+            "en": "Rome, c. 1513"
+          },
+          "title": {
+            "tr": "Bir papanın mezarı için",
+            "en": "For a pope's tomb"
+          },
+          "line": {
+            "tr": "Papa II. Julius'un mezarı için tasarlandı. Kırk yıl boyunca küçülen proje, bu figürü sonunda dışarıda bıraktı.",
+            "en": "Carved for the tomb of Pope Julius II. The project shrank for forty years and in the end left this figure out."
+          }
+        },
+        {
+          "az": -8,
+          "at": 0.5,
+          "dist": 4.2,
+          "light": -70,
+          "dur": 12,
+          "block": [
+            0,
+            1
+          ],
+          "kicker": {
+            "tr": "Vasari'nin benzetmesi",
+            "en": "Vasari's image"
+          },
+          "title": {
+            "tr": "Sudan çıkan beden",
+            "en": "A body rising from water"
+          },
+          "line": {
+            "tr": "Vasari, Michelangelo'nun oyma yöntemini şöyle anlatır: sanki bir model suya yatırılmış ve su yavaşça boşaltılıyormuş gibi, önce en öndeki yerler ortaya çıkar.",
+            "en": "Vasari describes Michelangelo's way of carving: as if a model lay in water that is slowly let out, the foremost parts appear first."
+          }
+        },
+        {
+          "az": 22,
+          "at": 0.84,
+          "dist": 1.6,
+          "light": 60,
+          "dur": 8,
+          "kicker": {
+            "tr": "Yüz",
+            "en": "The face"
+          },
+          "title": {
+            "tr": "Ölüm mü, uyku mu?",
+            "en": "Death, or sleep?"
+          },
+          "line": {
+            "tr": "Kol başın üstünde, gözler kapalı. Adı \"ölen\" dese de beden, uykuya dalan biri kadar gevşek.",
+            "en": "An arm above the head, eyes closed. The name says dying, yet the body is as loose as someone falling asleep."
+          }
+        },
+        {
+          "az": 150,
+          "at": 0.22,
+          "dist": 1.9,
+          "light": 170,
+          "dur": 8,
+          "kicker": {
+            "tr": "Bacağın arkasında",
+            "en": "Behind the leg"
+          },
+          "title": {
+            "tr": "Yarım bırakılmış bir maymun",
+            "en": "A half-carved ape"
+          },
+          "line": {
+            "tr": "Taşın içinde kaba yontulmuş bir maymun duruyor; sık yapılan bir okumaya göre doğayı taklit eden sanatın simgesi.",
+            "en": "A roughly blocked-out ape sits in the stone; one common reading sees it as the art that imitates nature."
+          }
+        },
+        {
+          "az": -15,
+          "at": 0.55,
+          "dist": 3.6,
+          "light": -30,
+          "dur": 9,
+          "kicker": {
+            "tr": "Floransa'dan Fransa'ya",
+            "en": "From Florence to France"
+          },
+          "title": {
+            "tr": "Bir hediye",
+            "en": "A gift"
+          },
+          "line": {
+            "tr": "Michelangelo bu figürü ve eşini Roberto Strozzi'ye verdi; Strozzi de Fransa kralı I. François'ya. Bugün Louvre'dalar.",
+            "en": "Michelangelo gave this figure and its pair to Roberto Strozzi, who gave them to King Francis I of France. Today they are in the Louvre."
+          }
+        }
+      ]
+    },
+    {
+      "id": "young-slave",
+      "kind": "sculpture",
+      "artist": "Michelangelo Buonarroti",
+      "room": "prisoners",
+      "title": {
+        "orig": "Prigione giovane",
+        "tr": "Genç Köle",
+        "en": "The Young Slave"
+      },
+      "date": "c. 1525–1530",
+      "year": 1525,
+      "medium": {
+        "tr": "Alçı döküm (mermer orijinalden)",
+        "en": "Plaster cast (of the marble original)"
+      },
+      "height_cm": 256,
+      "verify": [
+        "height_cm",
+        "date"
+      ],
+      "height_note": "SMK lists the cast at 256 cm (netto).",
+      "collection": "Royal Cast Collection, SMK Copenhagen (KAS2360) · original: Galleria dell'Accademia, Florence",
+      "file": "model.mesh",
+      "rotate_deg": 0,
+      "position": [
+        -12.6,
+        0,
+        -3.6
+      ],
+      "yaw": 1.2,
+      "source": {
+        "scan": "SMK – National Gallery of Denmark, Royal Cast Collection KAS2360 (plaster cast), 399,996 triangles",
+        "url": "https://api.smk.dk/api/v1/download-3d/8p58pj78x_KAS2360_small.stl",
+        "license": "Public Domain Mark 1.0 (SMK Open, public_domain: true)"
+      },
+      "tour": [
+        {
+          "az": 0,
+          "at": 0.5,
+          "dist": 4.4,
+          "light": 50,
+          "dur": 8,
+          "kicker": {
+            "tr": "Floransa, 1525–1530 civarı",
+            "en": "Florence, c. 1525–1530"
+          },
+          "title": {
+            "tr": "Hâlâ taşın içinde",
+            "en": "Still inside the stone"
+          },
+          "line": {
+            "tr": "Aynı mezar için başlanan dört bitmemiş \"Tutsak\"tan biri. Michelangelo onları hiç bitirmedi.",
+            "en": "One of four unfinished \"Prisoners\" begun for the same tomb. Michelangelo never finished them."
+          }
+        },
+        {
+          "az": 6,
+          "at": 0.5,
+          "dist": 4.2,
+          "light": 75,
+          "dur": 12,
+          "block": [
+            0,
+            0.62
+          ],
+          "kicker": {
+            "tr": "Önden arkaya",
+            "en": "From the front inward"
+          },
+          "title": {
+            "tr": "Suyun durduğu yer",
+            "en": "Where the water stopped"
+          },
+          "line": {
+            "tr": "Blok önden arkaya doğru açılır. Burada durdu: kolun altındaki baş hâlâ kaba taşa gömülü.",
+            "en": "The block is opened from the front inward. Here he stopped: the head under the arm is still buried in rough stone."
+          }
+        },
+        {
+          "az": 28,
+          "at": 0.8,
+          "dist": 1.7,
+          "light": 110,
+          "dur": 8,
+          "kicker": {
+            "tr": "Yüzey",
+            "en": "The surface"
+          },
+          "title": {
+            "tr": "Keski izleri",
+            "en": "Chisel marks"
+          },
+          "line": {
+            "tr": "Dişli keskinin paralel çizgileri yüzeyde duruyor; hiçbir yer cilalanmadı. Taramada bu izler de var.",
+            "en": "The parallel lines of the claw chisel stay on the surface; nothing was polished. The scan keeps those marks too."
+          }
+        },
+        {
+          "az": -20,
+          "at": 0.55,
+          "dist": 3.4,
+          "light": 20,
+          "dur": 9,
+          "kicker": {
+            "tr": "Mağaradan müzeye",
+            "en": "From a grotto to a museum"
+          },
+          "title": {
+            "tr": "Davut'a giden yol",
+            "en": "The way to David"
+          },
+          "line": {
+            "tr": "Uzun süre Boboli Bahçeleri'ndeki bir mağara-çeşmede durdular. Bugün Accademia'da Davut'a giden koridoru çevreliyorlar.",
+            "en": "For a long time they stood in a grotto in the Boboli Gardens. Today they line the corridor leading to David in the Accademia."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bearded-slave",
+      "kind": "sculpture",
+      "artist": "Michelangelo Buonarroti",
+      "room": "prisoners",
+      "title": {
+        "orig": "Prigione barbuto",
+        "tr": "Sakallı Köle",
+        "en": "The Bearded Slave"
+      },
+      "date": "c. 1525–1530",
+      "year": 1525,
+      "medium": {
+        "tr": "Alçı döküm (mermer orijinalden)",
+        "en": "Plaster cast (of the marble original)"
+      },
+      "height_cm": 259,
+      "verify": [
+        "height_cm",
+        "date"
+      ],
+      "height_note": "SMK lists the cast at 259 cm (netto).",
+      "collection": "Royal Cast Collection, SMK Copenhagen (KAS2359) · original: Galleria dell'Accademia, Florence",
+      "file": "model.mesh",
+      "rotate_deg": 0,
+      "position": [
+        -6.4,
+        0,
+        -3.6
+      ],
+      "yaw": -1.2,
+      "source": {
+        "scan": "SMK – National Gallery of Denmark, Royal Cast Collection KAS2359 (plaster cast), 400,000 triangles",
+        "url": "https://api.smk.dk/api/v1/download-3d/70795d22k_KAS2359_small.stl",
+        "license": "Public Domain Mark 1.0 (SMK Open, public_domain: true)"
+      },
+      "tour": [
+        {
+          "az": 0,
+          "at": 0.5,
+          "dist": 4.4,
+          "light": -50,
+          "dur": 8,
+          "kicker": {
+            "tr": "Floransa, 1525–1530 civarı",
+            "en": "Florence, c. 1525–1530"
+          },
+          "title": {
+            "tr": "Bitmiş beden, kaba yüz",
+            "en": "A finished body, a rough face"
+          },
+          "line": {
+            "tr": "Gövde neredeyse tamam; sakal ve baş ise yalnızca ana hatlarıyla kesilmiş.",
+            "en": "The torso is nearly complete; the beard and head are only blocked out."
+          }
+        },
+        {
+          "az": -6,
+          "at": 0.5,
+          "dist": 4.2,
+          "light": -75,
+          "dur": 12,
+          "block": [
+            0,
+            0.85
+          ],
+          "kicker": {
+            "tr": "Önden arkaya",
+            "en": "From the front inward"
+          },
+          "title": {
+            "tr": "Ön yüz serbest, sırt taşta",
+            "en": "The front is free, the back is stone"
+          },
+          "line": {
+            "tr": "Kesit ilerledikçe figür bloktan ayrılıyor; sırtına doğru heykeltıraşın keskisi hiç ulaşmadı.",
+            "en": "As the cut moves on, the figure parts from the block; toward the back, the sculptor's chisel never arrived."
+          }
+        },
+        {
+          "az": -30,
+          "at": 0.62,
+          "dist": 1.8,
+          "light": -100,
+          "dur": 8,
+          "kicker": {
+            "tr": "Göğüs",
+            "en": "The chest"
+          },
+          "title": {
+            "tr": "Anatomi",
+            "en": "Anatomy"
+          },
+          "line": {
+            "tr": "Kaslar ve kemikler gerçek bir bedenin ağırlığıyla yerleşmiş: Michelangelo gençliğinde kadavra üzerinde anatomi çalışmıştı.",
+            "en": "Muscles and bones sit with the weight of a real body: as a young man Michelangelo studied anatomy on corpses."
+          }
+        },
+        {
+          "az": 12,
+          "at": 0.6,
+          "dist": 3.4,
+          "light": -20,
+          "dur": 9,
+          "kicker": {
+            "tr": "Non finito",
+            "en": "Non finito"
+          },
+          "title": {
+            "tr": "Bitmemiş mi, yeterince bitmiş mi?",
+            "en": "Unfinished, or finished enough?"
+          },
+          "line": {
+            "tr": "Yarım kalmış yüzey 19. yüzyıldan beri başlı başına bir güzellik olarak görülüyor: taşın içinden çıkmaya çalışan bir beden.",
+            "en": "Since the 19th century the unfinished surface has been admired in its own right: a body struggling out of the stone."
           }
         }
       ]

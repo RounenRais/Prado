@@ -1,7 +1,7 @@
 # Prado 3D — Time Travel Through the Prado
 
 An interactive museum experience built for an Image Processing course. Walk through a
-procedural gallery hall with six public-domain paintings, and a sculpture court with two real 3D scans:
+procedural gallery hall with six public-domain paintings, and two sculpture rooms with five real 3D scans:
 
 | # | Artwork | Where |
 |---|---|---|
@@ -13,11 +13,19 @@ procedural gallery hall with six public-domain paintings, and a sculpture court 
 | 6 | Fra Angelico, *The Annunciation*, c. 1425–26 | right long wall |
 | 7 | *Venus de Milo* (Aphrodite of Milos), c. 150–125 BC, plaster cast | sculpture court (door in the left wall) |
 | 8 | Hiram Powers, *The Greek Slave*, plaster model, 1843 | sculpture court |
+| 9 | Michelangelo, *The Dying Slave*, c. 1513–16, plaster cast | Prisoners' room (door in the court's north wall) |
+| 10 | Michelangelo, *The Young Slave*, c. 1525–30, plaster cast (unfinished original) | Prisoners' room |
+| 11 | Michelangelo, *The Bearded Slave*, c. 1525–30, plaster cast (unfinished original) | Prisoners' room |
 
 Paintings tell their meaning with an animated narration once you are inside them. The
 sculptures have a different kind of telling: a **narrated walk around the statue**. The court
 goes dark, one raking light circles the figure and pulls the form out of the shadow, and the
 camera moves from beat to beat (drag to walk round yourself, wheel to step closer).
+In the Prisoners' room one beat per statue tells **how it was carved**: a plain block of
+marble appears around the figure and a cut moves through it from front to back, following
+Vasari's image of a model lifted out of draining water. For the two unfinished Prisoners the
+cut stops where Michelangelo stopped. The block is a box around the scan's bounds, and the
+cut is a clipping plane; no figure geometry is generated.
 
 In front of each painting you can travel back in time, from today's varnished surface to a
 layered scene you look into by moving your head, and then **step inside the painting** in a
@@ -51,15 +59,21 @@ npm run build && npm run preview           # production build
 
 ## Controls
 
+The screen shows no key hints: the visit opens on a **title menu** (it is also the loading
+screen) with *Begin the visit*, *The works* (the catalogue by room — click a work to walk to it),
+*About* and the language. The museum's name in the top-left opens it again, as does **Esc** in
+the hall once the pointer is free. Automated browsers skip it (`?menu=1` forces it, `?menu=0`
+hides it). The keys below all still work.
+
 | | |
 |---|---|
 | Click + **WASD** / arrows, mouse | walk and look (pointer lock) |
 | **Click** an artwork, its frame or its wall label (or **F**) | go to it: **focus mode** (it starts at "today"); walking close does nothing |
-| **1 – 8** or the floor plan (bottom left) | teleport to an artwork and focus it |
+| **1 – 9**, the floor plan (bottom left, roman numerals) or the menu's catalogue | teleport to an artwork and focus it |
 | Click a **sculpture** | narrated tour around it: → / ← / click step, drag orbits, wheel zooms, Esc leaves |
 | **Esc / S** | leave focus mode |
 | Slider, mouse **wheel**, **Q / E** | move through time: Today → Original colours (simulation) → Painting in reverse → Underdrawing → the painting's year |
-| **Enter / Space** or the **"1656'ya gir ▶"** button (at the end of the slider) | dive into the painting (~6 s) |
+| **Enter / Space** or **"1656'ya gir"** (at the end of the slider) | dive into the painting (~6 s) |
 | **Esc / Backspace** or **"Bugüne dön"** | play the dive back and return to today |
 | **J** or **Auto journey** | demo: all stages with captions (~16 s), then the dive. Space skips a stage, Esc cancels |
 | **Head tracking** button | starts the webcam, then stand neutral for 2 s to calibrate |
@@ -68,7 +82,7 @@ npm run build && npm run preview           # production build
 | Hover a figure / **click** it | contour highlight / info card |
 | **C** | recalibrate |
 | **D** (or the **CV** button) | CV debug HUD with the intermediate images and their OpenCV calls |
-| **TR / EN** | language (Turkish is the default) |
+| **English / Türkçe** (top right or menu) | language (Turkish is the default) |
 | `?tracker=skin` | model-free fallback tracker instead of the Haar cascade |
 | `?quality=low` | no shadow maps, pixel ratio 1 (weak GPUs) |
 
@@ -128,7 +142,7 @@ src/vision/      stages/{restore,kmeans,sketch}, layers (GrabCut/plate), motifs,
                  lightSource, vanishingPoint, tip (TIP geometry), tipRectify,
                  headTracker + trackerWorker (Haar), fallbackTracker (skin), calibration, oneEuro
 src/timeline/    time value, transitions (pure), painting shader
-src/story/       storyPlayer (narration inside a painting), sculptureTour (orbit + raking light)
+src/story/       storyPlayer (narration inside a painting), sculptureTour (orbit, raking light, block cut)
 src/ui/          i18n (TR/EN), HUD, slider, info card, calibration overlay, CV debug HUD, minimap, dive UI
 assets/          artworks.json (registry), artworks/<id>/{painting.jpg, motifs.json, derived/}, CREDITS.md
                  sculptures.json (court + tour beats), sculptures/<id>/model.{glb,mesh} (3D scans)
@@ -193,7 +207,7 @@ inventory numbers and sizes below come from Wikidata and are marked `verify` in
 - Saturn: transfer to canvas c. 1874–78 (Martínez Cubells), at the Prado since 1881 (d'Erlanger gift);
   painted in the dining room of the Quinta del Sordo (reveal text in the torch experience).
 - Sculpture heights (`assets/sculptures.json`, `verify`): Venus de Milo 202 cm (Louvre's figure for the
-  marble), Greek Slave model ≈ 167 cm (the scan's own extent, 66 in). The Smithsonian scan's rights text
+  marble), Prisoners 228 / 256 / 259 cm (SMK's catalogue heights for the casts), Greek Slave model ≈ 167 cm (the scan's own extent, 66 in). The Smithsonian scan's rights text
   could not be fetched automatically (HTTP 403); check it says CC0 before redistributing.
 - The reproductions' aspect ratios differ from the catalogue sizes by 1.4 % (Breda) and 4 %
   (Saturn). The app keeps each image's own ratio at the real height.

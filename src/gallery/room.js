@@ -1,6 +1,8 @@
 // The museum hall: a long gallery (Las Meninas on the end wall, Goya's 3rd of
 // May and Velázquez's Breda facing each other on the long walls) and a small,
-// darker alcove for the Black Painting (Saturn) at the opposite end.
+// darker alcove for the Black Painting (Saturn) at the opposite end. Off the
+// hall's left wall: a top-lit sculpture court, and north of it a darker room
+// for Michelangelo's Prisoners.
 // All geometry is built in code; all textures come from proceduralTextures.js.
 import * as THREE from 'three';
 import { plasterTextures, parquetTextures, darkWoodTexture } from './proceduralTextures.js';
@@ -16,12 +18,14 @@ export const HALL = {
     { id: 'hall', x0: -4.5, x1: 4.5, z0: -10, z1: 10, height: 5.2 },
     { id: 'alcove', x0: -1.5, x1: 1.5, z0: 10, z1: 13.4, height: 3.2 },
     { id: 'court', x0: -14.5, x1: -4.5, z0: 0, z1: 10, height: 6.2 },
+    { id: 'prisoners', x0: -14.5, x1: -4.5, z0: -10, z1: 0, height: 5.6 },
   ],
   // openings between rooms: the alcove's full front, and a doorway in the
   // hall's left wall into the sculpture court
   doors: [
     { axis: 'z', at: 10, from: -1.5, to: 1.5, height: 3.2 },
     { axis: 'x', at: -4.5, from: 3.5, to: 6.5, height: 3.6 },
+    { axis: 'z', at: 0, from: -11, to: -8, height: 3.6 },   // court → Prisoners
   ],
 };
 
@@ -54,8 +58,8 @@ function walkableRects(plan, m) {
 }
 
 export function buildRoom(scene) {
-  const [hall, alcove, court] = HALL.rooms;
-  const cd = HALL.doors[1];
+  const [hall, alcove, court, pris] = HALL.rooms;
+  const cd = HALL.doors[1], pd2 = HALL.doors[2];
   const H = hall.height, HA = alcove.height;
   const group = new THREE.Group();
   group.name = 'room';
@@ -74,7 +78,7 @@ export function buildRoom(scene) {
   for (const r of HALL.rooms) {
     const w = r.x1 - r.x0, d = r.z1 - r.z0;
     // the court gets large pale stone flags instead of parquet
-    const mat = r.id === 'court' ? stoneFloor(w, d) : floorMat(w, d);
+    const mat = r.id === 'court' || r.id === 'prisoners' ? stoneFloor(w, d) : floorMat(w, d);
     const f = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
     f.rotation.x = -Math.PI / 2;
     f.position.set((r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2);
@@ -84,9 +88,9 @@ export function buildRoom(scene) {
   }
 
   // --- walls ------------------------------------------------------------------
-  // Hall: deep oxblood lime plaster, like many historic picture galleries.
+  // Hall: a muted grey-green lime plaster: quiet enough for the paintings to carry the colour.
   // Alcove: a dark umber-grey, closer to the gloom of the Quinta del Sordo rooms.
-  const pl = plasterTextures([96, 40, 37], 512, [3, 1.5]);
+  const pl = plasterTextures([92, 96, 88], 512, [3, 1.5], 0.07);
   const hallWall = new THREE.MeshStandardMaterial({ map: pl.map, bumpMap: pl.bump, bumpScale: 0.25, roughness: 0.92 });
   const pd = plasterTextures([44, 38, 34], 512, [1.5, 1]);
   const alcoveWall = new THREE.MeshStandardMaterial({ map: pd.map, bumpMap: pd.bump, bumpScale: 0.3, roughness: 0.95 });
@@ -112,11 +116,25 @@ export function buildRoom(scene) {
   const HC = court.height;
   walls.push(
     [court.z1 - court.z0, HC, court.x0, (court.z0 + court.z1) / 2, Math.PI / 2, 0, courtWall, true],   // west wall
-    [court.x1 - court.x0, HC, (court.x0 + court.x1) / 2, court.z0, 0, 0, courtWall, true],              // north
+    [pd2.from - court.x0, HC, (court.x0 + pd2.from) / 2, court.z0, 0, 0, courtWall, true],             // north, left of the door
+    [court.x1 - pd2.to, HC, (pd2.to + court.x1) / 2, court.z0, 0, 0, courtWall, true],                 // … right of it
+    [pd2.to - pd2.from, HC - pd2.height, (pd2.from + pd2.to) / 2, court.z0, 0, pd2.height, courtWall, false],
     [court.x1 - court.x0, HC, (court.x0 + court.x1) / 2, court.z1, Math.PI, 0, courtWall, true],        // south
     [cd.from - court.z0, HC, court.x1, (court.z0 + cd.from) / 2, -Math.PI / 2, 0, courtWall, true],     // east wall, door side
     [court.z1 - cd.to, HC, court.x1, (cd.to + court.z1) / 2, -Math.PI / 2, 0, courtWall, true],
     [cd.to - cd.from, HC - cd.height, court.x1, (cd.from + cd.to) / 2, -Math.PI / 2, cd.height, courtWall, false],
+  );
+  // Prisoners: a cool dark grey, so the white casts carry the light
+  const pg = plasterTextures([62, 62, 66], 512, [3, 1.5]);
+  const prisWall = new THREE.MeshStandardMaterial({ map: pg.map, bumpMap: pg.bump, bumpScale: 0.25, roughness: 0.95 });
+  const HP = pris.height;
+  walls.push(
+    [pris.z1 - pris.z0, HP, pris.x0, (pris.z0 + pris.z1) / 2, Math.PI / 2, 0, prisWall, true],      // west
+    [pris.x1 - pris.x0, HP, (pris.x0 + pris.x1) / 2, pris.z0, 0, 0, prisWall, true],                  // north
+    [pris.z1 - pris.z0, HP, pris.x1, (pris.z0 + pris.z1) / 2, -Math.PI / 2, 0, prisWall, true],     // east (back of the hall's wall)
+    [pd2.from - pris.x0, HP, (pris.x0 + pd2.from) / 2, pris.z1, Math.PI, 0, prisWall, true],         // south, door wall
+    [pris.x1 - pd2.to, HP, (pd2.to + pris.x1) / 2, pris.z1, Math.PI, 0, prisWall, true],
+    [pd2.to - pd2.from, HP - pd2.height, (pd2.from + pd2.to) / 2, pris.z1, Math.PI, pd2.height, prisWall, false],
   );
   for (const [w, h, x, z, ry, y0, mat] of walls) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
@@ -128,7 +146,7 @@ export function buildRoom(scene) {
 
   // --- skirting, dado rail and cornice ---------------------------------------
   const wood = new THREE.MeshStandardMaterial({ map: darkWoodTexture(512, [6, 1]), roughness: 0.55 });
-  const cornice = new THREE.MeshStandardMaterial({ color: 0xd9cfbd, roughness: 0.8 });
+  const cornice = new THREE.MeshStandardMaterial({ color: 0xd2d0c9, roughness: 0.8 });
   const corniceDark = new THREE.MeshStandardMaterial({ color: 0x3a332d, roughness: 0.85 });
   const band = (w, x, z, ry, mat, height, y, depth) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, height, depth), mat);
@@ -142,11 +160,11 @@ export function buildRoom(scene) {
     if (!trims) continue;
     band(w, x, z, ry, wood, 0.22, 0.11, 0.035);     // skirting board
     band(w, x, z, ry, wood, 0.05, 0.95, 0.045);     // dado rail
-    band(w, x, z, ry, mat === alcoveWall ? corniceDark : cornice, 0.28, y0 + h - 0.14, 0.12);
+    band(w, x, z, ry, mat === alcoveWall || mat === prisWall ? corniceDark : cornice, 0.28, y0 + h - 0.14, 0.12);
   }
 
   // --- ceilings with soft "skylight" laylights --------------------------------
-  const ceilMat = new THREE.MeshStandardMaterial({ color: 0xe8e2d6, roughness: 1 });
+  const ceilMat = new THREE.MeshStandardMaterial({ color: 0xe2e1dc, roughness: 1 });
   const ceil = (r, mat) => {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(r.x1 - r.x0, r.z1 - r.z0), mat);
     c.rotation.x = Math.PI / 2;
@@ -156,6 +174,15 @@ export function buildRoom(scene) {
   ceil(hall, ceilMat);
   ceil(alcove, new THREE.MeshStandardMaterial({ color: 0x2c2723, roughness: 1 }));
   ceil(court, ceilMat);
+  ceil(pris, new THREE.MeshStandardMaterial({ color: 0x3a3a3e, roughness: 1 }));
+  {
+    // one long slit of daylight down the middle of the Prisoners' room
+    const slit = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 7), new THREE.MeshBasicMaterial({ color: 0xf2f4ff }));
+    slit.rotation.x = Math.PI / 2;
+    slit.rotation.z = Math.PI / 2;
+    slit.position.set((pris.x0 + pris.x1) / 2, pris.height - 0.01, (pris.z0 + pris.z1) / 2);
+    group.add(slit);
+  }
   {
     // a large skylight over the sculptures
     const sky = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ color: 0xfff6e8 }));

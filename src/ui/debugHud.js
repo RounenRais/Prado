@@ -5,7 +5,7 @@ import { addStrings, t, onLangChange } from './i18n.js';
 
 addStrings({
   tr: {
-    'hud.title': 'CV Hata Ayıklama (D)', 'hud.camera': 'Kamera', 'hud.stages': 'Ara görüntüler',
+    'hud.title': 'CV hata ayıklama', 'hud.camera': 'Kamera', 'hud.stages': 'Ara görüntüler',
     'hud.nocam': 'Kamera kapalı', 'hud.fps': 'FPS', 'hud.tracker': 'İzleyici', 'hud.stage': 'Aşama',
     'cap.original': 'Orijinal (2048 px)', 'cap.today': '0 · Bugün (CLAHE + yüksek geçiren)',
     'cap.restore': '1 · Orijinal renkler — SİMÜLASYON', 'cap.kmeans64': '2 · K-ortalamalar k=64',
@@ -15,7 +15,7 @@ addStrings({
     'cap.labels': 'Motif maskeleri (etiketler)',
   },
   en: {
-    'hud.title': 'CV Debug (D)', 'hud.camera': 'Camera', 'hud.stages': 'Intermediate images',
+    'hud.title': 'CV debug', 'hud.camera': 'Camera', 'hud.stages': 'Intermediate images',
     'hud.nocam': 'Camera off', 'hud.fps': 'FPS', 'hud.tracker': 'Tracker', 'hud.stage': 'Stage',
     'cap.original': 'Original (2048 px)', 'cap.today': '0 · Today (CLAHE + high-pass)',
     'cap.restore': '1 · Original colours — SIMULATION', 'cap.kmeans64': '2 · K-means k=64',
@@ -78,7 +78,6 @@ export class DebugHud {
     });
     const btn = document.createElement('button');
     btn.className = 'pill'; btn.id = 'hud-toggle'; btn.textContent = 'CV';
-    btn.title = 'D';
     btn.addEventListener('click', () => this.toggle());
     root.querySelector('.topbar')?.insertBefore(btn, root.querySelector('#lang'));
   }

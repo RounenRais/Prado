@@ -5,22 +5,22 @@ addStrings({
   tr: {
     'cam.button': 'Kafa takibi', 'cam.stop': 'Kamerayı kapat',
     'cam.loading': 'Kamera ve OpenCV başlatılıyor…',
-    'cam.denied': 'Kamera izni verilmedi — fare, tekerlek ve kaydırıcı ile devam edebilirsiniz.',
-    'cam.nocamera': 'Kamera bulunamadı — fare, tekerlek ve kaydırıcı ile devam edebilirsiniz.',
+    'cam.denied': 'Kamera izni verilmedi. Fare ile devam edebilirsiniz.',
+    'cam.nocamera': 'Kamera bulunamadı. Fare ile devam edebilirsiniz.',
     'cam.error': 'Yüz izleyici hatası',
     'calib.title': 'Kalibrasyon', 'calib.text': '2 saniye boyunca ekrana bakarak nötr durun',
     'calib.noface': 'Yüz aranıyor…',
-    'calib.done': 'Hazır! Öne eğilin → geçmişe · Geri çekilin → bugüne · C: yeniden kalibre',
+    'calib.done': 'Hazır. Öne eğilin, geçmişe gidin; geri çekilin, bugüne dönün.',
   },
   en: {
     'cam.button': 'Head tracking', 'cam.stop': 'Stop camera',
     'cam.loading': 'Starting camera and OpenCV…',
-    'cam.denied': 'Camera permission denied — mouse, wheel and slider still work.',
-    'cam.nocamera': 'No camera found — mouse, wheel and slider still work.',
+    'cam.denied': 'Camera permission denied. The mouse still works.',
+    'cam.nocamera': 'No camera found. The mouse still works.',
     'cam.error': 'Face tracker error',
     'calib.title': 'Calibration', 'calib.text': 'Look at the screen and stay neutral for 2 seconds',
     'calib.noface': 'Looking for a face…',
-    'calib.done': 'Ready! Lean in → the past · Lean back → today · C: recalibrate',
+    'calib.done': 'Ready. Lean in for the past, lean back for today.',
   },
 });
 

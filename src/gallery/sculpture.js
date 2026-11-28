@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { labelTexture } from './proceduralTextures.js';
+import { labelTexture, plasterTextures } from './proceduralTextures.js';
 import { wallNormal } from './registry.js';
 import { getLang } from '../ui/i18n.js';
 
@@ -120,15 +120,16 @@ export class Sculpture {
     this.lightTarget.position.set(0, this.baseY + this.height * 0.55, 0);
     g.add(this.lightTarget);
     this.def.title.tr ??= this.def.title.en;
+    if (this.def.tour?.some((b) => b.block)) this._buildBlock();
   }
 
   labelLines() {
     const d = this.def;
     return [
-      { text: d.artist, font: '600 46px Georgia, serif', gap: 74 },
-      { text: d.title.orig ?? d.title.en, font: 'italic 66px Georgia, serif', gap: 60 },
-      { text: `${d.date} · ${d.medium.en}`, font: '34px Georgia, serif', gap: 52 },
-      { text: d.collection, font: '30px Georgia, serif', color: '#6b5f55' },
+      { text: d.artist, font: '700 46px Archivo, Arial, sans-serif', gap: 74 },
+      { text: d.title.orig ?? d.title.en, font: '500 66px Archivo, Arial, sans-serif', gap: 60 },
+      { text: `${d.date} · ${d.medium.en}`, font: '400 34px Archivo, Arial, sans-serif', gap: 52 },
+      { text: d.collection, font: '400 30px Archivo, Arial, sans-serif', color: '#6b5f55' },
     ];
   }
 
@@ -138,6 +139,64 @@ export class Sculpture {
     const dist = h / 2 / Math.tan(THREE.MathUtils.degToRad(fovDeg) / 2) + 0.4;
     const pos = this.center.clone().addScaledVector(this.normal, dist);
     return { distance: dist, position: pos, yaw: this.yaw, pitch: 0 };
+  }
+
+  /**
+   * The block of marble the figure is cut from: a plain box around the scan's
+   * bounds (nothing figure-shaped is invented). A vertical cut plane moves
+   * from the front of the block to its back: in front of it the statue, behind
+   * it the stone — Vasari's image of a model lifted out of draining water.
+   * The statue's material always carries the clip plane (parked in front of
+   * everything) so showing the block never recompiles a shader.
+   */
+  _buildBlock() {
+    // bounds in the group's own frame (local z = the direction the statue faces)
+    const inv = this.group.matrixWorld.clone().invert(), b = new THREE.Box3();
+    this.statue.traverse((o) => {
+      if (!o.isMesh) return;
+      o.geometry.computeBoundingBox();
+      b.union(o.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld)));
+    });
+    b.expandByScalar(0.06);
+    b.min.y = this.baseY + 0.005;
+    this.blockBox = b;
+    const st = plasterTextures([188, 186, 182], 512, [1, 2]);   // a greyer, unworked marble than the cast
+    const stone = (opts) => new THREE.MeshStandardMaterial({ map: st.map, bumpMap: st.bump, bumpScale: 0.4, roughness: 0.8, transparent: true, opacity: 0, depthWrite: false, ...opts });
+    this.statueClip = new THREE.Plane(new THREE.Vector3(0, 0, 1), 1e3);
+    this.blockClip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e3);
+    this.statue.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) { m.clippingPlanes = [this.statueClip]; m.clipShadows = true; } });
+    const size = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+    this.block = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z), stone({ clippingPlanes: [this.blockClip], clipShadows: true }));
+    this.block.position.copy(c);
+    // the fresh-cut face, riding on the plane
+    this.cutFace = new THREE.Mesh(new THREE.PlaneGeometry(size.x, size.y), stone({ color: 0xfff8ec, emissive: 0x2a2418, roughness: 0.5, side: THREE.DoubleSide }));
+    this.cutFace.position.set(c.x, c.y, b.max.z);
+    for (const m of [this.block, this.cutFace]) { m.visible = false; m.renderOrder = 5; this.group.add(m); }
+  }
+
+  /**
+   * amt: opacity of the stone (0 = no block); cut: 0 = the cut is at the block's
+   * front (all stone), 1 = at its back (the whole statue is free).
+   */
+  setBlock(amt, cut) {
+    if (!this.block) return;
+    const b = this.blockBox, z = THREE.MathUtils.lerp(b.max.z, b.min.z, cut);
+    const show = amt > 0.003;
+    this.block.visible = this.cutFace.visible = show && cut < 0.999;
+    this.block.material.opacity = Math.min(1, amt * 1.05);
+    this.block.material.depthWrite = this.cutFace.material.depthWrite = amt > 0.98;
+    this.block.material.transparent = this.cutFace.material.transparent = amt <= 0.98;
+    this.cutFace.material.opacity = this.block.material.opacity;
+    this.block.castShadow = amt > 0.5;
+    this.cutFace.position.z = z;
+    // world-space planes: statue keeps local z >= cut, the block keeps z <= cut
+    const m = this.group.matrixWorld;
+    if (show) {
+      this.statueClip.set(new THREE.Vector3(0, 0, 1), -z).applyMatrix4(m);
+      this.blockClip.set(new THREE.Vector3(0, 0, -1), z).applyMatrix4(m);
+    } else {
+      this.statueClip.set(new THREE.Vector3(0, 0, 1), 1e3);   // park: clips nothing
+    }
   }
 
   activate() { this.active = true; this.lastUsed = performance.now(); }

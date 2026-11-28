@@ -14,6 +14,7 @@ export function createScene(canvas) {
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = !LOW_QUALITY;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.localClippingEnabled = true;   // the sculpture tour cuts statues out of their block
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x120d0b);

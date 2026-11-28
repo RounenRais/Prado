@@ -79,13 +79,14 @@ function paint(c, fn) {
  * Lime-plaster wall: low-frequency mottling plus fine grain.
  * Returns { map, bump } textures.
  */
-export function plasterTextures(baseRGB = [92, 38, 36], size = 512, repeat = [4, 2]) {
+/** `mottle`: strength of the broad trowel clouds (0.3 = old lime wash, 0.08 = a flat painted wall). */
+export function plasterTextures(baseRGB = [92, 38, 36], size = 512, repeat = [4, 2], mottle = 0.3) {
   const P = 32;
   const n1 = makeValueNoise(11, P), n2 = makeValueNoise(12, P * 4);
   const map = paint(canvas(size), (u, v) => {
     const low = fbm(n1, u * P, v * P, 4);          // broad trowel mottling
     const fine = fbm(n2, u * P * 4, v * P * 4, 3); // sand grain
-    const k = 0.82 + 0.3 * low + 0.08 * fine;
+    const k = 1.01 + mottle * (low - 0.5) + 0.07 * (fine - 0.5);
     return baseRGB.map((c) => Math.min(255, c * k));
   });
   const bump = paint(canvas(size), (u, v) => {
@@ -103,7 +104,7 @@ export function parquetTextures(size = 1024, repeat = [5, 5]) {
   const n = makeValueNoise(7, 64);
   const rows = 14;                        // planks across the tile
   const rnd = mulberry32(99);
-  const tones = Array.from({ length: rows * 4 }, () => 0.78 + rnd() * 0.32);
+  const tones = Array.from({ length: rows * 4 }, () => 0.84 + rnd() * 0.2);
   const offsets = Array.from({ length: rows }, () => rnd());
   const plank = (u, v) => {
     const row = Math.floor(v * rows);
@@ -123,7 +124,7 @@ export function parquetTextures(size = 1024, repeat = [5, 5]) {
     let k = tone * (0.78 + 0.22 * g + 0.08 * rings);
     const gap = p.lv < gapW || p.lv > 1 - gapW || p.la < gapW * 0.5 || p.la > 1 - gapW * 0.5;
     if (gap) k *= 0.35;
-    return [128 * k, 84 * k, 50 * k];
+    return [124 * k, 102 * k, 78 * k];   // aged, lightly limed oak
   });
   const bump = paint(canvas(size), (u, v) => {
     const p = plank(u, v);

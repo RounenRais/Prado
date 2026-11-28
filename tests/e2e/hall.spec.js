@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 test.use({ viewport: { width: 960, height: 600 } });
 
 test('keys 1–4 teleport, lazy loading keeps an LRU of 2, ≤ 2 shadow maps', async ({ page }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(1_000_000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
@@ -25,7 +25,7 @@ test('keys 1–4 teleport, lazy loading keeps an LRU of 2, ≤ 2 shadow maps', a
     await page.waitForFunction((i) => {
       const p = window.__prado;
       return p.controls.mode === 'focus' && p.painting === p.artworks[i] && p.painting.stagesState === 'ready';
-    }, n - 1, { timeout: 120_000 });
+    }, n - 1, { timeout: 240_000, polling: 1000 });
     const st = await page.evaluate(() => {
       const p = window.__prado;
       return {

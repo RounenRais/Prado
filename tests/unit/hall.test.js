@@ -34,8 +34,10 @@ describe('artwork slots', () => {
       const [x, y, z] = a.wall.position;
       expect(inside(x, z)).toBe(true);
       const n = wallNormal(a.wall.yaw);
-      // 6 cm behind the canvas is a wall (outside every room or on its boundary)
-      expect(inside(x - n.x * 0.1, z - n.z * 0.1)).toBe(false);
+      // 10 cm behind the canvas is a wall: outside the artwork's own room (maybe in the next room)
+      const room = HALL.rooms.find((r) => x >= r.x0 - 1e-6 && x <= r.x1 + 1e-6 && z >= r.z0 - 1e-6 && z <= r.z1 + 1e-6);
+      const bx = x - n.x * 0.1, bz = z - n.z * 0.1;
+      expect(bx >= room.x0 && bx <= room.x1 && bz >= room.z0 && bz <= room.z1).toBe(false);
       // bottom edge of the canvas above the dado rail, top below the ceiling
       const h = a.size_cm.h / 100;
       expect(y - h / 2).toBeGreaterThan(0.75);

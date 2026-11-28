@@ -7,22 +7,22 @@ addStrings({
   tr: {
     'stage.today': 'Bugün', 'stage.restore': 'Orijinal renkler', 'stage.reverse': 'Tersine boyama',
     'stage.sketch': 'Alt çizim', 'stage.scene1656': '1656',
-    'stage.today.d': 'Fotoğraflandığı hâliyle; CLAHE ile yüzey dokusu vurgulanmış',
-    'stage.restore.d': 'Sararmış vernik kaldırılmış gibi — SİMÜLASYON, gerçek orijinal değildir',
-    'stage.reverse.d': 'K-ortalamalar ile renkler azaldıkça tablo kendini "çözüyor"',
+    'stage.today.d': 'Fotoğraflandığı gibi, yüzey dokusu CLAHE ile belirginleşmiş',
+    'stage.restore.d': 'Sararmış vernik kaldırılmış gibi; gerçek ilk hâli değil, bir tahmin',
+    'stage.reverse.d': 'Renkler k-ortalamalar ile azaldıkça tablo kendini çözüyor',
     'stage.sketch.d': 'Kenar haritasından hesaplanan alt çizim, çizgi çizgi beliriyor',
-    'stage.scene1656.d': 'Figürler katmanlara ayrıldı — başınızı hareket ettirin',
-    'slider.label': 'Zaman', 'slider.keys': 'Tekerlek · Q / E · Esc: çık', simulation: 'SİMÜLASYON',
+    'stage.scene1656.d': 'Figürler katmanlara ayrıldı; başınızı hareket ettirin',
+    'slider.label': 'Zaman', simulation: 'simülasyon',
   },
   en: {
     'stage.today': 'Today', 'stage.restore': 'Original colours', 'stage.reverse': 'Painting in reverse',
     'stage.sketch': 'Underdrawing', 'stage.scene1656': '1656',
     'stage.today.d': 'As photographed; surface texture emphasised with CLAHE',
-    'stage.restore.d': 'As if the yellowed varnish were removed — SIMULATION, not the real original',
-    'stage.reverse.d': 'K-means: as colours are reduced the painting "un-paints" itself',
+    'stage.restore.d': 'As if the yellowed varnish were removed; an estimate, not the real original',
+    'stage.reverse.d': 'As k-means reduces the colours, the painting un-paints itself',
     'stage.sketch.d': 'Underdrawing computed from the edge map, drawn stroke by stroke',
-    'stage.scene1656.d': 'The figures separated into layers — move your head',
-    'slider.label': 'Time', 'slider.keys': 'Wheel · Q / E · Esc: leave', simulation: 'SIMULATION',
+    'stage.scene1656.d': 'The figures separated into layers; move your head',
+    'slider.label': 'Time', simulation: 'simulation',
   },
 });
 
@@ -37,7 +37,7 @@ export class TimeSlider {
       <div class="stage-info"><span class="stage-name"></span><span class="badge sim"></span><span class="stage-desc"></span></div>
       <input type="range" min="0" max="1" step="0.001" value="0" aria-label="time" />
       <div class="ticks">${STAGES.map((s) => `<button data-t="${s.t}" data-stage="${s.id}"></button>`).join('')}</div>
-      <div class="keys"></div>`;
+`;
     root.appendChild(this.el);
     this.range = this.el.querySelector('input');
     this.nameEl = this.el.querySelector('.stage-name');
@@ -70,7 +70,6 @@ export class TimeSlider {
 
   _relabel() {
     this.el.querySelectorAll('.ticks button').forEach((b) => { b.textContent = this._name(b.dataset.stage); });
-    this.el.querySelector('.keys').textContent = t('slider.keys');
     this.simEl.textContent = t('simulation');
     this._lastStage = null;
     this.sync(this.time.value);

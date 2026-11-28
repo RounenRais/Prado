@@ -58,6 +58,14 @@ edited, smoothed or completed (no generated shapes). Only scale (to the real hei
   https://3d-api.si.edu/content/document/3d_package:8edffe56-c358-4c3a-a61f-019f615ccef0/ . Smithsonian 3D
   models are released as **Smithsonian Open Access (CC0)**; the object page returned HTTP 403 to automated
   requests, so **verify** the rights text in a browser before redistributing.
+- **Michelangelo, The Dying Slave** (c. 1513–16, Louvre), **The Young Slave** and **The Bearded Slave**
+  (c. 1525–30, Galleria dell'Accademia, Florence): scans of the plaster casts KAS87, KAS2360 and KAS2359 in the
+  Royal Cast Collection, **SMK – National Gallery of Denmark**. Licence: **Public Domain Mark 1.0** (SMK Open API,
+  `public_domain: true`). Sources (the "small" STL of each, ~400k triangles):
+  https://api.smk.dk/api/v1/download-3d/dv13zz66c_KAS87_small.stl ,
+  https://api.smk.dk/api/v1/download-3d/8p58pj78x_KAS2360_small.stl ,
+  https://api.smk.dk/api/v1/download-3d/70795d22k_KAS2359_small.stl ; converted with `tools/convert-stl.mjs` as above.
+  The marble block shown in their tours is a plain box sized from each scan's bounds.
 - The Draco decoder in `public/vendor/draco/` is copied from three.js (`examples/jsm/libs/draco/gltf`), Apache 2.0.
 
 ## Derived images
@@ -74,6 +82,8 @@ Walls, plaster, parquet, wood, gilding and canvas weave are generated procedural
 
 ## Software
 - three.js — MIT licence.
+- Typeface: Archivo and Archivo Narrow (Omnibus-Type), SIL Open Font License 1.1, bundled via
+  `@fontsource/archivo` and `@fontsource/archivo-narrow`.
 - OpenCV.js 4.12 via `@techstark/opencv-js` — Apache 2.0 (bundled locally in `public/vendor/opencv.js`).
 - `haarcascade_frontalface_default.xml` — from the OpenCV repository (`data/haarcascades`),
   Intel License Agreement for Open Source Computer Vision Library (BSD-style),

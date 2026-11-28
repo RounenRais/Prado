@@ -9,19 +9,15 @@ export class StoryUi {
     this.el.innerHTML = `
       <div class="lb lb-top"></div><div class="lb lb-bottom"></div>
       <div class="story-cap"><div class="s-kicker"></div><div class="s-title"></div><div class="s-line"></div></div>
-      <div class="story-dots"></div>
-      <div class="story-keys"></div>`;
+      <div class="story-dots"></div>`;
     root.appendChild(this.el);
     this.cap = this.el.querySelector('.story-cap');
     this.dots = this.el.querySelector('.story-dots');
-    this.keys = this.el.querySelector('.story-keys');
     this.beat = null;
     onLangChange(() => this._render());
   }
 
-  /** @param keys optional key-hint text (default: the painting story's) */
-  open(n, keys = null) {
-    this.keyText = keys;
+  open(n) {
     this.el.classList.add('on');
     this.dots.innerHTML = Array.from({ length: n }, () => '<i></i>').join('');
     this._render();
@@ -40,7 +36,6 @@ export class StoryUi {
 
   _render() {
     const lang = getLang();
-    this.keys.textContent = this.keyText ?? (lang === 'tr' ? '→ sonraki · ← önceki · Esc bugüne dön' : '→ next · ← previous · Esc back to today');
     const b = this.beat;
     if (!b) return;
     const L = (o) => (this.fill ? this.fill(o?.[lang] ?? o?.en ?? '') : (o?.[lang] ?? ''));

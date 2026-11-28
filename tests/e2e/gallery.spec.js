@@ -17,7 +17,9 @@ test('gallery boots, painting keeps its real aspect ratio, focus mode works', as
 
   await page.evaluate(() => window.__prado.controls.enterFocus());
   await page.waitForFunction(() => window.__prado.controls.mode === 'focus', null, { timeout: 30_000 });
-  await expect(page.locator('#hint')).toContainText(/Esc/);
+  // no key hints on screen: the time line is the only control that appears
+  await expect(page.locator('.timebar')).toHaveCSS('opacity', '1');
+  expect(await page.locator('#hint').count()).toBe(0);
 
   await page.locator('#lang').click();
   await expect(page.locator('.brand')).toHaveText('Time Travel Through the Prado');

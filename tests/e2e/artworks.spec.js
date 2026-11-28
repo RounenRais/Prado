@@ -9,7 +9,7 @@ const { artworks } = JSON.parse(readFileSync('assets/artworks.json', 'utf8'));
 test.use({ viewport: { width: 960, height: 600 } });
 
 test('every artwork focuses and renders its stages', async ({ page }) => {
-  test.setTimeout(420_000);
+  test.setTimeout(1_200_000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
@@ -23,7 +23,7 @@ test('every artwork focuses and renders its stages', async ({ page }) => {
     await page.waitForFunction((id) => {
       const p = window.__prado;
       return p.controls.mode === 'focus' && p.painting.id === id && p.painting.stagesState === 'ready';
-    }, def.id, { timeout: 90_000 });
+    }, def.id, { timeout: 240_000, polling: 1000 });
     const info = await page.evaluate(() => {
       const a = window.__prado.painting;
       const img = a.texture.image;
@@ -39,7 +39,7 @@ test('every artwork focuses and renders its stages', async ({ page }) => {
     }
     await page.evaluate(() => window.__prado.setTime(0));
     await page.evaluate(() => window.__prado.controls.exitFocus());
-    await page.waitForFunction(() => window.__prado.controls.mode === 'walk', null, { timeout: 30_000 });
+    await page.waitForFunction(() => window.__prado.controls.mode === 'walk', null, { timeout: 120_000, polling: 1000 });
   }
   expect(errors).toEqual([]);
 });

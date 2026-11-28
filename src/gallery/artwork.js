@@ -168,18 +168,25 @@ export class Artwork {
 }
 
 /**
- * A gilded frame: an outer moulding (rectangle with a rectangular hole,
- * extruded with a rounded bevel) plus a thin darker inner slip.
+ * A Spanish 17th-century style frame, as many in the Prado: a wide
+ * ebonised (black-stained) moulding between two narrow gilt fillets — the
+ * sight edge next to the canvas and the outer lip. Each part is a
+ * rectangle with a rectangular hole, extruded with a rounded bevel.
  */
 function buildFrame(w, h) {
   // moulding width scales down for small pictures (Saturn) and caps at 20 cm
   const B = Math.min(0.2, 0.11 * Math.min(w, h) + 0.07);
   const frame = new THREE.Group();
   const bump = gildingBump();
+  // worn water gilding: warm, not brassy, and rubbed (rough) rather than mirror-like
   const gold = new THREE.MeshStandardMaterial({
-    color: 0x9c7a3c, metalness: 0.9, roughness: 0.42, bumpMap: bump, bumpScale: 0.06,
+    color: 0x8a6b3a, metalness: 0.8, roughness: 0.48, bumpMap: bump, bumpScale: 0.05,
   });
-  const slipGold = new THREE.MeshStandardMaterial({ color: 0x6e5428, metalness: 0.7, roughness: 0.5 });
+  const slipGold = gold;
+  // ebonised pear wood: near-black, a soft waxed sheen
+  const ebony = new THREE.MeshStandardMaterial({
+    color: 0x1a1511, metalness: 0, roughness: 0.38, bumpMap: bump, bumpScale: 0.015,
+  });
 
   const ring = (iw, ih, border, depth, bevel, mat) => {
     const ow = iw + 2 * border, oh = ih + 2 * border;
@@ -202,7 +209,7 @@ function buildFrame(w, h) {
   const slip = ring(w - 0.004, h - 0.004, 0.035, 0.02, 0.006, slipGold);
   slip.position.z = -0.01;
   frame.add(slip);
-  const outer = ring(w + 0.07, h + 0.07, B, 0.07, 0.025, gold);
+  const outer = ring(w + 0.07, h + 0.07, B, 0.07, 0.025, ebony);
   outer.position.z = -0.03;
   frame.add(outer);
   const lip = ring(w + 0.07 + 2 * B, h + 0.07 + 2 * B, 0.035, 0.035, 0.012, gold);
@@ -218,13 +225,13 @@ export const cm = (v) => String(v).replace('.', ',');
 /** Wall plaque text lines from the registry entry (Spanish, like the Prado's labels). */
 export function labelLines(def) {
   const lines = [
-    { text: `${def.artist} (${def.artist_life})`, font: '600 54px Georgia, serif', gap: 80 },
-    { text: def.title.es, font: 'italic 76px Georgia, serif', gap: 64 },
+    { text: `${def.artist} (${def.artist_life})`, font: '700 54px Archivo, Arial, sans-serif', gap: 80 },
+    { text: def.title.es, font: '500 76px Archivo, Arial, sans-serif', gap: 64 },
   ];
-  if (def.subtitle?.es) lines.push({ text: def.subtitle.es, font: '40px Georgia, serif', gap: 70 });
+  if (def.subtitle?.es) lines.push({ text: def.subtitle.es, font: '400 40px Archivo, Arial, sans-serif', gap: 70 });
   lines.push(
-    { text: `${def.date} · ${def.medium.es} · ${cm(def.size_cm.h)} × ${cm(def.size_cm.w)} cm`, font: '36px Georgia, serif', gap: 56 },
-    { text: `Museo Nacional del Prado, ${def.inventory}`, font: '32px Georgia, serif', color: '#6b5f55' },
+    { text: `${def.date} · ${def.medium.es} · ${cm(def.size_cm.h)} × ${cm(def.size_cm.w)} cm`, font: '400 36px Archivo, Arial, sans-serif', gap: 56 },
+    { text: `Museo Nacional del Prado, ${def.inventory}`, font: '400 32px Archivo, Arial, sans-serif', color: '#6b5f55' },
   );
   return lines;
 }

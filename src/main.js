@@ -2,6 +2,12 @@
 // artwork, wires the time value (slider / wheel / Q-E / head lean) to the
 // focused artwork and runs the loop.
 import * as THREE from 'three';
+import '@fontsource/archivo/400.css';
+import '@fontsource/archivo/400-italic.css';
+import '@fontsource/archivo/500.css';
+import '@fontsource/archivo/700.css';
+import '@fontsource/archivo-narrow/500.css';
+import '@fontsource/archivo-narrow/600.css';
 import { createScene } from './gallery/scene.js';
 import { buildRoom } from './gallery/room.js';
 import { GalleryLights } from './gallery/lights.js';
@@ -60,6 +66,9 @@ async function boot() {
 
   hud.progress(0.2, 'load.scene');
   await new Promise((r) => setTimeout(r, 0)); // let the progress bar paint
+  // the wall labels are drawn into canvases: their typeface must be loaded first
+  await Promise.all(['700 54px Archivo', '500 76px Archivo', '400 40px Archivo']
+    .map((f) => document.fonts?.load(f))).catch(() => {});
   const room = buildRoom(scene);
   for (const a of artworks) a.build(scene);
   const lights = new GalleryLights(scene, artworks);
@@ -279,17 +288,27 @@ async function boot() {
 
   controls.addEventListener('modechange', (e) => {
     document.body.classList.toggle('focus', e.detail === 'focus');
-    if (e.detail === 'focus') hud.setHint('hint.focus');
-    else if (e.detail === 'walk') hud.setHint('hint.walk');
-  });
-  controls.addEventListener('lockchange', () => {
-    if (controls.mode === 'walk') hud.setHint(controls.locked ? 'hint.locked' : 'hint.walk');
   });
 
   const minimap = new Minimap(hud.root, artworks, (a) => controls.teleportTo(a));
 
+  // --- the title menu: loading screen first, then the way in -----------------
+  const menu = hud.menu;
   hud.progress(1);
-  hud.done();
+  // a slow look along the hall behind the menu, until the visit begins
+  const attract = { on: true, t: 0, settle: 0 };
+  menu.ready(artworks, {
+    onStart: (first) => { if (first && attract.on) { attract.on = false; attract.settle = 1; } },
+    onPick: (a) => { attract.on = false; attract.settle = 0; controls.teleportTo(a); },
+  });
+  // Esc in the hall (pointer already free, nothing else open) brings the menu back
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'Escape' || menu.isOpen || controls.mode !== 'walk' || controls.locked || tour || story || dive.active) return;
+    menu.open();
+  });
+  // automated browsers (the test suite) go straight in; ?menu=1 forces the menu
+  const q = new URLSearchParams(location.search);
+  if (q.get('menu') === '0' || (navigator.webdriver && q.get('menu') !== '1')) { attract.on = false; menu.close(); }
 
   const timer = new THREE.Timer();
   timer.connect(document);
@@ -297,6 +316,15 @@ async function boot() {
   renderer.setAnimationLoop(() => {
     timer.update();
     const dt = Math.min(timer.getDelta(), 0.1);
+    if (menu.isOpen) controls.keys.clear();
+    if (attract.on && controls.mode === 'walk') {
+      attract.t += dt;
+      controls.yaw = 0.16 + Math.sin(attract.t * 0.09) * 0.07;
+      controls.pitch = 0.04 + Math.sin(attract.t * 0.06) * 0.015;
+    } else if (attract.settle > 0 && controls.mode === 'walk') {
+      attract.settle = Math.max(0, attract.settle - dt * 0.7);
+      controls.yaw *= 1 - Math.min(1, dt * 2.2); controls.pitch *= 1 - Math.min(1, dt * 2.2);
+    }
     controls.update(dt);
     slider.update(dt);
     const art = controls.target;
@@ -386,7 +414,7 @@ async function boot() {
   // Small debug/test API (used by Playwright).
   window.__prado = {
     ready: true, scene, camera, renderer, controls, artworks, THREE, cv,
-    debugHud, time, state, tracker, head, offAxis, card, pointer, lights, minimap,
+    debugHud, time, state, tracker, head, offAxis, card, pointer, lights, minimap, menu,
     // the focused artwork and its per-artwork data
     get painting() { return controls.target; },
     get stages() { return controls.target.stages; },

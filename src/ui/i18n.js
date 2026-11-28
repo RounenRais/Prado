@@ -9,10 +9,7 @@ const STRINGS = {
     'load.cv': 'OpenCV.js yükleniyor',
     'load.today': 'Aşamalar hesaplanıyor (CLAHE, Lab)',
     'load.derived': 'Ön-hesaplanmış görüntüler yükleniyor',
-    'hint.walk': 'WASD ile yürüyün · Bir esere tıklayın (veya 1–9) · Bakmak için boşluğa tıklayın',
-    'hint.focus': 'Figürlere tıklayın · Çıkmak için Esc / S',
-    'hint.locked': 'Fare ile bakın · Ortadaki esere tıklayın · Esc: imleci bırak',
-    lang: 'EN',
+    lang: 'English',
   },
   en: {
     title: 'Time Travel Through the Prado',
@@ -22,10 +19,7 @@ const STRINGS = {
     'load.cv': 'Loading OpenCV.js',
     'load.today': 'Computing stages (CLAHE, Lab)',
     'load.derived': 'Loading precomputed images',
-    'hint.walk': 'Walk with WASD · Click an artwork (or 1–9) · Click empty space to look around',
-    'hint.focus': 'Click the figures · Esc / S to leave',
-    'hint.locked': 'Look with the mouse · Click the artwork in the centre · Esc: release pointer',
-    lang: 'TR',
+    lang: 'Türkçe',
   },
 };
 

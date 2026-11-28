@@ -5,16 +5,12 @@ import { trDative } from '../dive/diveMath.js';
 
 addStrings({
   tr: {
-    'dive.enter': '{y} gir ▶', 'dive.back': '◀ Bugüne dön', 'dive.auto': 'Otomatik yolculuk',
-    'dive.inside': '{y} · başınızı ya da farenizi hareket ettirin',
-    'dive.hint': 'Enter / Boşluk: içeri gir',
-    'journey.skip': 'Boşluk: atla · Esc: iptal',
+    'dive.enter': '{y} gir', 'dive.back': 'Bugüne dön', 'dive.auto': 'Otomatik yolculuk',
+    'dive.inside': '{y}',
   },
   en: {
-    'dive.enter': 'Enter {y} ▶', 'dive.back': '◀ Back to today', 'dive.auto': 'Auto journey',
-    'dive.inside': '{y} · move your head or the mouse',
-    'dive.hint': 'Enter / Space: step inside',
-    'journey.skip': 'Space: skip · Esc: cancel',
+    'dive.enter': 'Enter {y}', 'dive.back': 'Back to today', 'dive.auto': 'Auto journey',
+    'dive.inside': '{y}',
   },
 });
 
@@ -27,7 +23,7 @@ export class DiveUi extends EventTarget {
       <button class="dive-enter interactive" hidden></button>
       <button class="dive-back interactive" hidden></button>
       <button class="dive-auto pill interactive"></button>
-      <div class="dive-caption" hidden><div class="cap-title"></div><div class="cap-desc"></div><div class="cap-keys"></div></div>
+      <div class="dive-caption" hidden><div class="cap-title"></div><div class="cap-desc"></div></div>
       <div class="dive-inside" hidden></div>`;
     root.appendChild(this.el);
     this.enterBtn = this.el.querySelector('.dive-enter');
@@ -52,11 +48,9 @@ export class DiveUi extends EventTarget {
 
   _relabel() {
     this.enterBtn.textContent = this._fmt('dive.enter');
-    this.enterBtn.title = t('dive.hint');
     this.backBtn.textContent = t('dive.back');
-    this.autoBtn.textContent = `${t('dive.auto')} (J)`;
+    this.autoBtn.textContent = t('dive.auto');
     this.insideEl.textContent = this._fmt('dive.inside');
-    this.caption.querySelector('.cap-keys').textContent = t('journey.skip');
   }
 
   /** Per frame: which controls are visible. */

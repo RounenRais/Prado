@@ -7,7 +7,7 @@
 // It plays by itself; → / ← / click step, drag turns the statue (the camera
 // orbits), the wheel walks closer, Esc leaves.
 import * as THREE from 'three';
-import { getLang } from '../ui/i18n.js';
+import { HALL } from '../gallery/room.js';
 
 const D2R = Math.PI / 180;
 const approach = (cur, target, dt, halfLife) => cur + (target - cur) * (1 - Math.pow(0.5, dt / halfLife));
@@ -21,6 +21,12 @@ export function orbitPose(sc, az, at, dist) {
   // eye a little above the look point, never below the knee or through the skylight
   const y = THREE.MathUtils.clamp(look.y + dist * 0.12, 0.9, 3.4);
   const pos = new THREE.Vector3(base.x + Math.sin(a) * dist, y, base.z + Math.cos(a) * dist);
+  // a statue near a wall: the camera stays in the statue's own room
+  const r = HALL.rooms.find((q) => base.x > q.x0 && base.x < q.x1 && base.z > q.z0 && base.z < q.z1);
+  if (r) {
+    pos.x = THREE.MathUtils.clamp(pos.x, r.x0 + 0.3, r.x1 - 0.3);
+    pos.z = THREE.MathUtils.clamp(pos.z, r.z0 + 0.3, r.z1 - 0.3);
+  }
   const d = look.clone().sub(pos);
   return { position: pos, look, yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) };
 }
@@ -49,15 +55,14 @@ export class SculptureTour {
   click() { if (this.drag.moved < 6) this.next(); }
 
   start() {
-    const tr = getLang() === 'tr';
-    this.ui.open(this.beats.length, tr ? '→ sonraki · sürükle: etrafında dön · tekerlek: yaklaş · Esc çık' : '→ next · drag: walk around · wheel: closer · Esc leave');
+    this.ui.open(this.beats.length);
     this.dom.addEventListener('pointerdown', this._down);
     window.addEventListener('pointermove', this._move);
     window.addEventListener('pointerup', this._up);
     this.dom.addEventListener('wheel', this._wheel, { passive: true });
     // begin where the focus glide ended: straight in front
     const b = this.beats[0];
-    this.cur = { az: 0, at: b.at, dist: this.controls.focusDistance, light: b.light, dark: 0 };
+    this.cur = { az: 0, at: b.at, dist: this.controls.focusDistance, light: b.light, dark: 0, block: 0, cut: 1 };
     for (const s of this.lights.pool) s.target = this.sc.lightTarget;
     // scans are dense, finely curved meshes: push the shadow lookup off the surface (no acne)
     for (const s of this.lights.pool) { this._nb ??= s.shadow.normalBias; s.shadow.normalBias = 0.025; }
@@ -66,6 +71,7 @@ export class SculptureTour {
 
   stop() {
     this.ui.close();
+    this.sc.setBlock?.(0, 1);
     this.dom.removeEventListener('pointerdown', this._down);
     window.removeEventListener('pointermove', this._move);
     window.removeEventListener('pointerup', this._up);
@@ -118,6 +124,19 @@ export class SculptureTour {
     key.intensity = 120 * (0.75 + 0.25 * pulse);
     rim.intensity = 28;
     key.color.setRGB(1, 0.9, 0.76); rim.color.setRGB(0.75, 0.82, 1);
+
+    // "block": [from, to] — the stone appears, then the cut moves through it
+    // over the beat; a beat without it lets the stone fade away
+    if (b.block) {
+      if (c.block < 0.02) c.cut = b.block[0];   // the stone fades in whole, then is cut
+      c.block = approach(c.block, 1, dt, 0.5);
+      const k = smooth(1.4, b.dur - 1.2, this.t);
+      c.cut = approach(c.cut, THREE.MathUtils.lerp(b.block[0], b.block[1], k), dt, this.t < 1.4 ? 0.25 : 0.12);
+    } else {
+      c.block = approach(c.block, 0, dt, 0.6);
+      if (c.block < 0.01) c.cut = 1;
+    }
+    this.sc.setBlock?.(c.block, c.cut);
 
     if (this.t > b.dur && this.i < this.beats.length - 1) this.next();
   }
