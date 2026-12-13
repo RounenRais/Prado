@@ -1,0 +1,391 @@
+{
+ "metric": "PSNR/SSIM over the hole vs hidden ground truth; textureRatio = HF energy filled / original",
+ "side": 800,
+ "holes": 9,
+ "methods": {
+  "telea": "cv.inpaint (Telea)",
+  "navierStokes": "cv.inpaint (Navier–Stokes)",
+  "pushPull": "push-pull (pyramid) fill",
+  "pushPullMirror": "push-pull + mirrored detail",
+  "full": "ours: push-pull + mirrored detail + Telea seam"
+ },
+ "rows": [
+  {
+   "id": "las-meninas",
+   "motif": "isabel",
+   "holeFraction": 0.0467,
+   "methods": {
+    "telea": {
+     "psnr": 32.76,
+     "ssim": 0.8812,
+     "textureRatio": 0.293,
+     "ms": 55
+    },
+    "navierStokes": {
+     "psnr": 34.22,
+     "ssim": 0.8869,
+     "textureRatio": 0.164,
+     "ms": 34
+    },
+    "pushPull": {
+     "psnr": 31.42,
+     "ssim": 0.8695,
+     "textureRatio": 0.081,
+     "ms": 47
+    },
+    "pushPullMirror": {
+     "psnr": 30.69,
+     "ssim": 0.8125,
+     "textureRatio": 0.924,
+     "ms": 97
+    },
+    "full": {
+     "psnr": 30.6,
+     "ssim": 0.8129,
+     "textureRatio": 0.863,
+     "ms": 124
+    }
+   }
+  },
+  {
+   "id": "las-meninas",
+   "motif": "agustina",
+   "holeFraction": 0.0448,
+   "methods": {
+    "telea": {
+     "psnr": 31.87,
+     "ssim": 0.8767,
+     "textureRatio": 0.308,
+     "ms": 32
+    },
+    "navierStokes": {
+     "psnr": 33.63,
+     "ssim": 0.8858,
+     "textureRatio": 0.163,
+     "ms": 36
+    },
+    "pushPull": {
+     "psnr": 30.46,
+     "ssim": 0.8583,
+     "textureRatio": 0.092,
+     "ms": 31
+    },
+    "pushPullMirror": {
+     "psnr": 29.8,
+     "ssim": 0.8022,
+     "textureRatio": 0.928,
+     "ms": 88
+    },
+    "full": {
+     "psnr": 29.72,
+     "ssim": 0.8027,
+     "textureRatio": 0.865,
+     "ms": 122
+    }
+   }
+  },
+  {
+   "id": "las-meninas",
+   "motif": "infanta",
+   "holeFraction": 0.0456,
+   "methods": {
+    "telea": {
+     "psnr": 33.23,
+     "ssim": 0.8798,
+     "textureRatio": 0.297,
+     "ms": 32
+    },
+    "navierStokes": {
+     "psnr": 33.7,
+     "ssim": 0.8782,
+     "textureRatio": 0.153,
+     "ms": 34
+    },
+    "pushPull": {
+     "psnr": 30.54,
+     "ssim": 0.8558,
+     "textureRatio": 0.091,
+     "ms": 29
+    },
+    "pushPullMirror": {
+     "psnr": 30.21,
+     "ssim": 0.8155,
+     "textureRatio": 0.833,
+     "ms": 87
+    },
+    "full": {
+     "psnr": 30.15,
+     "ssim": 0.8153,
+     "textureRatio": 0.77,
+     "ms": 140
+    }
+   }
+  },
+  {
+   "id": "goya-3-mayo",
+   "motif": "white-shirt",
+   "holeFraction": 0.0358,
+   "methods": {
+    "telea": {
+     "psnr": 29.97,
+     "ssim": 0.8916,
+     "textureRatio": 0.439,
+     "ms": 57
+    },
+    "navierStokes": {
+     "psnr": 30.57,
+     "ssim": 0.8986,
+     "textureRatio": 0.265,
+     "ms": 57
+    },
+    "pushPull": {
+     "psnr": 29.31,
+     "ssim": 0.8838,
+     "textureRatio": 0.16,
+     "ms": 82
+    },
+    "pushPullMirror": {
+     "psnr": 29.19,
+     "ssim": 0.8598,
+     "textureRatio": 0.835,
+     "ms": 305
+    },
+    "full": {
+     "psnr": 29.15,
+     "ssim": 0.8607,
+     "textureRatio": 0.759,
+     "ms": 414
+    }
+   }
+  },
+  {
+   "id": "goya-3-mayo",
+   "motif": "the-dead",
+   "holeFraction": 0.0606,
+   "methods": {
+    "telea": {
+     "psnr": 35.04,
+     "ssim": 0.9623,
+     "textureRatio": 0.75,
+     "ms": 106
+    },
+    "navierStokes": {
+     "psnr": 37.01,
+     "ssim": 0.9691,
+     "textureRatio": 0.355,
+     "ms": 102
+    },
+    "pushPull": {
+     "psnr": 31.37,
+     "ssim": 0.9583,
+     "textureRatio": 0.258,
+     "ms": 76
+    },
+    "pushPullMirror": {
+     "psnr": 30.54,
+     "ssim": 0.8967,
+     "textureRatio": 1.787,
+     "ms": 333
+    },
+    "full": {
+     "psnr": 30.48,
+     "ssim": 0.8966,
+     "textureRatio": 1.795,
+     "ms": 300
+    }
+   }
+  },
+  {
+   "id": "goya-3-mayo",
+   "motif": "friar",
+   "holeFraction": 0.0296,
+   "methods": {
+    "telea": {
+     "psnr": 22.84,
+     "ssim": 0.8468,
+     "textureRatio": 0.369,
+     "ms": 47
+    },
+    "navierStokes": {
+     "psnr": 24.62,
+     "ssim": 0.8653,
+     "textureRatio": 0.232,
+     "ms": 44
+    },
+    "pushPull": {
+     "psnr": 25.72,
+     "ssim": 0.8746,
+     "textureRatio": 0.193,
+     "ms": 51
+    },
+    "pushPullMirror": {
+     "psnr": 25.78,
+     "ssim": 0.8486,
+     "textureRatio": 0.785,
+     "ms": 179
+    },
+    "full": {
+     "psnr": 25.74,
+     "ssim": 0.8518,
+     "textureRatio": 0.72,
+     "ms": 265
+    }
+   }
+  },
+  {
+   "id": "annunciation",
+   "motif": "adam-eve",
+   "holeFraction": 0.0342,
+   "methods": {
+    "telea": {
+     "psnr": 17.68,
+     "ssim": 0.3751,
+     "textureRatio": 0.087,
+     "ms": 94
+    },
+    "navierStokes": {
+     "psnr": 17.68,
+     "ssim": 0.3716,
+     "textureRatio": 0.075,
+     "ms": 64
+    },
+    "pushPull": {
+     "psnr": 16.46,
+     "ssim": 0.3881,
+     "textureRatio": 0.047,
+     "ms": 96
+    },
+    "pushPullMirror": {
+     "psnr": 16.15,
+     "ssim": 0.2783,
+     "textureRatio": 0.839,
+     "ms": 332
+    },
+    "full": {
+     "psnr": 16.04,
+     "ssim": 0.2711,
+     "textureRatio": 0.702,
+     "ms": 493
+    }
+   }
+  },
+  {
+   "id": "las-hilanderas",
+   "motif": "girl-right",
+   "holeFraction": 0.02,
+   "methods": {
+    "telea": {
+     "psnr": 17.52,
+     "ssim": 0.3646,
+     "textureRatio": 0.1,
+     "ms": 32
+    },
+    "navierStokes": {
+     "psnr": 17.18,
+     "ssim": 0.3591,
+     "textureRatio": 0.091,
+     "ms": 30
+    },
+    "pushPull": {
+     "psnr": 18.61,
+     "ssim": 0.3802,
+     "textureRatio": 0.045,
+     "ms": 51
+    },
+    "pushPullMirror": {
+     "psnr": 17.76,
+     "ssim": 0.3044,
+     "textureRatio": 0.801,
+     "ms": 169
+    },
+    "full": {
+     "psnr": 17.52,
+     "ssim": 0.2993,
+     "textureRatio": 0.643,
+     "ms": 294
+    }
+   }
+  },
+  {
+   "id": "carlos-v-muhlberg",
+   "motif": "rider",
+   "holeFraction": 0.0821,
+   "methods": {
+    "telea": {
+     "psnr": 16.75,
+     "ssim": 0.6096,
+     "textureRatio": 0.157,
+     "ms": 118
+    },
+    "navierStokes": {
+     "psnr": 17.38,
+     "ssim": 0.6295,
+     "textureRatio": 0.138,
+     "ms": 153
+    },
+    "pushPull": {
+     "psnr": 17.71,
+     "ssim": 0.6059,
+     "textureRatio": 0.067,
+     "ms": 71
+    },
+    "pushPullMirror": {
+     "psnr": 17.59,
+     "ssim": 0.5444,
+     "textureRatio": 0.747,
+     "ms": 331
+    },
+    "full": {
+     "psnr": 17.55,
+     "ssim": 0.5439,
+     "textureRatio": 0.669,
+     "ms": 320
+    }
+   }
+  }
+ ],
+ "summary": {
+  "telea": {
+   "psnr": 26.41,
+   "ssim": 0.7431,
+   "textureRatio": 0.297,
+   "textureError": 0.689,
+   "ms": 64,
+   "bestPsnr": 1
+  },
+  "navierStokes": {
+   "psnr": 27.33,
+   "ssim": 0.7493,
+   "textureRatio": 0.163,
+   "textureError": 0.818,
+   "ms": 62,
+   "bestPsnr": 5
+  },
+  "pushPull": {
+   "psnr": 25.73,
+   "ssim": 0.7416,
+   "textureRatio": 0.091,
+   "textureError": 0.885,
+   "ms": 59,
+   "bestPsnr": 2
+  },
+  "pushPullMirror": {
+   "psnr": 25.3,
+   "ssim": 0.6847,
+   "textureRatio": 0.835,
+   "textureError": 0.233,
+   "ms": 213,
+   "bestPsnr": 1
+  },
+  "full": {
+   "psnr": 25.22,
+   "ssim": 0.6838,
+   "textureRatio": 0.759,
+   "textureError": 0.312,
+   "ms": 275,
+   "bestPsnr": 0
+  }
+ },
+ "runMs": 391897,
+ "node": "v24.13.1"
+}

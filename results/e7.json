@@ -1,0 +1,121 @@
+{
+ "metric": "milliseconds per stage, one run each (2048 px analysis image)",
+ "rows": [
+  {
+   "id": "las-meninas",
+   "today": 645,
+   "restore": 279,
+   "saliency": 529,
+   "kmeans64": 1621,
+   "kmeans4": 2303,
+   "sketch": 916,
+   "layers": 56803,
+   "light": 92
+  },
+  {
+   "id": "goya-3-mayo",
+   "today": 553,
+   "restore": 266,
+   "saliency": 438,
+   "kmeans64": 1744,
+   "kmeans4": 6284,
+   "sketch": 3526,
+   "layers": 31946,
+   "light": 201
+  },
+  {
+   "id": "breda",
+   "today": 921,
+   "restore": 276,
+   "saliency": 528,
+   "kmeans64": 3556,
+   "kmeans4": 7027,
+   "sketch": 3938,
+   "layers": 43065,
+   "light": 105
+  },
+  {
+   "id": "saturn",
+   "today": 291,
+   "restore": 133,
+   "saliency": 312,
+   "kmeans64": 1242,
+   "kmeans4": 3148,
+   "sketch": 1485,
+   "layers": 7716,
+   "light": 49
+  },
+  {
+   "id": "goya-dog",
+   "today": 370,
+   "restore": 163,
+   "saliency": 367,
+   "kmeans64": 1321,
+   "kmeans4": 6429,
+   "sketch": 3046,
+   "layers": 1924,
+   "light": 86
+  },
+  {
+   "id": "annunciation",
+   "today": 594,
+   "restore": 255,
+   "saliency": 561,
+   "kmeans64": 3777,
+   "kmeans4": 11128,
+   "sketch": 5406,
+   "layers": 21269,
+   "light": 130
+  },
+  {
+   "id": "las-hilanderas",
+   "today": 466,
+   "restore": 186,
+   "saliency": 341,
+   "kmeans64": 1708,
+   "kmeans4": 12107,
+   "sketch": 5060,
+   "layers": 33413,
+   "light": 76
+  },
+  {
+   "id": "carlos-v-muhlberg",
+   "today": 517,
+   "restore": 250,
+   "saliency": 509,
+   "kmeans64": 5065,
+   "kmeans4": 12384,
+   "sketch": 5630,
+   "layers": 16201,
+   "light": 81
+  }
+ ],
+ "summary": {
+  "today": {
+   "mean": 545
+  },
+  "restore": {
+   "mean": 226
+  },
+  "saliency": {
+   "mean": 448
+  },
+  "kmeans64": {
+   "mean": 2504
+  },
+  "kmeans4": {
+   "mean": 7601
+  },
+  "sketch": {
+   "mean": 3626
+  },
+  "layers": {
+   "mean": 26542
+  },
+  "light": {
+   "mean": 103
+  }
+ },
+ "runMs": 13887,
+ "node": "v24.13.1"
+}

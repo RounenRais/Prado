@@ -1,0 +1,476 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\journal{Image Processing course project}
+\myfooter[L]{Image Processing course project paper}
+\setlength{\tabcolsep}{4pt}
+\setlength{\emergencystretch}{3em}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Prado 3D: Time Travel Through Paintings with Classical Image Processing\\
+\large Automating \emph{Tour Into the Picture}, stroke-based reverse painting and head-coupled 2.5D viewing}
+
+\author{Yunus Aksu}
+\address{Sakarya University of Applied Sciences, T\"urkiye\\ \texttt{24010903023@subu.edu.tr}}
+
+\begin{abstract}
+We present \emph{Prado 3D}, a browser-based virtual museum in which each of eight public-domain paintings from the Museo del Prado
+can be ``travelled back in time'': from today's varnished surface, through a painting that un-paints itself brush stroke by brush
+stroke, to a layered scene that the viewer looks into by moving the head. Everything shown is computed from the reproduction itself
+with classical image processing (OpenCV.js); no neural network produces or edits any image, and the only pre-trained component is the
+Viola--Jones face detector used for head tracking. Our base paper is \emph{Tour Into the Picture} (Horry et al., 1997), whose
+interface needs a person to place the vanishing point, the back wall, the foreground masks and the background fill by hand. We
+automate these steps with Hough lines and RANSAC, GrabCut and a push-pull/mirrored-detail/Telea hole filler, and we extend the
+system with (i) a structure-tensor stroke painter after Hertzmann that plays the painting in reverse, (ii) a learning-free depth
+prior (ground-plane law, figure contact rows, guided filter) that drives 2.5D parallax, (iii) a saliency map and (iv) head-coupled
+off-axis viewing. Nine experiments with ablations report what works and what does not: GrabCut contours lie on image edges
+(mean gradient $72.1$ vs.\ $30.1$ for the hand polygons), RANSAC recovers the vanishing point in $100\%$ of synthetic trials up to
+$86\%$ outliers, whereas least squares succeeds in at most $4\%$ once outliers reach $50\%$, but on the real \emph{Las Meninas} it finds only 5 of the 8 required
+inliers; our hole filler loses to Navier--Stokes inpainting in PSNR ($25.2$ vs.\ $27.3$\,dB) yet is the only method that keeps
+brush texture (texture ratio $0.76$ vs.\ $0.16$). Code and data are public.
+\end{abstract}
+
+\begin{keyword}
+single-image 3D \sep tour into the picture \sep stroke-based rendering \sep structure tensor \sep guided filter \sep
+GrabCut \sep vanishing point \sep head-coupled perspective \sep digital cultural heritage
+\end{keyword}
+
+\end{frontmatter}
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+Museum reproductions are flat, but a painting is the end point of a process: a surface of strokes laid over a drawing, depicting a
+space that has depth. We ask how far \emph{classical} image processing, with no learned model that creates or edits pixels, can bring
+that process and that space back to a visitor who sees only a photograph. We build the answer as \emph{Prado 3D}, a web application
+(three.js and OpenCV.js) with a walkable hall, a ``time slider'' in front of every painting, and a dive into the painting itself.
+
+The seminal method for entering a single picture is \emph{Tour Into the Picture} (TIP) \cite{horry1997tip}: the user draws a spidery
+mesh (vanishing point, inner rectangle), marks the foreground objects and supplies a background, and the system builds a box-shaped
+room with billboards. Its weakness is the manual work, which has to be redone for every picture. Recent learned methods generate
+depth and fill disocclusions with networks \cite{shih2020photo3d,yang2024depthanythingv2}. We take the opposite, deliberately
+constrained route: every operator is a classical one, so each step can be inspected, measured and explained.
+
+\paragraph{Contributions}
+\begin{enumerate}
+\item \textbf{Automating TIP.} Vanishing point by \texttt{HoughLinesP} and RANSAC, figure layers by GrabCut initialised from rough
+polygons, and a background plate filler (push-pull pyramid, mirrored detail, Telea), each measured against the plain alternative
+(Section~\ref{sec:exp}).
+\item \textbf{Painting in reverse.} A multi-layer stroke painter driven by the structure tensor that reconstructs the picture from
+its own pixels, coarse to fine; played backwards it un-paints the picture (Section~\ref{sec:strokes}).
+\item \textbf{A learning-free depth prior} (ground-plane law, figure contact rows, guided filter) that turns the layered scene into a
+continuous 2.5D relief with head-coupled parallax (Section~\ref{sec:depth}).
+\item \textbf{Honest evaluation.} Nine experiments with ablations, including those where our choice loses on the numeric metric,
+and an open-source implementation with 105 unit tests.
+\end{enumerate}
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Entering a single image}
+TIP \cite{horry1997tip} reconstructs a one-point-perspective room from a vanishing point, an inner rectangle and hand-cut foreground.
+Later systems replace manual steps with learned components: Shih et al.\ \cite{shih2020photo3d} lift an RGB-D image to a layered depth
+image and inpaint the disocclusions with a network, and monocular depth foundation models such as Depth Anything~V2
+\cite{yang2024depthanythingv2} supply the depth. We keep to classical operators and use these works only as the reference point
+for what a learned pipeline would add (Section~\ref{sec:discussion}).
+
+\paragraph{Stroke-based rendering}
+Painterly rendering places strokes guided by the image: Litwinowicz \cite{litwinowicz1997impressionist} orients strokes along
+edges, Hertzmann \cite{hertzmann1998painterly} paints curved strokes of decreasing size wherever the canvas still differs from a
+blurred reference, and Kang et al.\ \cite{kang2009flow} smooth an edge tangent flow to guide stylisation filters. A recent survey
+\cite{nolte2023sbr} covers heuristic and learned approaches. We follow Hertzmann with a structure-tensor direction field, but use the
+result for a different purpose: a time axis on which the picture builds up.
+
+\paragraph{Segmentation, completion and saliency}
+GrabCut \cite{rother2004grabcut} extracts figures from a rough initialisation. Hole filling by fast marching \cite{telea2004inpainting}
+or by exemplars \cite{criminisi2004exemplar} reconstructs the hidden background. Saliency maps follow the contrast model of
+Itti et al.\ \cite{itti1998saliency} or the spectral residual \cite{hou2007spectral}. RANSAC \cite{fischler1981ransac} on Hough
+\cite{duda1972hough} line segments is the standard route to a vanishing point; Jin et al.\ \cite{jin2021imb} show how strongly robust
+estimation decides the outcome of geometric pipelines.
+
+\paragraph{Head-coupled viewing}
+Deering \cite{deering1992hrvr} described the head-tracked off-axis frustum through a fixed window that makes a screen behave like a window;
+we drive it with a webcam face detector \cite{viola2001cascade} and the 1\,\texteuro{} filter \cite{casiez2012onefilter}.
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Base method and what we automate}
+\label{sec:base}
+
+TIP builds a room from five pieces of user input. Table~\ref{tab:tip} lists them and what replaces each in our system. Two steps are
+not fully automated, and we say so: the foreground polygons that \emph{initialise} GrabCut are still placed by hand (31 motifs over
+8 paintings), and the vanishing point of \emph{Las Meninas} falls back to a hand-placed hint because RANSAC does not reach its
+inlier threshold on that painting (Section~\ref{sec:exp}).
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{p{2.9cm}p{3.5cm}p{5.6cm}}
+\toprule
+TIP input (manual) & Our replacement & Operators \\
+\midrule
+Vanishing point & automatic, with a hint as fallback & Canny, \texttt{HoughLinesP}, angle filter, RANSAC, least squares on inliers \\
+Inner rectangle (back wall) & snapped to image edges & horizontal/vertical Hough votes in 2-px bins within $\pm2.5\%$ of each edge \\
+Foreground masks & computed from rough polygons & GrabCut (5 iterations), morphology, connected components \\
+Background of the cut-outs & computed & push-pull pyramid, mirrored detail, Telea \\
+Depth of figures & computed & floor law $z\propto1/(y-y_h)$ at the contact row \\
+\bottomrule
+\end{tabular}
+\caption{The manual inputs of Tour Into the Picture and their classical replacements.}
+\label{tab:tip}
+\end{table}
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Method}
+\label{sec:method}
+
+All stages run in Node.js and in the browser on the same OpenCV.js (WebAssembly) code. Heavy ones are precomputed offline; the
+light ones (contrast restoration, relighting) run at load time. Figure~\ref{fig:stages} shows the stages for one painting.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/stages.jpg}
+\caption{\emph{Las Hilanderas}: reproduction, three stroke stages (fine to coarse), the thinned edge underdrawing and the background plate with the figures removed.}
+\label{fig:stages}
+\end{figure}
+
+\subsection{Figure layers and background plate}
+Each motif is a rough polygon. We convert it to a trimap (\texttt{fillPoly}, \texttt{dilate} for the probable-background band,
+\texttt{distanceTransform} for a sure-foreground core), run \texttt{grabCut} with mask initialisation, clean the result with
+open/close and connected components, and fall back to the polygon if GrabCut keeps less than $35\%$ of it. The holes the
+cut-outs leave are filled by a push-pull (pyramid, normalised-convolution) fill; the high-frequency detail $I-G_\sigma*I$ of the
+known pixel mirrored across the nearest hole border ($2q-p$) is added back so that brush texture continues instead of forming a flat
+blob; \texttt{inpaint} (Telea) cleans the seam band.
+
+\subsection{Vanishing point}
+Canny edges and \texttt{HoughLinesP} give line segments; those on figures are removed and near-horizontal and near-vertical ones
+(which are parallel to the picture plane) are discarded. RANSAC hypothesises the intersection of two random segments and scores it by
+the total length of segments pointing at it within $1.2^\circ$; the winner is refined by weighted least squares on its inliers and is
+accepted only with at least 8 inliers.
+
+\subsection{Painting in reverse: structure-tensor strokes}
+\label{sec:strokes}
+We follow Hertzmann \cite{hertzmann1998painterly}. A brush layer of radius $R_i$ compares the canvas to a Gaussian-blurred
+reference; on a grid of spacing $R_i$ it starts a stroke wherever the local error exceeds a threshold $T_i$. The stroke direction comes from the structure tensor
+$J=G_\sigma*\!\left[\begin{smallmatrix}I_x^2 & I_xI_y\\ I_xI_y & I_y^2\end{smallmatrix}\right]$ of the Sobel gradients: the dominant
+gradient angle is $\tfrac12\operatorname{atan2}(2J_{xy},J_{xx}-J_{yy})$ and the stroke runs perpendicular to it, bending with the
+field. Four layers (radii 24, 12, 6, 3 px for a 1200\,px-wide image, scaled with the image; thresholds 34, 24, 16, 10) are painted coarse to
+fine over a blurred under-painting; each stroke is stamped with a bristle profile that also writes a height map, which is relit with a Sobel-based
+normal for impasto. The two coarsest stages of the application are rendered separately, with two larger brushes (radii 30 and 14 on the same scale) and thresholds $0$ and $8$ so that
+the brushes cover the whole canvas (a block-in) instead of leaving the blurred under-painting visible; the two finer stages come from the layers above. The viewer plays the stages backwards: today's picture, fine
+strokes, coarse strokes, block-in, edge underdrawing.
+
+\subsection{Learning-free depth prior and 2.5D relief}
+\label{sec:depth}
+For a painting with a visible floor and horizon row $v_h$, normalised depth at image row $v$ is
+\begin{equation}
+d_{\text{floor}}(v)=\frac{\ln\!\big(z(v)/z_{\text{near}}\big)}{\ln\!\big(z_{\text{far}}/z_{\text{near}}\big)},\qquad z(v)=\frac{1}{v-v_h},
+\end{equation}
+clamped to $[0,1]$; everything at or above the horizon is far. A figure stands on the floor, so its mask takes the floor depth of its
+lowest contact row (a rider on a horse takes the depth of the horse). The fused map is then snapped to the picture's edges with
+the guided filter \cite{he2013guided}, guided by luminance ($r=10$, $\varepsilon=2\cdot10^{-3}$, implemented with
+\texttt{boxFilter}). The map displaces every layer plane along the rays of a reference eye, so the frontal view is unchanged and
+depth appears only when the eye moves. It is a plausible relief, \emph{not} a measurement, and the interface labels it as such.
+Figure~\ref{fig:depth} shows four maps.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/depth.jpg}
+\caption{Depth prior (bright = far, dark = near) below each painting: \emph{Las Meninas}, \emph{The Third of May}, \emph{Las Hilanderas}, \emph{Charles V at M\"uhlberg}.}
+\label{fig:depth}
+\end{figure}
+
+\subsection{Saliency, head-coupled viewing and interface}
+Saliency is a multi-scale centre-surround map on $L$, $a$, $b$ (after \cite{itti1998saliency}); a relief-light mode treats luminance as
+height and relights it with a mouse-driven light. A Haar cascade \cite{viola2001cascade} (or, with \texttt{?tracker=skin}, a
+model-free skin-plus-frame-difference tracker) gives the face box in a worker; the 1\,\texteuro{} filter \cite{casiez2012onefilter}
+smooths it and an off-axis frustum \cite{deering1992hrvr} turns the head offset into a viewpoint. Leaning in or out moves along
+the time axis. Each of the 13 works (8 paintings, 5 sculptures) carries a clickable information icon that opens a story panel with
+the painting's motifs; Figure~\ref{fig:app} shows the running application.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/app_hall.jpg}\\[2pt]
+\includegraphics[width=0.78\linewidth]{figures/app_strokes.jpg}
+\caption{Screenshots of the application. Top: the hall, with information icons on the frames. Bottom: \emph{Charles V at M\"uhlberg}
+at four points of the time axis (fine strokes, block-in, underdrawing).}
+\label{fig:app}
+\end{figure}
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Data}
+\label{sec:data}
+
+Eight paintings, all in the public domain and taken from Wikimedia Commons (several from the ``Prado in Google Earth'' scans), are
+used. Table~\ref{tab:data} lists them (\emph{Charles V} is \emph{Charles V at M\"uhlberg}). The motif polygons were drawn by us; no annotation exists for these works, so every
+experiment is either self-supervised (a hidden region of the picture is the ground truth), synthetic with known truth, or
+measured against the picture itself.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{llrrr}
+\toprule
+Painting & Artist & Year & Image (px) & Motifs \\
+\midrule
+\emph{Las Meninas} & Vel\'azquez & 1656 & $3840\times4420$ & 11 \\
+\emph{Third of May} & Goya & 1814 & $3840\times2961$ & 7 \\
+\emph{Surrender of Breda} & Vel\'azquez & 1634--35 & $3051\times2516$ & 5 \\
+\emph{Saturn} & Goya & 1820--23 & $1661\times3051$ & 2 \\
+\emph{The Dog} & Goya & 1820--23 & $1797\times3051$ & 3 \\
+\emph{The Annunciation} & Fra Angelico & c.\,1425 & $3840\times3789$ & 5 \\
+\emph{Las Hilanderas} & Vel\'azquez & c.\,1655--60 & $2911\times2008$ & 6 \\
+\emph{Charles V} & Titian & 1548 & $3840\times4556$ & 3 \\
+\bottomrule
+\end{tabular}
+\caption{The dataset. Sources and licences are in \texttt{assets/CREDITS.md}.}
+\label{tab:data}
+\end{table}
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Experiments}
+\label{sec:exp}
+
+All experiments run in Node.js with the same OpenCV.js code as the application (\texttt{node experiments/run.mjs e1 \dots{} e9}),
+at the analysis resolution stated for each. PSNR and SSIM follow \cite{wang2004ssim}.
+
+\subsection{Figure masks (E2)}
+A mask is good if its contour lies on real edges. We measure the mean Sobel gradient magnitude along the contour: the rough
+polygon scores $30.1$, the GrabCut mask $72.1$, and GrabCut improves all 31 motifs. The mean IoU between polygon and GrabCut mask
+is $0.77$; this is agreement with the initialisation, not accuracy against a ground truth, which we do not have.
+Figure~\ref{fig:masks} shows two examples.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/masks.jpg}
+\caption{Computed masks against the initial polygons for \emph{Las Hilanderas} and \emph{Charles V at M\"uhlberg}.}
+\label{fig:masks}
+\end{figure}
+
+\subsection{Background plate filling (E3)}
+We hide nine figure-sized regions (about $4.4\%$ of the picture each, 800\,px images) in figure-free places and compare five fillers
+against the hidden pixels. PSNR and SSIM are computed inside the hole; the texture ratio is the high-frequency energy
+(mean $|\nabla^2|$) of the fill over that of the original ($1$ is ideal), and the texture error is the mean $|1-\text{ratio}|$.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Method & PSNR (dB) & SSIM & Texture ratio & Texture error & ms \\
+\midrule
+Telea & 26.41 & 0.743 & 0.30 & 0.69 & 64 \\
+Navier--Stokes & \textbf{27.33} & \textbf{0.749} & 0.16 & 0.82 & 62 \\
+push-pull & 25.73 & 0.742 & 0.09 & 0.89 & 59 \\
+push-pull + mirror & 25.30 & 0.685 & \textbf{0.84} & \textbf{0.23} & 213 \\
+ours (full) & 25.22 & 0.684 & 0.76 & 0.31 & 275 \\
+\bottomrule
+\end{tabular}
+\caption{E3: hole filling, mean over nine holes. Best value in bold.}
+\label{tab:e3}
+\end{table}
+
+Our method does \emph{not} win on PSNR or SSIM: smooth fills are closer to the hidden pixels in the mean-squared sense, and
+Navier--Stokes is best. It does win where the viewer looks: the other methods fill with flat colour (texture ratios $0.09$--$0.30$)
+while ours keeps brushwork (0.76; push-pull with mirrored detail alone reaches $0.84$, the Telea seam pass trades a little texture
+for cleaner borders). Because a hole this large cannot be recovered, the numbers rank the methods; they do not measure truth.
+Figure~\ref{fig:e3} plots the table.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/e3_holes.pdf}
+\caption{E3: PSNR, SSIM and texture ratio of the five fillers (``ours'' in blue; dashed line = ideal texture).}
+\label{fig:e3}
+\end{figure}
+
+\subsection{Vanishing point (E4)}
+Synthetic one-point-perspective scenes with a known vanishing point (200 trials per row; 25 segments through the point with
+$0.4^\circ$ angular noise; 0, 25, 75 or 150 random outlier segments) compare least squares over all segments with RANSAC plus
+refinement. Success means an error below $0.02$ image widths.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{rrrrrr}
+\toprule
+Outl. & Share & LSQ err. & LSQ succ. & RANSAC err. & RANSAC succ. \\
+\midrule
+0 & 0\,\% & 0.0010 & 1.00 & 0.0010 & 1.00 \\
+25 & 50\,\% & 0.0952 & 0.04 & 0.0012 & 1.00 \\
+75 & 75\,\% & 0.1266 & 0.01 & 0.0013 & 1.00 \\
+150 & 86\,\% & 0.1316 & 0.01 & 0.0013 & 1.00 \\
+\bottomrule
+\end{tabular}
+\caption{E4: vanishing point on synthetic scenes (error in image widths).}
+\label{tab:e4}
+\end{table}
+
+RANSAC is unaffected by outliers up to $86\%$ while least squares breaks at $50\%$ (Fig.~\ref{fig:e4}). The synthetic result
+is not the whole story. On the real \emph{Las Meninas} (227 segments, 21 oblique ones after filtering) RANSAC finds
+only 5 inliers, below the threshold of 8, so the estimate is rejected and the hand-placed hint is used. The rejected estimate lies
+$0.064$ image widths from that hint. A dark picture with few receding edges and a great deal of brushwork is simply a hard input
+for line-based estimation; the claim ``automatic'' therefore holds for the algorithm on clean line sets, not for this painting.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/e4_vp.pdf}
+\caption{E4: error and success rate against the share of outlier segments.}
+\label{fig:e4}
+\end{figure}
+
+\subsection{Painting in reverse (E8, E6)}
+Table~\ref{tab:e8a} gives the production stroke layers averaged over the eight paintings, and Table~\ref{tab:e8b} ablates the design at
+800\,px on four paintings (\emph{Las Meninas}, \emph{Breda}, \emph{Las Hilanderas}, \emph{Charles V at M\"uhlberg}).
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Layer (coarse $\rightarrow$ fine) & Strokes & PSNR (dB) \\
+\midrule
+0 (block-in, big brush) & 1\,553 & 20.81 \\
+1 (block-in, medium brush) & 4\,863 & 22.06 \\
+2 (fine) & 14\,842 & 23.89 \\
+3 (finest) & 65\,871 & 25.33 \\
+\bottomrule
+\end{tabular}
+\caption{E8a: mean over eight paintings of the production stroke layers.}
+\label{tab:e8a}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Variant & PSNR (dB) & SSIM & Strokes & ms \\
+\midrule
+full (default) & 25.16 & 0.604 & 82\,310 & 4\,364 \\
+no bristle texture & \textbf{29.34} & \textbf{0.800} & 67\,769 & 2\,708 \\
+2 layers (radii 12, 6) & 23.20 & 0.551 & 8\,240 & \textbf{1\,812} \\
+short strokes (max length 6) & 25.46 & 0.618 & 81\,431 & 3\,110 \\
+\bottomrule
+\end{tabular}
+\caption{E8b: ablation of the stroke painter.}
+\label{tab:e8b}
+\end{table}
+
+Fidelity rises monotonically with the layer (20.8 to 25.3\,dB), so the stages are ordered as a painter would build them. Two
+ablations are less flattering than one might hope. The bristle texture costs 4.2\,dB and 0.20 SSIM by construction: it adds
+structure that the original does not have at that scale; we keep it because it is what makes the strokes read as paint
+(Figure~\ref{fig:app}). And short strokes are slightly \emph{better} in PSNR than long curved ones (25.46 vs.\ 25.16\,dB), so the
+long strokes along the direction field buy appearance, not fidelity. Dropping two of the four layers costs 2\,dB.
+For reference, the previous stage of the application, $k$-means colour quantisation \cite{arthur2007kmeanspp}, reaches higher PSNR
+at similar stage counts (E6: 24.3\,dB at $k=4$, 27.0 at 8, 29.1 at 16, 32.3 at 64) but looks like a posterised photograph; we kept it as the
+fallback. Figure~\ref{fig:e8} plots both tables.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/e8_strokes.pdf}
+\caption{E8: fidelity by layer (left) and ablation (right).}
+\label{fig:e8}
+\end{figure}
+
+\subsection{Depth prior (E9)}
+The prior needs a horizon, so six of the eight paintings qualify (\emph{Saturn} and \emph{The Dog} have no floor and use a reduced-amplitude relief). We ask whether the depth \emph{steps} fall on picture edges: for pixels where the depth gradient exceeds $0.25$,
+we report the mean luminance-gradient magnitude and the share lying within 2\,px of a Canny edge.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Variant & Step px & Grad.\ at steps & Near Canny \\
+\midrule
+ground-plane law only & 0 & -- & -- \\
++ figure contact rows & 11\,268 & 65.9 & 0.868 \\
++ guided filter (ours) & 11\,639 & \textbf{76.2} & \textbf{0.876} \\
+\bottomrule
+\end{tabular}
+\caption{E9: edge alignment of depth steps, mean over six paintings (768\,px).}
+\label{tab:e9}
+\end{table}
+
+The floor law alone is a smooth ramp and has no steps at all, so it cannot separate a figure from the wall behind it. Adding the
+figures creates the steps; the guided filter then raises the gradient under them by $16\%$ ($65.9\rightarrow76.2$). The share
+near Canny edges barely moves ($0.868\rightarrow0.876$): the figure masks were already edge-aligned (E2), and the filter mostly
+refines inside them. The metric measures alignment, not depth correctness; we have no ground-truth depth for paintings.
+
+\subsection{Saliency (E1) and head tracking (E5)}
+Enrichment is the saliency mass inside the figure masks divided by their area fraction ($1$ for a uniform map). The full model
+scores $1.77$ against $1.30$ for a centre-bias map, and $51.6\%$ of the top-5\,\% salient pixels fall on figures against $27.6\%$
+by chance; luminance-only drops to $1.57$ and coarse scales alone to $1.59$. Fine scales alone match the full model ($1.77$), so the gain comes from the colour channels and the fine scales, not from the coarse ones. The average hides a spread
+(from $1.09$ on \emph{The Annunciation} to $4.83$ on \emph{The Dog}): enrichment is inflated when the figure is a small part of the canvas and low when
+the figure is not distinct from its surroundings.
+
+On a synthetic webcam clip with a known face box (160 evaluated frames), the Haar detector finds the face in $100\%$ of frames
+(centre error 5.3\,px of a 320 px frame, correlation of width with truth $0.996$, 24\,ms/frame), the model-free skin tracker in
+$74.4\%$ (58.5\,px, $0.855$, 35\,ms). The Haar box has a constant scale offset (median relative width error $0.49$) that cancels in
+the width ratio the lean gesture uses. Hence the Haar detector is the default and the skin tracker a fallback.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/saliency.jpg}
+\caption{Paintings and their saliency maps (E1).}
+\label{fig:saliency}
+\end{figure}
+
+\subsection{Cost and speed (E7)}
+Offline costs at 2048\,px (ms): contrast restoration 545, restored colours 226, saliency 448, $k$-means 2\,504 ($k=64$) to 7\,601 ($k=4$),
+edge underdrawing 3\,626, GrabCut layers and plate 26\,542, light source 103. The full stroke build takes 40--350\,s per painting
+(longest for the most detailed, \emph{The Annunciation}). In headless Chromium with hardware acceleration on a laptop GPU the
+hall and the dive run at 53--63 frames per second.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/app_relief.jpg}
+\caption{\emph{Las Hilanderas}, dive view. Top row: relief off; bottom row: relief on; left and right columns: eye moved
+left and right. With relief on, the figures separate from the background with continuous parallax.}
+\label{fig:relief}
+\end{figure}
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What the classical pipeline buys}
+Every output is a transformation of the original pixels, each step has a measurable effect, and a new painting costs minutes of
+computation plus the hand-placed seeds. The application stays faithful: simulations (colours of the unaged paint, relief depth,
+stroke order) are labelled as such in the interface.
+
+\paragraph{What it does not}
+The seeds are manual and the vanishing point of the most important painting is not found automatically. Disoccluded regions are
+filled with plausible texture, not with the true hidden content, and a network such as \cite{shih2020photo3d} would do this better
+(and so would a learned depth model, which would give measured rather than assumed depth); a comparison on this data is future
+work. The stroke order is not the order in which the artist painted: it is an ordering by detail. We ran no user study, so
+``engaging'' is an observation of the authors, not a result.
+
+\paragraph{Threats to validity}
+The experiments are small (eight paintings, 31 motifs, nine holes, 200 synthetic trials); E4 uses synthetic line sets and the tracker
+test a synthetic clip made from Vel\'azquez's own painted face on a plain wall, which is easier than a real webcam. The depth metric
+is a proxy for alignment.
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Conclusion}
+\label{sec:conclusion}
+
+Starting from \emph{Tour Into the Picture} we replaced its manual steps with Hough/RANSAC, GrabCut and a texture-preserving hole
+filler, and added a structure-tensor stroke painter that plays a painting in reverse and a learning-free depth prior with a guided
+filter that gives parallax. The measurements support the segmentation and vanishing-point steps in the synthetic regime, show that
+texture-preserving filling wins on texture and loses on PSNR, and show that the strokes trade fidelity for appearance by design.
+The next steps are an automatic seed for the motifs, a comparison against a learned depth model, and matching a camera image of a
+painting to the catalogue.
+
+\section*{Data and code availability}
+The source code, the derived images, the experiment scripts and their results (\texttt{results/e1.json}--\texttt{e9.json}) are in
+the repository \url{https://github.com/RounenRais/Prado}; the README lists the install and run steps (\texttt{npm install},
+\texttt{npm run dev}; experiments with \texttt{node experiments/run.mjs e1 \dots{} e9}). The reproductions are public-domain files
+from Wikimedia Commons (\texttt{assets/CREDITS.md}).
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\end{document}

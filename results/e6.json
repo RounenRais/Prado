@@ -1,0 +1,271 @@
+{
+ "metric": "fidelity of the quantised picture to the original (1024 px)",
+ "ks": [
+  64,
+  16,
+  8,
+  4
+ ],
+ "rows": [
+  {
+   "id": "las-meninas",
+   "k": {
+    "4": {
+     "psnr": 27.03,
+     "ssim": 0.7665,
+     "deltaE": 5.16,
+     "colours": 129
+    },
+    "8": {
+     "psnr": 30.13,
+     "ssim": 0.8397,
+     "deltaE": 4.07,
+     "colours": 196
+    },
+    "16": {
+     "psnr": 32.5,
+     "ssim": 0.8795,
+     "deltaE": 3.53,
+     "colours": 308
+    },
+    "64": {
+     "psnr": 35.74,
+     "ssim": 0.9319,
+     "deltaE": 2.27,
+     "colours": 432
+    }
+   }
+  },
+  {
+   "id": "goya-3-mayo",
+   "k": {
+    "4": {
+     "psnr": 25.37,
+     "ssim": 0.7714,
+     "deltaE": 6.78,
+     "colours": 142
+    },
+    "8": {
+     "psnr": 28.71,
+     "ssim": 0.8277,
+     "deltaE": 5.58,
+     "colours": 225
+    },
+    "16": {
+     "psnr": 30.71,
+     "ssim": 0.8791,
+     "deltaE": 4.26,
+     "colours": 286
+    },
+    "64": {
+     "psnr": 33.47,
+     "ssim": 0.9318,
+     "deltaE": 2.89,
+     "colours": 465
+    }
+   }
+  },
+  {
+   "id": "breda",
+   "k": {
+    "4": {
+     "psnr": 21.08,
+     "ssim": 0.5825,
+     "deltaE": 12.38,
+     "colours": 251
+    },
+    "8": {
+     "psnr": 23.69,
+     "ssim": 0.6682,
+     "deltaE": 9.29,
+     "colours": 550
+    },
+    "16": {
+     "psnr": 26.2,
+     "ssim": 0.7475,
+     "deltaE": 6.62,
+     "colours": 857
+    },
+    "64": {
+     "psnr": 29.43,
+     "ssim": 0.8659,
+     "deltaE": 4.28,
+     "colours": 1224
+    }
+   }
+  },
+  {
+   "id": "saturn",
+   "k": {
+    "4": {
+     "psnr": 25.23,
+     "ssim": 0.5563,
+     "deltaE": 7.04,
+     "colours": 175
+    },
+    "8": {
+     "psnr": 27.91,
+     "ssim": 0.7035,
+     "deltaE": 5.23,
+     "colours": 218
+    },
+    "16": {
+     "psnr": 29.83,
+     "ssim": 0.7651,
+     "deltaE": 4.46,
+     "colours": 397
+    },
+    "64": {
+     "psnr": 32.27,
+     "ssim": 0.8511,
+     "deltaE": 3.33,
+     "colours": 720
+    }
+   }
+  },
+  {
+   "id": "goya-dog",
+   "k": {
+    "4": {
+     "psnr": 24.41,
+     "ssim": 0.4685,
+     "deltaE": 7.64,
+     "colours": 114
+    },
+    "8": {
+     "psnr": 26.41,
+     "ssim": 0.5398,
+     "deltaE": 6.44,
+     "colours": 147
+    },
+    "16": {
+     "psnr": 28.54,
+     "ssim": 0.6621,
+     "deltaE": 4.98,
+     "colours": 256
+    },
+    "64": {
+     "psnr": 33.01,
+     "ssim": 0.8866,
+     "deltaE": 3.24,
+     "colours": 428
+    }
+   }
+  },
+  {
+   "id": "annunciation",
+   "k": {
+    "4": {
+     "psnr": 22.58,
+     "ssim": 0.5993,
+     "deltaE": 12.2,
+     "colours": 165
+    },
+    "8": {
+     "psnr": 24.93,
+     "ssim": 0.6691,
+     "deltaE": 8.83,
+     "colours": 373
+    },
+    "16": {
+     "psnr": 26.79,
+     "ssim": 0.7651,
+     "deltaE": 7.31,
+     "colours": 554
+    },
+    "64": {
+     "psnr": 29.6,
+     "ssim": 0.8593,
+     "deltaE": 4.67,
+     "colours": 947
+    }
+   }
+  },
+  {
+   "id": "las-hilanderas",
+   "k": {
+    "4": {
+     "psnr": 23.45,
+     "ssim": 0.6043,
+     "deltaE": 9.36,
+     "colours": 163
+    },
+    "8": {
+     "psnr": 26.01,
+     "ssim": 0.6816,
+     "deltaE": 7.11,
+     "colours": 253
+    },
+    "16": {
+     "psnr": 27.93,
+     "ssim": 0.7568,
+     "deltaE": 5.71,
+     "colours": 388
+    },
+    "64": {
+     "psnr": 30.48,
+     "ssim": 0.8538,
+     "deltaE": 3.85,
+     "colours": 651
+    }
+   }
+  },
+  {
+   "id": "carlos-v-muhlberg",
+   "k": {
+    "4": {
+     "psnr": 25.6,
+     "ssim": 0.723,
+     "deltaE": 7.9,
+     "colours": 146
+    },
+    "8": {
+     "psnr": 28.25,
+     "ssim": 0.784,
+     "deltaE": 6.55,
+     "colours": 180
+    },
+    "16": {
+     "psnr": 30.34,
+     "ssim": 0.8344,
+     "deltaE": 5.12,
+     "colours": 272
+    },
+    "64": {
+     "psnr": 34.75,
+     "ssim": 0.9162,
+     "deltaE": 3.23,
+     "colours": 569
+    }
+   }
+  }
+ ],
+ "summary": {
+  "4": {
+   "psnr": 24.34,
+   "ssim": 0.634,
+   "deltaE": 8.56,
+   "colours": 161
+  },
+  "8": {
+   "psnr": 27,
+   "ssim": 0.7142,
+   "deltaE": 6.64,
+   "colours": 268
+  },
+  "16": {
+   "psnr": 29.11,
+   "ssim": 0.7862,
+   "deltaE": 5.25,
+   "colours": 415
+  },
+  "64": {
+   "psnr": 32.34,
+   "ssim": 0.8871,
+   "deltaE": 3.47,
+   "colours": 680
+  }
+ },
+ "runMs": 35118,
+ "node": "v24.13.1"
+}

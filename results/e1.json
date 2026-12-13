@@ -1,0 +1,717 @@
+{
+ "metric": "enrichment = saliency mass in figure masks / figure area fraction",
+ "ids": [
+  "las-meninas",
+  "goya-3-mayo",
+  "breda",
+  "saturn",
+  "goya-dog",
+  "annunciation",
+  "las-hilanderas",
+  "carlos-v-muhlberg"
+ ],
+ "perArt": {
+  "las-meninas": {
+   "full": {
+    "figureAreaFraction": 0.3663,
+    "massFractionInFigures": 0.5106,
+    "enrichment": 1.394,
+    "top5InFigures": 0.3929,
+    "peak": [
+     0.539,
+     0.57
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.422,
+     0.816
+    ]
+   },
+   "centreBias": {
+    "figureAreaFraction": 0.3663,
+    "massFractionInFigures": 0.292,
+    "enrichment": 0.797,
+    "top5InFigures": 0,
+    "peak": [
+     0.5,
+     0.484
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.5,
+     0.5
+    ]
+   },
+   "uniform": {
+    "enrichment": 1,
+    "top5InFigures": 0.3663,
+    "peakInFigure": null
+   },
+   "lightnessOnly": {
+    "figureAreaFraction": 0.3663,
+    "massFractionInFigures": 0.4903,
+    "enrichment": 1.338,
+    "top5InFigures": 0.5775,
+    "peak": [
+     0.997,
+     0.383
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.577,
+     0.673
+    ]
+   },
+   "coarseScales": {
+    "figureAreaFraction": 0.3663,
+    "massFractionInFigures": 0.4887,
+    "enrichment": 1.334,
+    "top5InFigures": 0.3269,
+    "peak": [
+     0.219,
+     0.995
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.406,
+     0.856
+    ]
+   },
+   "fineScales": {
+    "figureAreaFraction": 0.3663,
+    "massFractionInFigures": 0.5293,
+    "enrichment": 1.445,
+    "top5InFigures": 0.4676,
+    "peak": [
+     0.111,
+     0.995
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.472,
+     0.785
+    ]
+   }
+  },
+  "goya-3-mayo": {
+   "full": {
+    "figureAreaFraction": 0.2956,
+    "massFractionInFigures": 0.4303,
+    "enrichment": 1.456,
+    "top5InFigures": 0.8384,
+    "peak": [
+     0.172,
+     0.791
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.295,
+     0.732
+    ]
+   },
+   "centreBias": {
+    "figureAreaFraction": 0.2956,
+    "massFractionInFigures": 0.3298,
+    "enrichment": 1.116,
+    "top5InFigures": 0.141,
+    "peak": [
+     0.492,
+     0.486
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.5,
+     0.5
+    ]
+   },
+   "uniform": {
+    "enrichment": 1,
+    "top5InFigures": 0.2956,
+    "peakInFigure": null
+   },
+   "lightnessOnly": {
+    "figureAreaFraction": 0.2956,
+    "massFractionInFigures": 0.4369,
+    "enrichment": 1.478,
+    "top5InFigures": 0.7369,
+    "peak": [
+     0.591,
+     0.726
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.369,
+     0.647
+    ]
+   },
+   "coarseScales": {
+    "figureAreaFraction": 0.2956,
+    "massFractionInFigures": 0.3797,
+    "enrichment": 1.284,
+    "top5InFigures": 0.8291,
+    "peak": [
+     0.32,
+     0.645
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.26,
+     0.709
+    ]
+   },
+   "fineScales": {
+    "figureAreaFraction": 0.2956,
+    "massFractionInFigures": 0.4566,
+    "enrichment": 1.545,
+    "top5InFigures": 0.729,
+    "peak": [
+     0.182,
+     0.791
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.359,
+     0.738
+    ]
+   }
+  },
+  "breda": {
+   "full": {
+    "figureAreaFraction": 0.3766,
+    "massFractionInFigures": 0.46,
+    "enrichment": 1.221,
+    "top5InFigures": 0.6796,
+    "peak": [
+     0,
+     0.694
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.246,
+     0.571
+    ]
+   },
+   "centreBias": {
+    "figureAreaFraction": 0.3766,
+    "massFractionInFigures": 0.4302,
+    "enrichment": 1.142,
+    "top5InFigures": 0.5789,
+    "peak": [
+     0.495,
+     0.486
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.5,
+     0.5
+    ]
+   },
+   "uniform": {
+    "enrichment": 1,
+    "top5InFigures": 0.3766,
+    "peakInFigure": null
+   },
+   "lightnessOnly": {
+    "figureAreaFraction": 0.3766,
+    "massFractionInFigures": 0.4204,
+    "enrichment": 1.116,
+    "top5InFigures": 0.3999,
+    "peak": [
+     0.961,
+     0.956
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.478,
+     0.569
+    ]
+   },
+   "coarseScales": {
+    "figureAreaFraction": 0.3766,
+    "massFractionInFigures": 0.483,
+    "enrichment": 1.283,
+    "top5InFigures": 0.9333,
+    "peak": [
+     0.154,
+     0.502
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.203,
+     0.617
+    ]
+   },
+   "fineScales": {
+    "figureAreaFraction": 0.3766,
+    "massFractionInFigures": 0.4463,
+    "enrichment": 1.185,
+    "top5InFigures": 0.5794,
+    "peak": [
+     0.138,
+     0.303
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.266,
+     0.532
+    ]
+   }
+  },
+  "saturn": {
+   "full": {
+    "figureAreaFraction": 0.4195,
+    "massFractionInFigures": 0.6558,
+    "enrichment": 1.563,
+    "top5InFigures": 0.9903,
+    "peak": [
+     0.756,
+     0.854
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.534,
+     0.511
+    ]
+   },
+   "centreBias": {
+    "figureAreaFraction": 0.4195,
+    "massFractionInFigures": 0.609,
+    "enrichment": 1.452,
+    "top5InFigures": 0.98,
+    "peak": [
+     0.493,
+     0.487
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.5,
+     0.5
+    ]
+   },
+   "uniform": {
+    "enrichment": 1,
+    "top5InFigures": 0.4195,
+    "peakInFigure": null
+   },
+   "lightnessOnly": {
+    "figureAreaFraction": 0.4195,
+    "massFractionInFigures": 0.6358,
+    "enrichment": 1.516,
+    "top5InFigures": 0.9477,
+    "peak": [
+     0.756,
+     0.857
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.597,
+     0.612
+    ]
+   },
+   "coarseScales": {
+    "figureAreaFraction": 0.4195,
+    "massFractionInFigures": 0.6289,
+    "enrichment": 1.499,
+    "top5InFigures": 0.9831,
+    "peak": [
+     0.522,
+     0.326
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.576,
+     0.473
+    ]
+   },
+   "fineScales": {
+    "figureAreaFraction": 0.4195,
+    "massFractionInFigures": 0.6946,
+    "enrichment": 1.656,
+    "top5InFigures": 0.959,
+    "peak": [
+     0.483,
+     0.305
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.478,
+     0.429
+    ]
+   }
+  },
+  "goya-dog": {
+   "full": {
+    "figureAreaFraction": 0.005,
+    "massFractionInFigures": 0.0244,
+    "enrichment": 4.832,
+    "top5InFigures": 0.0998,
+    "peak": [
+     0.403,
+     0.815
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.319,
+     0.812
+    ]
+   },
+   "centreBias": {
+    "figureAreaFraction": 0.005,
+    "massFractionInFigures": 0.0059,
+    "enrichment": 1.169,
+    "top5InFigures": 0,
+    "peak": [
+     0.5,
+     0.484
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.5,
+     0.5
+    ]
+   },
+   "uniform": {
+    "enrichment": 1,
+    "top5InFigures": 0.005,
+    "peakInFigure": null
+   },
+   "lightnessOnly": {
+    "figureAreaFraction": 0.005,
+    "massFractionInFigures": 0.0202,
+    "enrichment": 4.011,
+    "top5InFigures": 0.0988,
+    "peak": [
+     0.5,
+     0.799
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.379,
+     0.753
+    ]
+   },
+   "coarseScales": {
+    "figureAreaFraction": 0.005,
+    "massFractionInFigures": 0.017,
+    "enrichment": 3.369,
+    "top5InFigures": 0.099,
+    "peak": [
+     0.394,
+     0.813
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.386,
+     0.838
+    ]
+   },
+   "fineScales": {
+    "figureAreaFraction": 0.005,
+    "massFractionInFigures": 0.0244,
+    "enrichment": 4.839,
+    "top5InFigures": 0.0992,
+    "peak": [
+     0.412,
+     0.815
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.351,
+     0.801
+    ]
+   }
+  },
+  "annunciation": {
+   "full": {
+    "figureAreaFraction": 0.2083,
+    "massFractionInFigures": 0.2263,
+    "enrichment": 1.087,
+    "top5InFigures": 0.3474,
+    "peak": [
+     0.823,
+     0.483
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.572,
+     0.299
+    ]
+   },
+   "centreBias": {
+    "figureAreaFraction": 0.2083,
+    "massFractionInFigures": 0.3244,
+    "enrichment": 1.557,
+    "top5InFigures": 0.5702,
+    "peak": [
+     0.495,
+     0.485
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.5,
+     0.5
+    ]
+   },
+   "uniform": {
+    "enrichment": 1,
+    "top5InFigures": 0.2083,
+    "peakInFigure": null
+   },
+   "lightnessOnly": {
+    "figureAreaFraction": 0.2083,
+    "massFractionInFigures": 0.1717,
+    "enrichment": 0.824,
+    "top5InFigures": 0.0238,
+    "peak": [
+     0,
+     0.077
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.349,
+     0.247
+    ]
+   },
+   "coarseScales": {
+    "figureAreaFraction": 0.2083,
+    "massFractionInFigures": 0.2819,
+    "enrichment": 1.354,
+    "top5InFigures": 0.4091,
+    "peak": [
+     0.518,
+     0.148
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.594,
+     0.341
+    ]
+   },
+   "fineScales": {
+    "figureAreaFraction": 0.2083,
+    "massFractionInFigures": 0.1976,
+    "enrichment": 0.949,
+    "top5InFigures": 0.3553,
+    "peak": [
+     0.805,
+     0.493
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.412,
+     0.414
+    ]
+   }
+  },
+  "las-hilanderas": {
+   "full": {
+    "figureAreaFraction": 0.3091,
+    "massFractionInFigures": 0.3922,
+    "enrichment": 1.269,
+    "top5InFigures": 0.6433,
+    "peak": [
+     0.607,
+     0.736
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.507,
+     0.544
+    ]
+   },
+   "centreBias": {
+    "figureAreaFraction": 0.3091,
+    "massFractionInFigures": 0.3723,
+    "enrichment": 1.204,
+    "top5InFigures": 0.3938,
+    "peak": [
+     0.492,
+     0.487
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.5,
+     0.5
+    ]
+   },
+   "uniform": {
+    "enrichment": 1,
+    "top5InFigures": 0.3091,
+    "peakInFigure": null
+   },
+   "lightnessOnly": {
+    "figureAreaFraction": 0.3091,
+    "massFractionInFigures": 0.341,
+    "enrichment": 1.103,
+    "top5InFigures": 0.6739,
+    "peak": [
+     0.849,
+     0.442
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.753,
+     0.526
+    ]
+   },
+   "coarseScales": {
+    "figureAreaFraction": 0.3091,
+    "massFractionInFigures": 0.4056,
+    "enrichment": 1.312,
+    "top5InFigures": 0.6638,
+    "peak": [
+     0.586,
+     0.721
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.472,
+     0.522
+    ]
+   },
+   "fineScales": {
+    "figureAreaFraction": 0.3091,
+    "massFractionInFigures": 0.3698,
+    "enrichment": 1.196,
+    "top5InFigures": 0.5968,
+    "peak": [
+     0.255,
+     0.374
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.551,
+     0.527
+    ]
+   }
+  },
+  "carlos-v-muhlberg": {
+   "full": {
+    "figureAreaFraction": 0.2295,
+    "massFractionInFigures": 0.3115,
+    "enrichment": 1.357,
+    "top5InFigures": 0.1391,
+    "peak": [
+     0.843,
+     0.372
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.64,
+     0.345
+    ]
+   },
+   "centreBias": {
+    "figureAreaFraction": 0.2295,
+    "massFractionInFigures": 0.4437,
+    "enrichment": 1.933,
+    "top5InFigures": 0.9521,
+    "peak": [
+     0.5,
+     0.484
+    ],
+    "peakInFigure": true,
+    "top5Centroid": [
+     0.5,
+     0.5
+    ]
+   },
+   "uniform": {
+    "enrichment": 1,
+    "top5InFigures": 0.2295,
+    "peakInFigure": null
+   },
+   "lightnessOnly": {
+    "figureAreaFraction": 0.2295,
+    "massFractionInFigures": 0.2737,
+    "enrichment": 1.193,
+    "top5InFigures": 0.0984,
+    "peak": [
+     0.843,
+     0.451
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.715,
+     0.359
+    ]
+   },
+   "coarseScales": {
+    "figureAreaFraction": 0.2295,
+    "massFractionInFigures": 0.3005,
+    "enrichment": 1.309,
+    "top5InFigures": 0.0797,
+    "peak": [
+     0.852,
+     0.37
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.797,
+     0.378
+    ]
+   },
+   "fineScales": {
+    "figureAreaFraction": 0.2295,
+    "massFractionInFigures": 0.3102,
+    "enrichment": 1.352,
+    "top5InFigures": 0.2392,
+    "peak": [
+     0.827,
+     0.341
+    ],
+    "peakInFigure": false,
+    "top5Centroid": [
+     0.626,
+     0.357
+    ]
+   }
+  }
+ },
+ "summary": {
+  "full": {
+   "meanEnrichment": 1.772,
+   "meanTop5InFigures": 0.516,
+   "peakInFigure": 6,
+   "wins": 8
+  },
+  "lightnessOnly": {
+   "meanEnrichment": 1.572,
+   "meanTop5InFigures": 0.445,
+   "peakInFigure": 3,
+   "wins": 7
+  },
+  "coarseScales": {
+   "meanEnrichment": 1.593,
+   "meanTop5InFigures": 0.54,
+   "peakInFigure": 5,
+   "wins": 8
+  },
+  "fineScales": {
+   "meanEnrichment": 1.771,
+   "meanTop5InFigures": 0.503,
+   "peakInFigure": 5,
+   "wins": 7
+  },
+  "centreBias": {
+   "meanEnrichment": 1.296,
+   "meanTop5InFigures": 0.452,
+   "peakInFigure": 4,
+   "wins": 7
+  },
+  "uniform": {
+   "meanEnrichment": 1,
+   "meanTop5InFigures": 0.276,
+   "peakInFigure": null,
+   "wins": null
+  }
+ },
+ "configLabels": {
+  "full": "full (L,a,b; fine+coarse scales)",
+  "lightnessOnly": "lightness only (no colour channels)",
+  "coarseScales": "coarse scales only",
+  "fineScales": "fine scales only"
+ },
+ "runMs": 21813,
+ "node": "v24.13.1"
+}

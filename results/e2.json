@@ -1,0 +1,247 @@
+{
+ "metric": "mean Sobel gradient magnitude along the mask contour (higher = contour lies on real edges)",
+ "perArt": {
+  "las-meninas": [
+   {
+    "motif": "infanta",
+    "polygonEdge": 34.09,
+    "finalEdge": 99.38,
+    "iou": 0.8,
+    "grabCut": true
+   },
+   {
+    "motif": "agustina",
+    "polygonEdge": 31.49,
+    "finalEdge": 72.76,
+    "iou": 0.847,
+    "grabCut": true
+   },
+   {
+    "motif": "isabel",
+    "polygonEdge": 26.81,
+    "finalEdge": 79.97,
+    "iou": 0.769,
+    "grabCut": true
+   },
+   {
+    "motif": "velazquez",
+    "polygonEdge": 23.87,
+    "finalEdge": 61.51,
+    "iou": 0.801,
+    "grabCut": true
+   },
+   {
+    "motif": "marcela",
+    "polygonEdge": 19.87,
+    "finalEdge": 40.33,
+    "iou": 0.825,
+    "grabCut": true
+   },
+   {
+    "motif": "maribarbola",
+    "polygonEdge": 28.11,
+    "finalEdge": 50.44,
+    "iou": 0.793,
+    "grabCut": true
+   },
+   {
+    "motif": "nicolasito",
+    "polygonEdge": 18.34,
+    "finalEdge": 40.65,
+    "iou": 0.737,
+    "grabCut": true
+   },
+   {
+    "motif": "mastiff",
+    "polygonEdge": 15.78,
+    "finalEdge": 46.69,
+    "iou": 0.731,
+    "grabCut": true
+   },
+   {
+    "motif": "canvas",
+    "polygonEdge": 43.68,
+    "finalEdge": 100.04,
+    "iou": 0.97,
+    "grabCut": true
+   }
+  ],
+  "goya-3-mayo": [
+   {
+    "motif": "white-shirt",
+    "polygonEdge": 38.64,
+    "finalEdge": 73.21,
+    "iou": 0.746,
+    "grabCut": true
+   },
+   {
+    "motif": "firing-squad",
+    "polygonEdge": 22.42,
+    "finalEdge": 70.82,
+    "iou": 0.808,
+    "grabCut": true
+   },
+   {
+    "motif": "lantern",
+    "polygonEdge": 73.93,
+    "finalEdge": 143.42,
+    "iou": 0.721,
+    "grabCut": true
+   },
+   {
+    "motif": "the-dead",
+    "polygonEdge": 27.35,
+    "finalEdge": 70.98,
+    "iou": 0.808,
+    "grabCut": true
+   },
+   {
+    "motif": "friar",
+    "polygonEdge": 34.1,
+    "finalEdge": 62.3,
+    "iou": 0.768,
+    "grabCut": true
+   },
+   {
+    "motif": "condemned",
+    "polygonEdge": 24.77,
+    "finalEdge": 55.63,
+    "iou": 0.736,
+    "grabCut": true
+   }
+  ],
+  "breda": [
+   {
+    "motif": "key",
+    "polygonEdge": 37.53,
+    "finalEdge": 91.94,
+    "iou": 0.794,
+    "grabCut": true
+   },
+   {
+    "motif": "dutch",
+    "polygonEdge": 37.77,
+    "finalEdge": 101.55,
+    "iou": 0.777,
+    "grabCut": true
+   },
+   {
+    "motif": "horse",
+    "polygonEdge": 38.9,
+    "finalEdge": 104.8,
+    "iou": 0.779,
+    "grabCut": true
+   }
+  ],
+  "saturn": [
+   {
+    "motif": "saturn",
+    "polygonEdge": 19.32,
+    "finalEdge": 66.27,
+    "iou": 0.694,
+    "grabCut": true
+   },
+   {
+    "motif": "son",
+    "polygonEdge": 40.25,
+    "finalEdge": 76.95,
+    "iou": 0.776,
+    "grabCut": true
+   }
+  ],
+  "goya-dog": [
+   {
+    "motif": "dog",
+    "polygonEdge": 32.56,
+    "finalEdge": 131.93,
+    "iou": 0.603,
+    "grabCut": true
+   }
+  ],
+  "annunciation": [
+   {
+    "motif": "gabriel",
+    "polygonEdge": 25.86,
+    "finalEdge": 50.58,
+    "iou": 0.767,
+    "grabCut": true
+   },
+   {
+    "motif": "mary",
+    "polygonEdge": 25.5,
+    "finalEdge": 61.42,
+    "iou": 0.853,
+    "grabCut": true
+   },
+   {
+    "motif": "adam-eve",
+    "polygonEdge": 38.39,
+    "finalEdge": 77.96,
+    "iou": 0.787,
+    "grabCut": true
+   }
+  ],
+  "las-hilanderas": [
+   {
+    "motif": "old-spinner",
+    "polygonEdge": 26,
+    "finalEdge": 66.95,
+    "iou": 0.59,
+    "grabCut": true
+   },
+   {
+    "motif": "curtain-woman",
+    "polygonEdge": 21.23,
+    "finalEdge": 49.34,
+    "iou": 0.782,
+    "grabCut": true
+   },
+   {
+    "motif": "girl",
+    "polygonEdge": 31.25,
+    "finalEdge": 56.13,
+    "iou": 0.852,
+    "grabCut": true
+   },
+   {
+    "motif": "winder",
+    "polygonEdge": 26.19,
+    "finalEdge": 89.17,
+    "iou": 0.652,
+    "grabCut": true
+   },
+   {
+    "motif": "girl-right",
+    "polygonEdge": 40.69,
+    "finalEdge": 48.01,
+    "iou": 0.844,
+    "grabCut": true
+   }
+  ],
+  "carlos-v-muhlberg": [
+   {
+    "motif": "rider",
+    "polygonEdge": 15.08,
+    "finalEdge": 54.19,
+    "iou": 0.667,
+    "grabCut": true
+   },
+   {
+    "motif": "horse",
+    "polygonEdge": 11.94,
+    "finalEdge": 40.55,
+    "iou": 0.682,
+    "grabCut": true
+   }
+  ]
+ },
+ "summary": {
+  "motifsWithGrabCut": 31,
+  "meanPolygonEdge": 30.06,
+  "meanGrabCutEdge": 72.12,
+  "improvedMotifs": 31,
+  "meanIoU": 0.766
+ },
+ "runMs": 72979,
+ "node": "v24.13.1"
+}

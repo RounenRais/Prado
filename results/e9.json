@@ -1,0 +1,132 @@
+{
+ "metric": "edge alignment of depth steps with picture edges (higher = better)",
+ "rows": [
+  {
+   "id": "las-meninas",
+   "floorOnly": {
+    "stepPixels": 0,
+    "meanGradAtSteps": 0,
+    "nearCanny": 0
+   },
+   "withFigures": {
+    "stepPixels": 14777,
+    "meanGradAtSteps": 74.50100978601687,
+    "nearCanny": 0.798064559788861
+   },
+   "guided": {
+    "stepPixels": 12383,
+    "meanGradAtSteps": 90.75320795825579,
+    "nearCanny": 0.7696842445287895
+   }
+  },
+  {
+   "id": "goya-3-mayo",
+   "floorOnly": {
+    "stepPixels": 0,
+    "meanGradAtSteps": 0,
+    "nearCanny": 0
+   },
+   "withFigures": {
+    "stepPixels": 8158,
+    "meanGradAtSteps": 58.75046713697352,
+    "nearCanny": 0.8928658985045355
+   },
+   "guided": {
+    "stepPixels": 5837,
+    "meanGradAtSteps": 70.60707952048203,
+    "nearCanny": 0.8552338530066815
+   }
+  },
+  {
+   "id": "breda",
+   "floorOnly": {
+    "stepPixels": 0,
+    "meanGradAtSteps": 0,
+    "nearCanny": 0
+   },
+   "withFigures": {
+    "stepPixels": 11386,
+    "meanGradAtSteps": 96.99542717650552,
+    "nearCanny": 0.9554716318285614
+   },
+   "guided": {
+    "stepPixels": 15773,
+    "meanGradAtSteps": 100.0562054292043,
+    "nearCanny": 0.963355100488176
+   }
+  },
+  {
+   "id": "annunciation",
+   "floorOnly": {
+    "stepPixels": 0,
+    "meanGradAtSteps": 0,
+    "nearCanny": 0
+   },
+   "withFigures": {
+    "stepPixels": 11299,
+    "meanGradAtSteps": 42.94098154782552,
+    "nearCanny": 0.8421984246393486
+   },
+   "guided": {
+    "stepPixels": 10652,
+    "meanGradAtSteps": 53.831751585029096,
+    "nearCanny": 0.8911941419451747
+   }
+  },
+  {
+   "id": "las-hilanderas",
+   "floorOnly": {
+    "stepPixels": 0,
+    "meanGradAtSteps": 0,
+    "nearCanny": 0
+   },
+   "withFigures": {
+    "stepPixels": 12156,
+    "meanGradAtSteps": 75.5437095094547,
+    "nearCanny": 0.8981572885817704
+   },
+   "guided": {
+    "stepPixels": 14323,
+    "meanGradAtSteps": 85.52013166493596,
+    "nearCanny": 0.9367450953012637
+   }
+  },
+  {
+   "id": "carlos-v-muhlberg",
+   "floorOnly": {
+    "stepPixels": 0,
+    "meanGradAtSteps": 0,
+    "nearCanny": 0
+   },
+   "withFigures": {
+    "stepPixels": 9834,
+    "meanGradAtSteps": 46.900465215745925,
+    "nearCanny": 0.8187919463087249
+   },
+   "guided": {
+    "stepPixels": 10867,
+    "meanGradAtSteps": 56.346941110839225,
+    "nearCanny": 0.842274776847336
+   }
+  }
+ ],
+ "summary": {
+  "floorOnly": {
+   "meanGradAtSteps": 0,
+   "nearCanny": 0,
+   "stepPixels": 0
+  },
+  "withFigures": {
+   "meanGradAtSteps": 65.94,
+   "nearCanny": 0.868,
+   "stepPixels": 11268
+  },
+  "guided": {
+   "meanGradAtSteps": 76.19,
+   "nearCanny": 0.876,
+   "stepPixels": 11639
+  }
+ },
+ "runMs": 2441,
+ "node": "v24.13.1"
+}

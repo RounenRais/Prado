@@ -1,0 +1,287 @@
+{
+ "metric": "PSNR/SSIM of the finished stroke painting against the original",
+ "perArt": {
+  "las-meninas": [
+   {
+    "radius": 51,
+    "strokes": 1755,
+    "psnr": 21.9
+   },
+   {
+    "radius": 24,
+    "strokes": 4186,
+    "psnr": 23.14
+   },
+   {
+    "radius": 10,
+    "strokes": 11841,
+    "psnr": 25.54
+   },
+   {
+    "radius": 5,
+    "strokes": 48932,
+    "psnr": 27.22
+   }
+  ],
+  "goya-3-mayo": [
+   {
+    "radius": 51,
+    "strokes": 1575,
+    "psnr": 21.89
+   },
+   {
+    "radius": 24,
+    "strokes": 4307,
+    "psnr": 23.48
+   },
+   {
+    "radius": 10,
+    "strokes": 12215,
+    "psnr": 25.75
+   },
+   {
+    "radius": 5,
+    "strokes": 51045,
+    "psnr": 27.56
+   }
+  ],
+  "breda": [
+   {
+    "radius": 51,
+    "strokes": 1665,
+    "psnr": 17.52
+   },
+   {
+    "radius": 24,
+    "strokes": 6652,
+    "psnr": 18.84
+   },
+   {
+    "radius": 10,
+    "strokes": 25357,
+    "psnr": 20.64
+   },
+   {
+    "radius": 5,
+    "strokes": 97859,
+    "psnr": 22.37
+   }
+  ],
+  "saturn": [
+   {
+    "radius": 51,
+    "strokes": 1125,
+    "psnr": 21.33
+   },
+   {
+    "radius": 24,
+    "strokes": 2832,
+    "psnr": 22.69
+   },
+   {
+    "radius": 10,
+    "strokes": 8071,
+    "psnr": 24.72
+   },
+   {
+    "radius": 5,
+    "strokes": 35743,
+    "psnr": 26.09
+   }
+  ],
+  "goya-dog": [
+   {
+    "radius": 51,
+    "strokes": 1215,
+    "psnr": 22.29
+   },
+   {
+    "radius": 24,
+    "strokes": 3631,
+    "psnr": 23.08
+   },
+   {
+    "radius": 10,
+    "strokes": 8315,
+    "psnr": 23.97
+   },
+   {
+    "radius": 5,
+    "strokes": 55617,
+    "psnr": 24.65
+   }
+  ],
+  "annunciation": [
+   {
+    "radius": 51,
+    "strokes": 1980,
+    "psnr": 19.4
+   },
+   {
+    "radius": 24,
+    "strokes": 7640,
+    "psnr": 20.5
+   },
+   {
+    "radius": 10,
+    "strokes": 25373,
+    "psnr": 22.01
+   },
+   {
+    "radius": 5,
+    "strokes": 112286,
+    "psnr": 23.31
+   }
+  ],
+  "las-hilanderas": [
+   {
+    "radius": 51,
+    "strokes": 1395,
+    "psnr": 19.23
+   },
+   {
+    "radius": 24,
+    "strokes": 5106,
+    "psnr": 20.57
+   },
+   {
+    "radius": 10,
+    "strokes": 16728,
+    "psnr": 22.38
+   },
+   {
+    "radius": 5,
+    "strokes": 70249,
+    "psnr": 23.91
+   }
+  ],
+  "carlos-v-muhlberg": [
+   {
+    "radius": 51,
+    "strokes": 1710,
+    "psnr": 22.92
+   },
+   {
+    "radius": 24,
+    "strokes": 4547,
+    "psnr": 24.17
+   },
+   {
+    "radius": 10,
+    "strokes": 10835,
+    "psnr": 26.1
+   },
+   {
+    "radius": 5,
+    "strokes": 55233,
+    "psnr": 27.49
+   }
+  ]
+ },
+ "layerMean": [
+  {
+   "layer": 0,
+   "strokes": 1553,
+   "psnr": 20.81
+  },
+  {
+   "layer": 1,
+   "strokes": 4863,
+   "psnr": 22.06
+  },
+  {
+   "layer": 2,
+   "strokes": 14842,
+   "psnr": 23.89
+  },
+  {
+   "layer": 3,
+   "strokes": 65871,
+   "psnr": 25.33
+  }
+ ],
+ "ablation": {
+  "full": {
+   "psnr": 25.16,
+   "ssim": 0.6038,
+   "strokes": 82310,
+   "ms": 4364
+  },
+  "noBristles": {
+   "psnr": 29.34,
+   "ssim": 0.7998,
+   "strokes": 67769,
+   "ms": 2708
+  },
+  "fewerLayers": {
+   "psnr": 23.2,
+   "ssim": 0.5514,
+   "strokes": 8240,
+   "ms": 1812
+  },
+  "shortStrokes": {
+   "psnr": 25.46,
+   "ssim": 0.6183,
+   "strokes": 81431,
+   "ms": 3110
+  }
+ },
+ "subset": [
+  "las-meninas",
+  "breda",
+  "las-hilanderas",
+  "carlos-v-muhlberg"
+ ],
+ "summary": {
+  "layerMean": [
+   {
+    "layer": 0,
+    "strokes": 1553,
+    "psnr": 20.81
+   },
+   {
+    "layer": 1,
+    "strokes": 4863,
+    "psnr": 22.06
+   },
+   {
+    "layer": 2,
+    "strokes": 14842,
+    "psnr": 23.89
+   },
+   {
+    "layer": 3,
+    "strokes": 65871,
+    "psnr": 25.33
+   }
+  ],
+  "ablation": {
+   "full": {
+    "psnr": 25.16,
+    "ssim": 0.6038,
+    "strokes": 82310,
+    "ms": 4364
+   },
+   "noBristles": {
+    "psnr": 29.34,
+    "ssim": 0.7998,
+    "strokes": 67769,
+    "ms": 2708
+   },
+   "fewerLayers": {
+    "psnr": 23.2,
+    "ssim": 0.5514,
+    "strokes": 8240,
+    "ms": 1812
+   },
+   "shortStrokes": {
+    "psnr": 25.46,
+    "ssim": 0.6183,
+    "strokes": 81431,
+    "ms": 3110
+   }
+  }
+ },
+ "runMs": 54857,
+ "node": "v24.13.1"
+}

@@ -1,0 +1,25 @@
+{
+ "metric": "synthetic webcam clip with known face box (180 frames); correct = centre error < half the face width",
+ "summary": {
+  "haar": {
+   "widthCorrelation": 0.996,
+   "frames": 160,
+   "detectionRate": 1,
+   "correctRate": 1,
+   "medianCentreErrPx": 5.3,
+   "medianWidthErr": 0.487,
+   "meanMs": 24.2
+  },
+  "skin": {
+   "widthCorrelation": 0.855,
+   "frames": 160,
+   "detectionRate": 0.744,
+   "correctRate": 0.744,
+   "medianCentreErrPx": 58.5,
+   "medianWidthErr": 0.02,
+   "meanMs": 34.6
+  }
+ },
+ "runMs": 28410,
+ "node": "v24.13.1"
+}

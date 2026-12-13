@@ -1,0 +1,477 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage[turkish,shorthands=off]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\journal{Görüntü İşleme dersi projesi}
+\abstracttitle{Özet}
+\keywordtitle{Anahtar kelimeler}
+\myfooter[L]{Görüntü İşleme dersi proje makalesi}
+\setlength{\tabcolsep}{4pt}
+\setlength{\emergencystretch}{3em}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Prado 3B: Klasik Görüntü İşleme ile Tablolarda Zaman Yolculuğu\\
+\large \emph{Tour Into the Picture}'ın otomasyonu, fırça darbesiyle tersine boyama ve baş takipli 2,5B görüntüleme}
+
+\author{Yunus Aksu}
+\address{Sakarya Uygulamalı Bilimler Üniversitesi, Türkiye\\ \texttt{24010903023@subu.edu.tr}}
+
+\begin{abstract}
+Madrid'deki Prado Müzesi'nin kamu malı sekiz tablosunun her birinde ``zamanda geriye yolculuk'' yapılabilen, tarayıcı tabanlı bir sanal
+müze olan \emph{Prado 3B}'yi sunuyoruz: bugünkü vernikli yüzeyden, kendini fırça darbesi fırça darbesi
+``boyasını çözen'' bir tabloya ve başını oynatarak içine bakılan katmanlı bir sahneye. Gösterilen her şey
+yalnızca klasik görüntü işleme (OpenCV.js) ile yeniden üretim görüntüsünden hesaplanır; hiçbir sinir ağı görüntü
+üretmez ya da düzenlemez, önceden eğitilmiş tek bileşen baş takibi için kullanılan Viola--Jones yüz algılayıcıdır.
+Temel makalemiz \emph{Tour Into the Picture} (Horry vd., 1997) olup arayüzü; kaçış noktasını, arka duvarı, ön plan maskelerini ve
+arka plan dolgusunu elle yerleştirmeyi gerektirir. Bu adımları Hough doğruları ve RANSAC, GrabCut ve push-pull/yansıtılmış
+detay/Telea doldurucusu ile otomatikleştiriyor; sistemi ayrıca (i) Hertzmann'ın yöntemini izleyen, yapı tensörü ile yönlenen ve
+tabloyu tersine oynatan bir fırça darbesi boyacısı, (ii) 2,5B paralaksi süren öğrenmesiz bir derinlik önseli (zemin düzlemi
+yasası, figür temas satırları, yönlendirmeli süzgeç), (iii) bir belirginlik haritası ve (iv) baş takipli eksen dışı görüntüleme ile
+genişletiyoruz. Ablasyonlu dokuz deney, neyin işe yaradığını ve neyin yaramadığını bildirir: GrabCut konturları görüntü kenarlarında
+yer alır (ortalama gradyan $72{,}1$, elle çizilen çokgenlerde $30{,}1$); RANSAC kaçış noktasını yapay denemelerin $\%100$'ünde
+$\%86$ aykırı orana kadar bulur, en küçük kareler ise aykırılar $\%50$'ye ulaştığında en fazla $\%4$ başarı sağlar; fakat gerçek
+\emph{Las Meninas}'ta gereken 8 içten yalnızca 5'ini bulur. Doldurucumuz PSNR'da Navier--Stokes'a yenilir ($25{,}2$'ye karşı $27{,}3$\,dB), buna
+karşın fırça dokusunu koruyan tek yöntemdir (doku oranı $0{,}76$'ya karşı $0{,}16$). Kod ve veri açıktır.
+\end{abstract}
+
+\begin{keyword}
+tek görüntüden 3B \sep tour into the picture \sep fırça darbesiyle çizim \sep yapı tensörü \sep yönlendirmeli süzgeç \sep
+GrabCut \sep kaçış noktası \sep baş takipli perspektif \sep dijital kültürel miras
+\end{keyword}
+
+\end{frontmatter}
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Giriş}
+\label{sec:intro}
+
+Müze yeniden üretimleri düzdür, oysa bir tablo bir sürecin sonudur: bir çizimin üzerine serilmiş, derinliği olan bir mekanı
+betimleyen fırça darbeleri yüzeyi. Ziyaretçinin elinde yalnızca bir fotoğraf varken, görüntü değiştiren ya da üreten
+öğrenilmiş hiçbir model kullanmadan, \emph{klasik} görüntü işlemenin bu süreci ve bu mekanı ne kadar geri getirebileceğini
+soruyoruz. Yanıtı \emph{Prado 3B} olarak kuruyoruz: yürünebilen bir salon, her tablonun önünde bir ``zaman çubuğu'' ve tablonun
+içine dalış içeren bir web uygulaması (three.js ve OpenCV.js).
+
+Tek bir görüntüye girmenin öncü yöntemi \emph{Tour Into the Picture}'dır (TIP) \cite{horry1997tip}: kullanıcı örsümcek ağı
+çizer (kaçış noktası, iç dikdörtgen), ön plandaki nesneleri işaretler, bir arka plan sağlar; sistem kutu biçimli bir oda ve
+billboard'lar kurar. Zayıf noktası her resim için yinelenmesi gereken el emeğidir. Son dönem öğrenilmiş yöntemler derinliği üretir ve
+açığa çıkan bölgeleri ağlarla doldurur \cite{shih2020photo3d,yang2024depthanythingv2}. Biz bilerek kısıtlı olan karşıt yolu seçiyoruz: her
+işleç klasiktir; böylece her adım incelenebilir, ölçülebilir ve açıklanabilir.
+
+\paragraph{Katkılar}
+\begin{enumerate}
+\item \textbf{TIP'in otomasyonu.} \texttt{HoughLinesP} ve RANSAC ile kaçış noktası, kaba çokgenlerle başlatılan GrabCut ile figür
+katmanları ve bir arka plan doldurucusu (push-pull piramidi, yansıtılmış detay, Telea); her biri sıradan alternatifine karşı
+ölçülmüştür (Bölüm~\ref{sec:exp}).
+\item \textbf{Tersine boyama.} Yapı tensörüyle yönlenen, resmi kendi piksellerinden kabadan inceye yeniden kuran çok katmanlı bir
+fırça darbesi boyacısı; geriye oynatıldığında resim kendi boyasını çözer (Bölüm~\ref{sec:strokes}).
+\item \textbf{Öğrenmesiz bir derinlik önseli} (zemin düzlemi yasası, figür temas satırları, yönlendirmeli süzgeç); katmanlı sahneyi baş
+takipli paralakslı sürekli bir 2,5B kabartmaya çevirir (Bölüm~\ref{sec:depth}).
+\item \textbf{Dürüst değerlendirme.} Sayısal ölçütte seçtiğimiz yöntemin kaybettiği durumlar dahil ablasyonlu dokuz deney ve
+105 otomatik testli açık kaynak bir uygulama.
+\end{enumerate}
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{İlgili çalışmalar}
+\label{sec:related}
+
+\paragraph{Tek bir görüntüye girmek}
+TIP \cite{horry1997tip}, bir kaçış noktasından, bir iç dikdörtgenden ve elle kesilmiş ön plandan tek noktalı perspektif
+bir oda kurar. Sonraki sistemler elle yapılan adımları öğrenilmiş bileşenlerle değiştirir: Shih vd. \cite{shih2020photo3d} bir RGB-D
+görüntüyü katmanlı bir derinlik görüntüsüne çevirip açığa çıkan yerleri bir ağla doldurur; Depth Anything~V2
+\cite{yang2024depthanythingv2} gibi tek görüntüden derinlik kestiren temel modeller derinliği sağlar. Biz klasik işleçlerde kalıyor, bu çalışmaları
+yalnızca öğrenilmiş bir hattın neyi ekleyebileceğinin karşılaştırma noktası olarak kullanıyoruz (Bölüm~\ref{sec:discussion}).
+
+\paragraph{Fırça darbesiyle çizim}
+Resim boyalı görüntü üretimi darbeleri görünt\"ünün yönlendirmesiyle yerleştirir: Litwinowicz \cite{litwinowicz1997impressionist}
+darbeleri kenarlar boyunca yönlendirir, Hertzmann \cite{hertzmann1998painterly} tuval bulanık bir referanstan hâlâ farklı olan her yere
+giderek küçülen eğri fırça darbeleri çizer, Kang vd. \cite{kang2009flow} stilizasyon süzgeçlerini yönlendirmek için bir kenar teğet
+akışını düzleştirir. Yakın tarihli bir derleme \cite{nolte2023sbr} sezgisel ve öğrenilmiş yaklaşımları kapsar. Biz Hertzmann'ı
+yapı tensörü yön alanıyla izliyoruz, ama sonucu farklı bir amaç için kullanıyoruz: resmin kendini inşa ettiği bir zaman ekseni.
+
+\paragraph{Bölütleme, tamamlama ve belirginlik}
+GrabCut \cite{rother2004grabcut} kaba bir başlangıçtan figür çıkarır. Hızlı ilerleyen cephe (fast marching) yöntemi \cite{telea2004inpainting} ya da örnek
+tabanlı doldurma \cite{criminisi2004exemplar} gizli arka planı yeniden kurar. Belirginlik haritaları Itti vd.'nin kontrast modelini
+\cite{itti1998saliency} ya da tayf artığını \cite{hou2007spectral} izler. Hough \cite{duda1972hough} çizgi parçaları üzerinde RANSAC
+\cite{fischler1981ransac} kaçış noktası için standart yoldur; Jin vd. \cite{jin2021imb} sağlam kestirimin geometrik hatların sonucunu
+ne kadar belirlediğini gösterir.
+
+\paragraph{Baş takipli görüntüleme}
+Deering \cite{deering1992hrvr}, ekranı bir pencere gibi davranan sabit pencereden baş takipli eksen dışı görüş hacmini tanımladı;
+biz bunu bir web kamera yüz algılayıcısı \cite{viola2001cascade} ve 1\,\texteuro{} süzgeçi \cite{casiez2012onefilter} ile sürüyoruz.
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Temel yöntem ve otomatikleştirdiklerimiz}
+\label{sec:base}
+
+TIP bir odayı beş kullanıcı girdisinden kurar. Tablo~\ref{tab:tip} bunları ve sistemimizde yerlerini alanları listeler. İki adım tam
+otomatik değildir ve bunu açıkça söylüyoruz: GrabCut'ı \emph{başlatan} ön plan çokgenleri hâlâ elle yerleştirilir (8 tabloda
+31 motif) ve \emph{Las Meninas}'ın kaçış noktası, RANSAC bu tabloda iç nokta eşiğine ulaşamadığı için elle konan bir ipucuna
+döner (Bölüm~\ref{sec:exp}).
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{p{2.9cm}p{3.5cm}p{5.6cm}}
+\toprule
+TIP girdisi (elle) & Bizim yerine koyduğumuz & İşleçler \\
+\midrule
+Kaçış noktası & otomatik, yedek olarak ipucu & Canny, \texttt{HoughLinesP}, açı süzgeci, RANSAC, iç noktalarda en küçük kareler \\
+İç dikdörtgen (arka duvar) & görüntü kenarlarına oturtulur & her kenarın $\pm\%2{,}5$'ınde 2 px'lik kutularda yatay/dikey Hough oyları \\
+Ön plan maskeleri & kaba çokgenlerden hesaplanır & GrabCut (5 yineleme), morfoloji, bağlı bileşenler \\
+Kesilen nesnelerin arka planı & hesaplanır & push-pull piramidi, yansıtılmış detay, Telea \\
+Figürlerin derinliği & hesaplanır & temas satırında zemin yasası $z\propto1/(y-y_h)$ \\
+\bottomrule
+\end{tabular}
+\caption{Tour Into the Picture'ın elle girdileri ve klasik karşılıkları.}
+\label{tab:tip}
+\end{table}
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Yöntem}
+\label{sec:method}
+
+Tüm aşamalar Node.js'te ve tarayıcıda aynı OpenCV.js (WebAssembly) kodu ile çalışır. Ağır olanlar çevrimdışı önceden hesaplanır;
+hafif olanlar (kontrast onarımı, yeniden aydınlatma) yükleme anında çalışır. Şekil~\ref{fig:stages} bir tablonun aşamalarını
+gösterir.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/stages.jpg}
+\caption{\emph{Las Hilanderas}: yeniden üretim, üç fırça darbesi aşaması (incedan kabaya), ince kenar alt çizimi ve figürlerin çıkarıldığı arka plan.}
+\label{fig:stages}
+\end{figure}
+
+\subsection{Figür katmanları ve arka plan}
+Her motif kaba bir çokgendir. Bunu bir trimap'e çeviririz (\texttt{fillPoly}, olası arka plan bandı için \texttt{dilate}, kesin ön plan
+çekirdiği için \texttt{distanceTransform}), maske başlatmalı \texttt{grabCut} çalıştırırız, sonucu açma/kapama ve bağlı bileşenlerle
+temizleriz ve GrabCut çokgenin $\%35$'inden azını koruyorsa çokgene döneriz. Kesilen nesnelerin bıraktığı boşluklar push-pull (piramit,
+normalleştirilmiş evrişim) ile doldurulur; bilinen pikselin yüksek frekanslı detayı $I-G_\sigma*I$ en yakın boşluk sınırı boyunca
+yansıtılıp ($2q-p$) eklenir, böylece fırça dokusu düz bir leke yerine sürer; \texttt{inpaint} (Telea) dikiş bantını temizler.
+
+\subsection{Kaçış noktası}
+Canny kenarları ve \texttt{HoughLinesP} çizgi parçaları verir; figürler üzerindekiler çıkarılır, resim düzlemine paralel olan
+yataya ve dikeye yakın olanlar atılır. RANSAC iki rastgele parçanın kesişimini hipotez alır ve ona $1{,}2^\circ$ içinde bakan
+parçaların toplam uzunluğuyla puanlar; kazanan, iç noktaları üzerinde ağırlıklı en küçük kareler ile iyileştirilir ve
+yalnızca en az 8 iç noktayla kabul edilir.
+
+\subsection{Tersine boyama: yapı tensörüyle fırça darbeleri}
+\label{sec:strokes}
+Hertzmann'ı \cite{hertzmann1998painterly} izliyoruz. $R_i$ yarıçaplı bir fırça katmanı tuvali Gauss ile bulanıklaştırılmış bir referansla
+karşılaştırır; aralığı $R_i$ olan bir ızgarada yerel hata $T_i$ eşiğini aştığı yerde bir darbe başlatır. Darbe yönü Sobel
+gradyanlarının yapı tensöründen
+$J=G_\sigma*\!\left[\begin{smallmatrix}I_x^2 & I_xI_y\\ I_xI_y & I_y^2\end{smallmatrix}\right]$ gelir: baskın gradyan açısı
+$\tfrac12\operatorname{atan2}(2J_{xy},J_{xx}-J_{yy})$'dir ve darbe ona dik ilerler, alanla birlikte eğilir. Dört katman (1200\,px genişlikli
+bir resim için yarıçaplar 24, 12, 6, 3 px ve resimle ölçeklenir; eşikler 34, 24, 16, 10) bulanık bir alt boyanın üzerine kabadan inceye
+boyanır; her darbe, aynı zamanda bir yükseklik haritası yazan bir kıl profiliyle damgalanır ve bu harita impasto için Sobel tabanlı
+normalle yeniden aydınlatılır. Uygulamanın en kaba iki aşaması ayrı çıkarılır: daha büyük iki fırça (aynı ölçekte yarıçap 30 ve 14)
+ve $0$ ile $8$ eşikleriyle; fırçalar tuvali bulanık alt boyayı görsün diye bırakmak yerine tamamen kaplar (block-in). İki ince aşama
+yukarıdaki katmanlardan gelir. Görüntüleyici aşamaları geriye oynatır: bugünkü resim, ince darbeler, kaba darbeler, block-in, kenar alt çizimi.
+
+\subsection{Öğrenmesiz derinlik önseli ve 2,5B kabartma}
+\label{sec:depth}
+Zemini ve ufuk satırı $v_h$ görünen bir tablo için $v$ satırındaki normalleştirilmiş derinlik
+\begin{equation}
+d_{\text{zemin}}(v)=\frac{\ln\!\big(z(v)/z_{\text{yakın}}\big)}{\ln\!\big(z_{\text{uzak}}/z_{\text{yakın}}\big)},\qquad z(v)=\frac{1}{v-v_h},
+\end{equation}
+şeklindedir ve $[0,1]$'e kırpılır; ufuk ve üstü uzak sayılır. Figür zeminde durur, bu yüzden maskesi en alttaki temas satırının zemin
+derinliğini alır (ata binen süvari atın derinliğini alır). Birleştirilmiş harita sonra parlaklıkla yönlendirilen yönlendirmeli
+süzgeçle \cite{he2013guided} ($r=10$, $\varepsilon=2\cdot10^{-3}$, \texttt{boxFilter} ile) resmin kenarlarına oturtulur. Harita, her katman düzlemini bir
+referans gözün ışınları boyunca kaydırır; böylece ön görüntü değişmez, derinlik yalnızca göz hareket edince ortaya çıkar. Bu,
+\emph{ölçüm değil}, makul bir kabartmadır ve arayüz onu öyle etiketler. Şekil~\ref{fig:depth} dört haritayı gösterir.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/depth.jpg}
+\caption{Her tablonun altında derinlik önseli (parlak = uzak, koyu = yakın): \emph{Las Meninas}, \emph{3 Mayıs 1808}, \emph{Las Hilanderas}, \emph{V.\ Carlos Mühlberg'de}.}
+\label{fig:depth}
+\end{figure}
+
+\subsection{Belirginlik, baş takipli görüntüleme ve arayüz}
+Belirginlik, $L$, $a$, $b$ üzerinde çok ölçekli bir merkez-çevre haritasıdır (\cite{itti1998saliency}'i izleyerek); kabartma ışığı kipi
+parlaklığı yükseklik sayar ve fareyle sürülen bir ışıkla yeniden aydınlatır. Bir Haar kaskadı \cite{viola2001cascade} (ya da
+\texttt{?tracker=skin} ile modelsiz bir ten rengi artı kare farkı izleyici) bir web işçisinde (Web Worker) yüz kutusunu verir; 1\,\texteuro{} süzgeçi
+\cite{casiez2012onefilter} onu düzleştirir ve eksen dışı görüş hacmi \cite{deering1992hrvr} baş kaymasını bir bakış noktasına çevirir. Başı
+yaklaştırmak ya da uzaklaştırmak zaman ekseninde ilerletir. 13 eserin (8 tablo, 5 heykel) her biri, tablonun motiflerini gösteren bir hikaye
+paneli açan tıklanabilir bir bilgi simgesi taşır; Şekil~\ref{fig:app} çalışan uygulamayı gösterir.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/app_hall.jpg}\\[2pt]
+\includegraphics[width=0.78\linewidth]{figures/app_strokes.jpg}
+\caption{Uygulamadan ekran görüntüleri. Üst: salon ve çerçeveler üzerindeki bilgi simgeleri. Alt: \emph{V.\ Carlos Mühlberg'de}'nin zaman ekseninde
+dört noktası (ince darbeler, block-in, alt çizim).}
+\label{fig:app}
+\end{figure}
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Veri}
+\label{sec:data}
+
+Hepsi kamu malı olan ve Wikimedia Commons'tan alınan (bazıları ``Prado in Google Earth'' taramalarından) sekiz tablo kullanıldı.
+Tablo~\ref{tab:data} bunları listeler (\emph{V.\ Carlos} = \emph{V.\ Carlos Mühlberg'de}). Motif çokgenlerini biz çizdik; bu eserler için
+hiçbir etiket yoktur, bu yüzden her deney ya öz denetimlidir (resmin gizlenmiş bir bölgesi gerçek değerdir), ya bilinen
+gerçeğe sahip yapaydır, ya da resmin kendisine göre ölçülmüştür.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{llrrr}
+\toprule
+Tablo & Sanatçı & Yıl & Görüntü (px) & Motif \\
+\midrule
+\emph{Las Meninas} & Vel\'azquez & 1656 & $3840\times4420$ & 11 \\
+\emph{3 Mayıs 1808} & Goya & 1814 & $3840\times2961$ & 7 \\
+\emph{Breda'nın Teslimi} & Vel\'azquez & 1634--35 & $3051\times2516$ & 5 \\
+\emph{Satürn} & Goya & 1820--23 & $1661\times3051$ & 2 \\
+\emph{Köpek} & Goya & 1820--23 & $1797\times3051$ & 3 \\
+\emph{Müj\-de} & Fra Angelico & yakl.\,1425 & $3840\times3789$ & 5 \\
+\emph{Las Hilanderas} & Vel\'azquez & yakl.\,1655--60 & $2911\times2008$ & 6 \\
+\emph{V.\ Carlos} & Titian & 1548 & $3840\times4556$ & 3 \\
+\bottomrule
+\end{tabular}
+\caption{Veri kümesi. Kaynaklar ve lisanslar \texttt{assets/CREDITS.md} içindedir.}
+\label{tab:data}
+\end{table}
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Deneyler}
+\label{sec:exp}
+
+Tüm deneyler, uygulamayla aynı OpenCV.js kodu ile Node.js'te (\texttt{node experiments/run.mjs e1 \dots{} e9}), her biri için belirtilen
+analiz çözünürlüğünde çalışır. PSNR ve SSIM \cite{wang2004ssim}'i izler.
+
+\subsection{Figür maskeleri (E2)}
+Bir maske, konturu gerçek kenarlar üzerindeyse iyidir. Kontur boyunca ortalama Sobel gradyan büyüklüğünü ölçeriz: kaba çokgen $30{,}1$,
+GrabCut maskesi $72{,}1$ alır ve GrabCut 31 motifin hepsini iyileştirir. Çokgen ile GrabCut maskesi arasında ortalama IoU $0{,}77$'dir; bu,
+sahip olmadığımız bir gerçeğe göre doğruluk değil, başlangıçla uyumdur. Şekil~\ref{fig:masks} iki örnek gösterir.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/masks.jpg}
+\caption{\emph{Las Hilanderas} ve \emph{V.\ Carlos Mühlberg'de} için hesaplanan maskeler ve başlangıç çokgenleri.}
+\label{fig:masks}
+\end{figure}
+
+\subsection{Arka plan doldurma (E3)}
+Figür boyutunda dokuz bölgeyi (her biri resmin yaklaşık $\%4{,}4$'ü, 800\,px görüntüler) figürsüz yerlerde gizler ve beş doldurucuyu gizlenen
+piksellere karşı karşılaştırırız. PSNR ve SSIM boşluk içinde hesaplanır; doku oranı, dolgunun yüksek frekans enerjisinin
+(ortalama $|\nabla^2|$) orijinalinkine oranıdır ($1$ ideal), doku hatası ise ortalama $|1-\text{oran}|$'dır.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Yöntem & PSNR (dB) & SSIM & Doku oranı & Doku hatası & ms \\
+\midrule
+Telea & 26,41 & 0,743 & 0,30 & 0,69 & 64 \\
+Navier--Stokes & \textbf{27,33} & \textbf{0,749} & 0,16 & 0,82 & 62 \\
+push-pull & 25,73 & 0,742 & 0,09 & 0,89 & 59 \\
+push-pull + yansıma & 25,30 & 0,685 & \textbf{0,84} & \textbf{0,23} & 213 \\
+bizimki (tam) & 25,22 & 0,684 & 0,76 & 0,31 & 275 \\
+\bottomrule
+\end{tabular}
+\caption{E3: arka plan doldurma, dokuz boşluğun ortalaması. En iyi değer kalın.}
+\label{tab:e3}
+\end{table}
+
+Yöntemimiz PSNR ya da SSIM'de \emph{kazanmıyor}: düz dolgular ortalama kare hata anlamında gizli piksellere daha yakındır ve en iyisi
+Navier--Stokes'tur. Ama izleyicinin baktığı yerde kazanır: diğer yöntemler düz renkle doldurur (doku oranları $0{,}09$--$0{,}30$), bizimki
+fırça işçiliğini korur (0,76; yansıtılmış detaylı push-pull tek başına $0{,}84$'e ulaşır, Telea dikiş geçişi biraz dokudan
+verip daha temiz kenar alır). Böyle büyük bir boşluk geri kazanılamadığı için sayılar yöntemleri sıralar, gerçeği ölçmez.
+Şekil~\ref{fig:e3} tabloyu çizer.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/e3_holes_tr.pdf}
+\caption{E3: beş doldurucunun PSNR, SSIM ve doku oranı (``bizimki'' mavi; kesikli çizgi = ideal doku).}
+\label{fig:e3}
+\end{figure}
+
+\subsection{Kaçış noktası (E4)}
+Gerçek kaçış noktası bilinen yapay tek noktalı perspektif sahnelerde (satır başı 200 deneme; noktadan geçen, $0{,}4^\circ$ açısal gürültülü 25 parça;
+0, 25, 75 ya da 150 rastgele aykırı parça) tüm parçalar üzerinde en küçük kareler ile RANSAC ve iyileştirmeyi karşılaştırırız.
+Başarı, hatanın $0{,}02$ görüntü genişliğinin altında kalmasıdır.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{rrrrrr}
+\toprule
+Ayk. & Pay & EKK hata & EKK başarı & RANSAC hata & RANSAC başarı \\
+\midrule
+0 & \%0 & 0,0010 & 1,00 & 0,0010 & 1,00 \\
+25 & \%50 & 0,0952 & 0,04 & 0,0012 & 1,00 \\
+75 & \%75 & 0,1266 & 0,01 & 0,0013 & 1,00 \\
+150 & \%86 & 0,1316 & 0,01 & 0,0013 & 1,00 \\
+\bottomrule
+\end{tabular}
+\caption{E4: yapay sahnelerde kaçış noktası (hata görüntü genişliği cinsinden; EKK = en küçük kareler).}
+\label{tab:e4}
+\end{table}
+
+RANSAC $\%86$'ya kadar aykırılardan etkilenmez; en küçük kareler $\%50$'de çöker (Şekil~\ref{fig:e4}). Yapay sonuç tüm hikaye değildir.
+Gerçek \emph{Las Meninas}'ta (227 parça, süzgeçten sonra 21 eğik) RANSAC yalnızca 5 iç nokta bulur; eşik 8 olduğundan kestirim reddedilir ve
+elle konan ipucu kullanılır. Reddedilen kestirim bu ipucundan $0{,}064$ görüntü genişliği uzaktır. Karanlık, geriye giden kenarları az ve fırça
+işçiliği yoğun bir resim çizgi tabanlı kestirim için zor bir girdidir; dolayısıyla ``otomatik'' iddiası temiz çizgi kümelerinde algoritma için
+geçerlidir, bu tablo için değil.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/e4_vp_tr.pdf}
+\caption{E4: aykırı parça payına göre hata ve başarı oranı.}
+\label{fig:e4}
+\end{figure}
+
+\subsection{Tersine boyama (E8, E6)}
+Tablo~\ref{tab:e8a} sekiz tablo üzerinden ortalaması alınan üretim darbe katmanlarını, Tablo~\ref{tab:e8b} ise tasarımın 800\,px'te dört tablo
+(\emph{Las Meninas}, \emph{Breda}, \emph{Las Hilanderas}, \emph{V.\ Carlos Mühlberg'de}) üzerindeki ablasyonunu verir.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Katman (kabadan inceye) & Darbe & PSNR (dB) \\
+\midrule
+0 (block-in, büyük fırça) & 1\,553 & 20,81 \\
+1 (block-in, orta fırça) & 4\,863 & 22,06 \\
+2 (ince) & 14\,842 & 23,89 \\
+3 (en ince) & 65\,871 & 25,33 \\
+\bottomrule
+\end{tabular}
+\caption{E8a: sekiz tablo üzerinde üretim darbe katmanlarının ortalaması.}
+\label{tab:e8a}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Değişken & PSNR (dB) & SSIM & Darbe & ms \\
+\midrule
+tam (varsayılan) & 25,16 & 0,604 & 82\,310 & 4\,364 \\
+kıl dokusu yok & \textbf{29,34} & \textbf{0,800} & 67\,769 & 2\,708 \\
+2 katman (12 ve 6) & 23,20 & 0,551 & 8\,240 & \textbf{1\,812} \\
+kısa darbeler (uzunluk 6) & 25,46 & 0,618 & 81\,431 & 3\,110 \\
+\bottomrule
+\end{tabular}
+\caption{E8b: darbe boyacısının ablasyonu.}
+\label{tab:e8b}
+\end{table}
+
+Sadakat katmanla tekdüze yükselir (20,8'den 25,3\,dB'ye); yani aşamalar bir ressamın inşa edeceği sırayla dizilidir. İki ablasyon umulandan
+daha az gurur vericidir. Kıl dokusu yapısı gereği 4,2\,dB ve 0,20 SSIM'e mal olur: o ölçekte orijinalde olmayan yapı ekler; darbelerin boya gibi okunmasını
+sağladığı için tutuyoruz (Şekil~\ref{fig:app}). Kısa darbeler ise PSNR'da uzun eğri darbelerden hafifçe \emph{iyidir} (25,46'ya karşı 25,16\,dB);
+yani yön alanı boyunca uzun darbeler görüntü kazandırır, sadakat değil. Dört katmanın ikisini atmak 2\,dB'ye mal olur. Karşılaştırma için
+uygulamanın önceki aşaması, $k$-ortalamalar renk nicemlemesi \cite{arthur2007kmeanspp}, benzer aşama sayılarında daha yüksek PSNR verir (E6: $k=4$'te
+24,3\,dB, 8'de 27,0, 16'da 29,1, 64'te 32,3) ama posterize bir fotoğraf gibi görünür; yedek olarak saklıyoruz. Şekil~\ref{fig:e8} iki tabloyu
+çizer.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/e8_strokes_tr.pdf}
+\caption{E8: katmana göre sadakat (sol) ve ablasyon (sağ).}
+\label{fig:e8}
+\end{figure}
+
+\subsection{Derinlik önseli (E9)}
+Önsel bir ufka ihtiyaç duyar; bu yüzden sekiz tablodan altısı uygundur (\emph{Satürn} ve \emph{Köpek}'in zemini yoktur ve azaltılmış genlikli bir
+kabartma kullanır). Derinlik \emph{basamakları} resim kenarlarına mı düşüyor diye soruyoruz: derinlik gradyanının $0{,}25$'i aştığı piksellerde
+ortalama parlaklık gradyan büyüklüğünü ve bir Canny kenarına 2\,px içinde kalanların payını bildiririz.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Değişken & Basamak px & Gradyan & Canny yakını \\
+\midrule
+yalnızca zemin yasası & 0 & -- & -- \\
++ figür temas satırları & 11\,268 & 65,9 & 0,868 \\
++ süzgeç (bizimki) & 11\,639 & \textbf{76,2} & \textbf{0,876} \\
+\bottomrule
+\end{tabular}
+\caption{E9: derinlik basamaklarının kenar hizalaması, altı tablonun ortalaması (768\,px).}
+\label{tab:e9}
+\end{table}
+
+Tek başına zemin yasası pürüzsüz bir eğimdir ve hiç basamağı yoktur; bu yüzden bir figürü arkasındaki duvardan ayıramaz.
+Figürler eklenince basamaklar oluşur; yönlendirmeli süzgeç bunların altındaki gradyanı $\%16$ artırır ($65{,}9\rightarrow76{,}2$). Canny kenarına yakınlık payı
+neredeyse oynamaz ($0{,}868\rightarrow0{,}876$): figür maskeleri zaten kenara hizalıydı (E2) ve süzgeç öğrenmeden çoğunlukla bunların içini
+inceltir. Ölçüt hizalamayı ölçer, derinliğin doğruluğunu değil; tablolar için gerçek derinlik bilgimiz yoktur.
+
+\subsection{Belirginlik (E1) ve baş takibi (E5)}
+Zenginleşme, belirginlik kütlesinin figür maskeleri içindeki payının alan oranına bölünmesidir (düz harita için $1$). Tam model $1{,}77$ alır;
+merkez önyargı haritası $1{,}30$. En belirgin pikselin $\%5$'inin $\%51{,}6$'sı figürlere denk gelir, rastlantıyla beklenen $\%27{,}6$; yalnızca parlaklık
+$1{,}57$'ye, yalnızca kaba ölçekler $1{,}59$'a düşer. İnce ölçekler tek başına tam modeli eşler ($1{,}77$); yani kazanç renk kanallarından ve ince
+ölçeklerden gelir, kaba olanlardan değil. Ortalama bir yayılımı saklar (\emph{Müjde}'de $1{,}09$'dan \emph{Köpek}'te $4{,}83$'e): zenginleşme figür
+tuvalin küçük bir parçasıysa şişer, figür çevresinden belirgin değilse düşük kalır.
+
+Bilinen yüz kutulu yapay bir web kamera klibinde (160 değerlendirilen kare) Haar algılayıcısı yüzü karelerin $\%100$'ünde bulur (320 px'lik karede merkez hatası
+5,3\,px, genişliğin gerçekle korelasyonu $0{,}996$, kare başına 24\,ms); modelsiz ten rengi izleyicisi $\%74{,}4$'ünde (58,5\,px, $0{,}855$, 35\,ms). Haar kutusunun
+sabit bir ölçek kayması vardır (ortanca göreli genişlik hatası $0{,}49$) ve bu, eğilme hareketinin kullandığı genişlik oranında birbirini götürür. Bu
+yüzden Haar varsayılan, ten rengi izleyicisi yedektir.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/saliency.jpg}
+\caption{Tablolar ve belirginlik haritaları (E1).}
+\label{fig:saliency}
+\end{figure}
+
+\subsection{Maliyet ve hız (E7)}
+2048\,px'te çevrimdışı maliyetler (ms): kontrast onarımı 545, onarılmış renkler 226, belirginlik 448, $k$-ortalamalar 2\,504 ($k=64$) ile 7\,601
+($k=4$) arası, kenar alt çizimi 3\,626, GrabCut katmanları ve arka plan 26\,542, ışık kaynağı 103. Tam darbe üretimi tablo başına 40--350\,s sürer (en
+ayrıntılı olan \emph{Müjde}'de en uzun). Bir dizüstü GPU'da donanım hızlandırmalı başsız (headless) Chromium'da salon ve dalış saniyede 53--63 kare
+çalışır.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/app_relief.jpg}
+\caption{\emph{Las Hilanderas}, dalış görüntüsü. Üst satır: kabartma kapalı; alt satır: kabartma açık; sol ve sağ sütun: göz sola ve sağa
+kaydırıldı. Kabartma açıkken figürler arka plandan sürekli paralaksla ayrılır.}
+\label{fig:relief}
+\end{figure}
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Tartışma}
+\label{sec:discussion}
+
+\paragraph{Klasik hat ne kazandırır}
+Her çıktı, orijinal piksellerin bir dönüşümüdür, her adımın ölçülebilir bir etkisi vardır ve yeni bir tablo, elle konan
+başlangıçlar dışında dakikalarca hesaplamaya mal olur. Uygulama sadık kalır: simülasyonlar (yaşlanmamış boyanın renkleri,
+kabartma derinliği, darbe sırası) arayüzde öyle etiketlenir.
+
+\paragraph{Ne kazandırmaz}
+Başlangıçlar elle konur ve en önemli tablonun kaçış noktası kendiliğinden bulunamaz. Açığa çıkan bölgeler gerçek gizli içerikle değil
+makul dokuyla doldurulur ve \cite{shih2020photo3d} gibi bir ağ bunu daha iyi yapar (öğrenilmiş bir derinlik modeli de varsayılan değil ölçülmüş derinlik verir);
+bu veride bir karşılaştırma gelecek iştir. Darbe sırası sanatçının boyadığı sıra değildir: ayrıntıya göre bir sıralamadır. Kullanıcı çalışması
+yapmadık; dolayısıyla ``etkileyici'' yazarların gözlemidir, sonuç değil.
+
+\paragraph{Geçerliliğe tehditler}
+Deneyler küçüktür (sekiz tablo, 31 motif, dokuz boşluk, 200 yapay deneme); E4 yapay çizgi kümeleri, izleyici testi ise Vel\'azquez'in kendi boyalı
+yüzünden üretilmiş, düz bir duvar önündeki yapay bir klip kullanır; bu, gerçek bir web kameradan kolaydır. Derinlik ölçütü hizalamanın
+vekilidir.
+
+%% ---------------------------------------------------------------------------------------------------------------
+\section{Sonuç}
+\label{sec:conclusion}
+
+\emph{Tour Into the Picture}'dan yola çıkarak elle yapılan adımları Hough/RANSAC, GrabCut ve dokuyu koruyan bir doldurucuyla değiştirdik;
+bir resmi tersine oynatan yapı tensörlü bir darbe boyacısı ve paralaks veren yönlendirmeli süzgeçli öğrenmesiz bir derinlik önseli ekledik.
+Ölçümler yapay rejimde bölütleme ve kaçış noktası adımlarını destekler, dokuyu koruyan doldurmanın dokuda kazanıp PSNR'da kaybettiğini ve darbelerin
+tasarım gereği sadakati görüntü karşılığında takas ettiğini gösterir. Sıradaki adımlar motifler için otomatik başlangıç, öğrenilmiş bir
+derinlik modeliyle karşılaştırma ve bir tablonun kamera görüntüsünün katalogla eşleştirilmesidir.
+
+\section*{Veri ve kod erişilebilirliği}
+Kaynak kod, türetilmiş görüntüler, deney betiği ve sonuçları (\texttt{results/e1.json}--\texttt{e9.json}) \url{https://github.com/RounenRais/Prado}
+deposundadır; README kurulum ve çalıştırma adımlarını listeler (\texttt{npm install}, \texttt{npm run dev}; deneyler
+\texttt{node experiments/run.mjs e1 \dots{} e9} ile). Yeniden üretimler Wikimedia Commons'taki kamu malı dosyalardır (\texttt{assets/CREDITS.md}).
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\end{document}

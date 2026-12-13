@@ -1,0 +1,134 @@
+{
+ "metric": "distance of the estimate to the true VP (image-width units); success = < 0.02",
+ "trials": 200,
+ "inlierSegments": 25,
+ "angularNoiseDeg": 0.4,
+ "table": {
+  "0": {
+   "lsq": {
+    "median": 0.001,
+    "success": 1
+   },
+   "ransac": {
+    "median": 0.001,
+    "success": 1
+   },
+   "outlierShare": 0
+  },
+  "25": {
+   "lsq": {
+    "median": 0.0952,
+    "success": 0.04
+   },
+   "ransac": {
+    "median": 0.0012,
+    "success": 1
+   },
+   "outlierShare": 0.5
+  },
+  "75": {
+   "lsq": {
+    "median": 0.1266,
+    "success": 0.01
+   },
+   "ransac": {
+    "median": 0.0013,
+    "success": 1
+   },
+   "outlierShare": 0.75
+  },
+  "150": {
+   "lsq": {
+    "median": 0.1316,
+    "success": 0.01
+   },
+   "ransac": {
+    "median": 0.0013,
+    "success": 1
+   },
+   "outlierShare": 0.86
+  }
+ },
+ "real": {
+  "segments": 227,
+  "obliqueSegments": 21,
+  "inliers": 5,
+  "neededInliers": 8,
+  "accepted": false,
+  "ransacVP": [
+   0.543,
+   0.623
+  ],
+  "handPlacedHint": [
+   0.57,
+   0.565
+  ],
+  "distanceToHint": 0.064
+ },
+ "summary": {
+  "table": {
+   "0": {
+    "lsq": {
+     "median": 0.001,
+     "success": 1
+    },
+    "ransac": {
+     "median": 0.001,
+     "success": 1
+    },
+    "outlierShare": 0
+   },
+   "25": {
+    "lsq": {
+     "median": 0.0952,
+     "success": 0.04
+    },
+    "ransac": {
+     "median": 0.0012,
+     "success": 1
+    },
+    "outlierShare": 0.5
+   },
+   "75": {
+    "lsq": {
+     "median": 0.1266,
+     "success": 0.01
+    },
+    "ransac": {
+     "median": 0.0013,
+     "success": 1
+    },
+    "outlierShare": 0.75
+   },
+   "150": {
+    "lsq": {
+     "median": 0.1316,
+     "success": 0.01
+    },
+    "ransac": {
+     "median": 0.0013,
+     "success": 1
+    },
+    "outlierShare": 0.86
+   }
+  },
+  "real": {
+   "segments": 227,
+   "obliqueSegments": 21,
+   "inliers": 5,
+   "neededInliers": 8,
+   "accepted": false,
+   "ransacVP": [
+    0.543,
+    0.623
+   ],
+   "handPlacedHint": [
+    0.57,
+    0.565
+   ],
+   "distanceToHint": 0.064
+  }
+ },
+ "runMs": 19781,
+ "node": "v24.13.1"
+}
