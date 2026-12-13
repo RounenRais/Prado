@@ -1,0 +1,516 @@
+{
+ "page": {
+  "width_mm": 210,
+  "height_mm": 297,
+  "margins_mm": {
+   "top": 22,
+   "bottom": 22,
+   "left": 20,
+   "right": 20
+  }
+ },
+ "footer": "Prado 3B Deney Raporu - Yunus Aksu",
+ "footer_page_numbers": true,
+ "blocks": [
+  {
+   "type": "heading",
+   "text": "Prado 3B: Deney Raporu",
+   "level": 0
+  },
+  {
+   "type": "paragraph",
+   "text": "Görüntü İşleme dersi, Ödev 2 (Deneyler ve Çalışan Prototip). Yunus Aksu, 24010903023. 13 Aralık 2026."
+  },
+  {
+   "type": "paragraph",
+   "text": "Bu rapor, Prado 3B projesinde (Tour Into the Picture'ın klasik görüntü işleme ile otomasyonu ve geliştirmeleri) yapılan dokuz deneyin karşılaştırma tablolarını, ablasyon sonuçlarını ve kısa yorumlarını içerir. Tüm sayılar results/e1.json–e9.json dosyalarından alınmıştır ve node experiments/run.mjs e1 ... e9 komutuyla yeniden üretilebilir. Ayrıntılı yöntem ve ilgili çalışmalar makalede (paper/prado_tr.pdf) anlatılmıştır."
+  },
+  {
+   "type": "heading",
+   "text": "1. Kurulum",
+   "level": 1
+  },
+  {
+   "type": "bullet_list",
+   "items": [
+    "Veri: Wikimedia Commons'tan sekiz kamu malı tablo (Las Meninas, 3 Mayıs 1808, Breda'nın Teslimi, Satürn, Köpek, Müjde, Las Hilanderas, V. Carlos Mühlberg'de). Bu eserler için hazır etiket yoktur; motif çokgenlerini biz çizdik.",
+    "Her deney ya özdenetimlidir (resmin gizlenmiş bir bölgesi gerçek değerdir), ya bilinen gerçeğe sahip yapay veridir, ya da resmin kendisine göre ölçülür.",
+    "Tüm deneyler uygulamayla aynı OpenCV.js (WebAssembly) kodunu Node.js'te çalıştırır. Hiçbir sinir ağı kullanılmaz; yalnızca baş takibinde Viola–Jones Haar kaskadı öncül eğitimlidir.",
+    "Ölçütler: PSNR, SSIM, kontur üzerinde Sobel gradyanı, IoU, doku oranı (yüksek frekans enerjisi oranı), başarı oranı, ms."
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "2. Karşılaştırma tabloları",
+   "level": 1
+  },
+  {
+   "type": "heading",
+   "text": "2.1 Figür maskeleri: çokgen ve GrabCut (E2)",
+   "level": 2
+  },
+  {
+   "type": "table",
+   "header": [
+    "Yöntem",
+    "Konturda ort. Sobel gradyanı",
+    "İyileşen motif",
+    "Ort. IoU (çokgen–GrabCut)"
+   ],
+   "rows": [
+    [
+     "Kaba çokgen (başlangıç)",
+     "30,1",
+     "–",
+     "–"
+    ],
+    [
+     "GrabCut (5 yineleme)",
+     "72,1",
+     "31 / 31",
+     "0,77"
+    ]
+   ],
+   "style": "Table Grid",
+   "header_bold": true
+  },
+  {
+   "type": "paragraph",
+   "text": "Yorum: GrabCut konturları gerçek kenarlara 2,4 kat daha yakın ve 31 motifin hepsi iyileşti. IoU çokgenle uyumu gösterir, bir gerçeğe göre doğruluğu değil; elle çizilen çokgenler hâlâ gereklidir."
+  },
+  {
+   "type": "heading",
+   "text": "2.2 Arka plan doldurma (E3)",
+   "level": 2
+  },
+  {
+   "type": "table",
+   "header": [
+    "Yöntem",
+    "PSNR (dB)",
+    "SSIM",
+    "Doku oranı (1 ideal)",
+    "Doku hatası",
+    "ms"
+   ],
+   "rows": [
+    [
+     "Telea (cv.inpaint)",
+     "26,41",
+     "0,743",
+     "0,30",
+     "0,69",
+     "64"
+    ],
+    [
+     "Navier–Stokes (cv.inpaint)",
+     "27,33",
+     "0,749",
+     "0,16",
+     "0,82",
+     "62"
+    ],
+    [
+     "push-pull",
+     "25,73",
+     "0,742",
+     "0,09",
+     "0,89",
+     "59"
+    ],
+    [
+     "push-pull + yansıtılmış detay",
+     "25,30",
+     "0,685",
+     "0,835",
+     "0,23",
+     "213"
+    ],
+    [
+     "Bizimki (tam)",
+     "25,22",
+     "0,684",
+     "0,76",
+     "0,31",
+     "275"
+    ]
+   ],
+   "style": "Table Grid",
+   "header_bold": true
+  },
+  {
+   "type": "paragraph",
+   "text": "Dokuz bölge (her biri resmin yaklaşık %4,4'ü, 800 px) figürsüz yerlerde gizlendi. Yorum: PSNR ve SSIM'de en iyisi Navier–Stokes (27,33 dB); yöntemimiz kazanmıyor (25,22 dB). Doku oranında ise bizimki 0,76, Navier–Stokes 0,16: diğerleri düz renkle doldurur, bizimki fırça dokusunu sürdürür. Bu büyük boşluklar geri kazanılamaz; sayılar yöntemleri sıralar, gerçeği ölçmez."
+  },
+  {
+   "type": "image",
+   "path": "C:/Users/Yunus Aksu/Desktop/prado/report/img/e3_holes_tr.png",
+   "width_mm": 150
+  },
+  {
+   "type": "heading",
+   "text": "2.3 Kaçış noktası: en küçük kareler ve RANSAC (E4)",
+   "level": 2
+  },
+  {
+   "type": "table",
+   "header": [
+    "Aykırı parça",
+    "Aykırı payı",
+    "EKK ortanca hata",
+    "EKK başarı",
+    "RANSAC ortanca hata",
+    "RANSAC başarı"
+   ],
+   "rows": [
+    [
+     "0",
+     "%0",
+     "0,0010",
+     "1,00",
+     "0,0010",
+     "1,00"
+    ],
+    [
+     "25",
+     "%50",
+     "0,0952",
+     "0,04",
+     "0,0012",
+     "1,00"
+    ],
+    [
+     "75",
+     "%75",
+     "0,1266",
+     "0,01",
+     "0,0013",
+     "1,00"
+    ],
+    [
+     "150",
+     "%86",
+     "0,1316",
+     "0,01",
+     "0,0013",
+     "1,00"
+    ]
+   ],
+   "style": "Table Grid",
+   "header_bold": true
+  },
+  {
+   "type": "paragraph",
+   "text": "Yapay sahne: 200 deneme, 25 doğru parça, 0,4° gürültü; başarı = hata < 0,02 görüntü genişliği. Gerçek Las Meninas: 227 parça, 21 eğik, RANSAC yalnızca 5 iç nokta buldu (gerekli 8), kestirim reddedildi ve elle konan ipucu kullanıldı (reddedilen kestirimin ipucuna uzaklığı 0,064 görüntü genişliği). Yorum: RANSAC %86 aykırıya kadar tamamen sağlam, EKK %50'de çöküyor; ama gerçek ve zor bir resimde otomatik sonuç alamadık. Bunu sınırlılık olarak raporluyoruz."
+  },
+  {
+   "type": "image",
+   "path": "C:/Users/Yunus Aksu/Desktop/prado/report/img/e4_vp_tr.png",
+   "width_mm": 120
+  },
+  {
+   "type": "heading",
+   "text": "2.4 Baş takibi: Haar kaskadı ve modelsiz ten rengi izleyicisi (E5)",
+   "level": 2
+  },
+  {
+   "type": "table",
+   "header": [
+    "İzleyici",
+    "Algılama oranı",
+    "Merkez hatası (px, 320 px kare)",
+    "Genişlik korelasyonu",
+    "ms/kare"
+   ],
+   "rows": [
+    [
+     "Haar (Viola–Jones)",
+     "1,00",
+     "5,3",
+     "0,996",
+     "24,2"
+    ],
+    [
+     "Ten rengi + kare farkı (modelsiz)",
+     "0,74",
+     "58,5",
+     "0,855",
+     "34,6"
+    ]
+   ],
+   "style": "Table Grid",
+   "header_bold": true
+  },
+  {
+   "type": "paragraph",
+   "text": "Bilinen yüz kutulu 12 sn'lik yapay klip (160 değerlendirilen kare). Yorum: Haar açıkça daha iyi, bu yüzden varsayılan; modelsiz izleyici yedek. Klip Velázquez'in boyalı yüzünden yapıldığı için gerçek bir web kameradan kolaydır."
+  },
+  {
+   "type": "heading",
+   "text": "3. Ablasyon sonuçları",
+   "level": 1
+  },
+  {
+   "type": "heading",
+   "text": "3.1 Belirginlik haritası bileşenleri (E1)",
+   "level": 2
+  },
+  {
+   "type": "table",
+   "header": [
+    "Varyant",
+    "Zenginleşme (1 = rastlantı)",
+    "En belirgin %5'in figürde payı"
+   ],
+   "rows": [
+    [
+     "Tam (L,a,b; ince+kaba ölçek)",
+     "1,772",
+     "0,516"
+    ],
+    [
+     "Yalnızca parlaklık",
+     "1,572",
+     "0,445"
+    ],
+    [
+     "Yalnızca kaba ölçek",
+     "1,593",
+     "0,540"
+    ],
+    [
+     "Yalnızca ince ölçek",
+     "1,771",
+     "0,503"
+    ],
+    [
+     "Merkez önyargısı (taban çizgisi)",
+     "1,296",
+     "0,452"
+    ],
+    [
+     "Düz harita (taban çizgisi)",
+     "1,000",
+     "0,276"
+    ]
+   ],
+   "style": "Table Grid",
+   "header_bold": true
+  },
+  {
+   "type": "paragraph",
+   "text": "Zenginleşme = belirginlik kütlesinin figür maskelerindeki payı / maskelerin alan payı. Yorum: renk kanalları ve ince ölçekler kazancı getiriyor (1,77); kaba ölçekler tek başına zayıf (1,59); merkez önyargısı 1,30. Sekiz tablo arasında yayılım büyük (Müjde 1,09, Köpek 4,83)."
+  },
+  {
+   "type": "heading",
+   "text": "3.2 Fırça darbesiyle tersine boyama (E8)",
+   "level": 2
+  },
+  {
+   "type": "table",
+   "header": [
+    "Üretim katmanı",
+    "Darbe sayısı (ort.)",
+    "PSNR (dB)"
+   ],
+   "rows": [
+    [
+     "0",
+     "1 553",
+     "20,81"
+    ],
+    [
+     "1",
+     "4 863",
+     "22,06"
+    ],
+    [
+     "2",
+     "14 842",
+     "23,89"
+    ],
+    [
+     "3",
+     "65 871",
+     "25,33"
+    ]
+   ],
+   "style": "Table Grid",
+   "header_bold": true
+  },
+  {
+   "type": "table",
+   "header": [
+    "Varyant (800 px, 4 tablo)",
+    "PSNR (dB)",
+    "SSIM",
+    "Darbe",
+    "ms"
+   ],
+   "rows": [
+    [
+     "Tam (varsayılan)",
+     "25,16",
+     "0,604",
+     "82 310",
+     "4 364"
+    ],
+    [
+     "Kıl dokusu yok",
+     "29,34",
+     "0,800",
+     "67 769",
+     "2 708"
+    ],
+    [
+     "2 katman",
+     "23,20",
+     "0,551",
+     "8 240",
+     "1 812"
+    ],
+    [
+     "Kısa darbeler",
+     "25,46",
+     "0,618",
+     "81 431",
+     "3 110"
+    ]
+   ],
+   "style": "Table Grid",
+   "header_bold": true
+  },
+  {
+   "type": "paragraph",
+   "text": "Yorum: sadakat katmanla tekdüze artar (20,8 → 25,3 dB). Kıl dokusu 4,2 dB'ye mal olur ama darbelerin boya gibi görünmesini sağladığı için tutulur. Kısa darbeler PSNR'da uzun darbelerden hafifçe iyidir (25,46 dB'ye karşı 25,16 dB): uzun darbeler görüntü içindir, sadakat için değil. İki katman bırakmak 2 dB kaybettirir."
+  },
+  {
+   "type": "image",
+   "path": "C:/Users/Yunus Aksu/Desktop/prado/report/img/e8_strokes_tr.png",
+   "width_mm": 150
+  },
+  {
+   "type": "heading",
+   "text": "3.3 Renk nicemleme (E6, önceki aşama ve yedek)",
+   "level": 2
+  },
+  {
+   "type": "table",
+   "header": [
+    "k",
+    "PSNR (dB)",
+    "SSIM",
+    "ΔE76",
+    "Kullanılan renk"
+   ],
+   "rows": [
+    [
+     "4",
+     "24,34",
+     "0,634",
+     "8,56",
+     "161"
+    ],
+    [
+     "8",
+     "27,00",
+     "0,714",
+     "6,64",
+     "268"
+    ],
+    [
+     "16",
+     "29,11",
+     "0,786",
+     "5,25",
+     "415"
+    ],
+    [
+     "64",
+     "32,34",
+     "0,887",
+     "3,47",
+     "680"
+    ]
+   ],
+   "style": "Table Grid",
+   "header_bold": true
+  },
+  {
+   "type": "paragraph",
+   "text": "Yorum: k-ortalamalar aynı aşama sayısında daha yüksek PSNR verir ama posterize görünür; bu yüzden fırça darbeleri varsayılan oldu, k-ortalamalar yedek."
+  },
+  {
+   "type": "heading",
+   "text": "3.4 Derinlik önseli bileşenleri (E9, altı tablo, 768 px)",
+   "level": 2
+  },
+  {
+   "type": "table",
+   "header": [
+    "Varyant",
+    "Basamak pikseli",
+    "Basamakta ort. gradyan",
+    "Canny kenarına yakınlık"
+   ],
+   "rows": [
+    [
+     "Yalnızca zemin yasası",
+     "0",
+     "–",
+     "–"
+    ],
+    [
+     "+ figür temas satırları",
+     "11 268",
+     "65,9",
+     "0,868"
+    ],
+    [
+     "+ yönlendirmeli süzgeç (bizimki)",
+     "11 639",
+     "76,2",
+     "0,876"
+    ]
+   ],
+   "style": "Table Grid",
+   "header_bold": true
+  },
+  {
+   "type": "paragraph",
+   "text": "Yorum: zemin yasası tek başına düzgün bir eğimdir, basamak üretmez (0 piksel) ve figürü duvardan ayıramaz. Figür temas satırları basamakları oluşturur; yönlendirmeli süzgeç basamaklardaki gradyanı %16 artırır (65,9 → 76,2). Canny yakınlığı neredeyse değişmez (0,868 → 0,876). Ölçüt kenar hizalamasını ölçer, derinliğin doğruluğunu değil."
+  },
+  {
+   "type": "image",
+   "path": "C:/Users/Yunus Aksu/Desktop/prado/report/img/depth.jpg",
+   "width_mm": 150
+  },
+  {
+   "type": "heading",
+   "text": "4. Kısa değerlendirme",
+   "level": 1
+  },
+  {
+   "type": "bullet_list",
+   "items": [
+    "Klasik hat ölçülebilir kazanç sağladı: GrabCut kenar uyumu 30,1 → 72,1; RANSAC yapay veride %86 aykırıya dayanıklı; derinlik basamakları süzgeçle kenara oturdu.",
+    "Yöntemimizin kaybettiği yerler: arka plan doldurmada PSNR/SSIM'de Navier–Stokes'a yenildi; kıl dokusu ve uzun darbeler sadakati düşürüyor; gerçek Las Meninas'ta kaçış noktası otomatik bulunamadı.",
+    "Sınırlar: sekiz tablo, 31 motif, dokuz boşluk; elle çizilen başlangıç çokgenleri; yapay klip ve yapay çizgi kümeleri; tablolar için gerçek derinlik verisi yok; kullanıcı çalışması yok.",
+    "Sonraki adımlar: motifler için otomatik başlangıç, öğrenilmiş bir derinlik modeliyle karşılaştırma (yalnızca karşılaştırma amaçlı)."
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "5. Çalıştırma",
+   "level": 1
+  },
+  {
+   "type": "bullet_list",
+   "items": [
+    "Kod: https://github.com/RounenRais/Prado (README'de kurulum: npm install, npm run dev).",
+    "Deneyler: node experiments/run.mjs e1 e2 e3 e4 e5 e6 e7 e8 e9 (sonuçlar results/*.json).",
+    "Demo videosu: ayrı teslim (2–3 dk)."
+   ]
+  }
+ ]
+}
