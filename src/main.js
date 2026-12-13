@@ -13,7 +13,7 @@ import { buildRoom } from './gallery/room.js';
 import { GalleryLights } from './gallery/lights.js';
 import { Minimap } from './ui/minimap.js';
 import { addStrings, t } from './ui/i18n.js';
-import { Artwork } from './gallery/artwork.js';
+import { Artwork, layoutLabels } from './gallery/artwork.js';
 import { loadRegistry } from './gallery/registry.js';
 import { GalleryControls } from './gallery/controls.js';
 import { canvasWeave } from './gallery/proceduralTextures.js';
@@ -74,6 +74,7 @@ async function boot() {
     .map((f) => document.fonts?.load(f))).catch(() => {});
   const room = buildRoom(scene);
   for (const a of artworks) a.build(scene);
+  const labelLayout = layoutLabels(paintings);   // plaques never on a neighbour's frame
   const lights = new GalleryLights(scene, artworks);
 
   const controls = new GalleryControls(camera, renderer.domElement, artworks);
@@ -426,7 +427,7 @@ async function boot() {
   // Small debug/test API (used by Playwright).
   window.__prado = {
     ready: true, scene, camera, renderer, controls, artworks, THREE, cv,
-    debugHud, time, state, tracker, head, offAxis, card, pointer, lights, minimap, menu, hotspots, storyPanel,
+    labelLayout, debugHud, time, state, tracker, head, offAxis, card, pointer, lights, minimap, menu, hotspots, storyPanel,
     // the focused artwork and its per-artwork data
     get painting() { return controls.target; },
     get stages() { return controls.target.stages; },

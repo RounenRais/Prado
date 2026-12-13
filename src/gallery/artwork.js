@@ -250,3 +250,40 @@ function buildLabel(def) {
   plaque.name = 'label';
   return plaque;
 }
+
+/**
+ * Put every wall plaque where it can be read. The default spot (0.75 m right of the canvas) lands on the NEXT painting
+ * on a crowded wall, so for each painting we measure the free wall to its right and left (frame to frame, same wall):
+ *   - room on the right  -> default spot, or the middle of the gap if that is tighter;
+ *   - else room on the left -> middle of that gap;
+ *   - else below the frame, right-aligned (never lower than the baseboard).
+ * Call once after all paintings are built.
+ */
+export function layoutLabels(paintings) {
+  const PLAQUE_W = 0.42, MARGIN = 0.1;
+  const frameOf = (a) => a.width / 2 + Math.min(0.2, 0.11 * Math.min(a.width, a.height) + 0.07) + 0.105;   // outer frame half-width (see buildFrame)
+  const axis = (a) => ({ x: Math.cos(a.yaw), z: -Math.sin(a.yaw) });
+  const placed = [];
+  for (const a of paintings) {
+    const label = a.group.getObjectByName('label');
+    if (!label) continue;
+    const ax = axis(a), n = a.normal;
+    const u = (b) => b.center.x * ax.x + b.center.z * ax.z;            // position along the wall
+    const d = (b) => b.center.x * n.x + b.center.z * n.z;              // distance of its wall plane
+    const mates = paintings.filter((b) => b !== a && Math.abs(Math.cos(b.yaw - a.yaw) - 1) < 1e-3 && Math.abs(d(b) - d(a)) < 0.3);
+    const need = PLAQUE_W + 2 * MARGIN;
+    let gapR = Infinity, gapL = Infinity;
+    for (const b of mates) {
+      const du = u(b) - u(a);
+      if (du > 0) gapR = Math.min(gapR, du - frameOf(b) - frameOf(a));
+      else gapL = Math.min(gapL, -du - frameOf(b) - frameOf(a));
+    }
+    const edge = frameOf(a), cy = a.def.wall.position[1], yMid = 1.45 - cy;
+    if (gapR >= need) label.position.set(Math.min(a.width / 2 + 0.75, edge + Math.min(gapR / 2, 0.55)), yMid, 0);
+    else if (gapL >= need) label.position.set(-(edge + Math.min(gapL / 2, 0.55)), yMid, 0);   // open wall on that side: do not run off to infinity
+    else label.position.set(a.width / 2 - 0.75, Math.max(0.5, cy - a.height / 2 - 0.62) - cy, 0.02);
+    placed.push({ id: a.id, gapR: +gapR.toFixed(2), gapL: +gapL.toFixed(2), x: +label.position.x.toFixed(2), y: +(label.position.y + cy).toFixed(2) });
+    a.group.updateMatrixWorld(true);
+  }
+  return placed;
+}
