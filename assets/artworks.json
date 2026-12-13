@@ -346,6 +346,117 @@
           0.4
         ]
       }
+    },
+    {
+      "id": "las-hilanderas",
+      "artist": "Diego Velázquez",
+      "artist_life": "1599–1660",
+      "title": {
+        "es": "Las hilanderas",
+        "tr": "İpek Eğirenler (Las Hilanderas)",
+        "en": "The Spinners (Las Hilanderas)"
+      },
+      "subtitle": {
+        "es": "La fábula de Aracne"
+      },
+      "date": "c. 1655–1660",
+      "year": 1658,
+      "medium": {
+        "es": "Óleo sobre lienzo",
+        "tr": "Tuval üzerine yağlı boya",
+        "en": "Oil on canvas"
+      },
+      "size_cm": {
+        "h": 220,
+        "w": 289
+      },
+      "inventory": "P001173",
+      "inventory_source": "catalogue number recalled from public sources, NOT read from museodelprado.es (blocks automated requests) and not yet checked on Wikidata: verify",
+      "verify": [
+        "inventory",
+        "size_cm"
+      ],
+      "source": {
+        "commons_file": "Velazquez-las_hilanderas.jpg",
+        "width": 3840
+      },
+      "wall": {
+        "position": [
+          4.44,
+          2.2,
+          1.78
+        ],
+        "yaw": -1.5707963267948966
+      },
+      "dive": {
+        "mode": "multiplane",
+        "label_year": "1658",
+        "depths": {
+          "background": 2.4,
+          "mid": 0.8,
+          "front": -0.12
+        },
+        "focus": [
+          0.5,
+          0.55
+        ]
+      },
+      "size_note": "220 × 289 cm is the catalogue figure (the canvas was enlarged later); the app keeps the reproduction's own aspect ratio."
+    },
+    {
+      "id": "carlos-v-muhlberg",
+      "artist": "Tiziano Vecellio (Titian)",
+      "artist_life": "c. 1488–1576",
+      "title": {
+        "es": "Carlos V en Mühlberg",
+        "tr": "V. Carlos Mühlberg'de",
+        "en": "Charles V at Mühlberg"
+      },
+      "subtitle": {
+        "es": ""
+      },
+      "date": "1548",
+      "year": 1548,
+      "medium": {
+        "es": "Óleo sobre lienzo",
+        "tr": "Tuval üzerine yağlı boya",
+        "en": "Oil on canvas"
+      },
+      "size_cm": {
+        "h": 335,
+        "w": 283
+      },
+      "inventory": "P000410",
+      "inventory_source": "catalogue number recalled from public sources, NOT read from museodelprado.es (blocks automated requests) and not yet checked on Wikidata: verify",
+      "verify": [
+        "inventory",
+        "size_cm"
+      ],
+      "source": {
+        "commons_file": "Carlos V en Mühlberg, by Titian, from Prado in Google Earth.jpg",
+        "width": 3840
+      },
+      "wall": {
+        "position": [
+          -4.44,
+          2.55,
+          -7.1
+        ],
+        "yaw": 1.5707963267948966
+      },
+      "dive": {
+        "mode": "multiplane",
+        "label_year": "1548",
+        "depths": {
+          "background": 2.4,
+          "mid": 0.8,
+          "front": -0.12
+        },
+        "focus": [
+          0.5,
+          0.45
+        ]
+      }
     }
   ]
 }

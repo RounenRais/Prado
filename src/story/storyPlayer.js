@@ -119,9 +119,10 @@ export class StoryPlayer {
         return { butt, muzzle, target, line: this._stroke(mat, butt, butt), ext: this._stroke(ext, muzzle, muzzle, [1, 0.5, 0.25], [0.6, 0.15, 0.05]), delay: k * 0.07 };
       });
       this.fx.matA = mat; this.fx.matB = ext; this.fx.kind = kind;
-    } else if (kind === 'spanish' || kind === 'dutch') {
-      const where = kind === 'spanish' ? 'background' : 'front';
-      const col = kind === 'spanish' ? [1, 0.86, 0.5] : [1, 0.42, 0.22];
+    } else if (kind === 'spanish' || kind === 'dutch' || kind === 'lance') {
+      // 'lance' (Charles V at Mühlberg): the Hough segments of the single diagonal lance, drawn on the middle plane
+      const where = kind === 'spanish' ? 'background' : kind === 'lance' ? 'mid' : 'front';
+      const col = kind === 'dutch' ? [1, 0.42, 0.22] : [1, 0.86, 0.5];
       const mat = this._mat(kind === 'spanish' ? 2.4 : 3.2);
       this.fx.lances = (L[kind] ?? []).map(({ seg }, k) => {
         const [x1, y1, x2, y2] = seg;

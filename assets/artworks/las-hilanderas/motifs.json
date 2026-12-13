@@ -1,0 +1,544 @@
+{
+ "_comment": "Polygons are rough hand-placed outlines in normalised [0..1] image coordinates (x right, y down), placed by inspecting the painting with a coordinate grid. They only INITIALISE cv.grabCut; the final masks are computed. layer: 0 = foreground, 1 = middle ground, 2 = stays in the background plate (polygon only). seeds: sure-foreground circles [x, y, r] (r as a fraction of image width). verify:true marks statements to double-check before presenting (verify_note says what).",
+ "painting": {
+  "title": "Las hilanderas (La fábula de Aracne)",
+  "artist": "Diego Velázquez",
+  "year": 1658
+ },
+ "motifs": [
+  {
+   "id": "old-spinner",
+   "name_tr": "Yaşlı iplikçi",
+   "name_en": "The old spinner",
+   "layer": 0,
+   "polygon": [
+    [
+     0.17,
+     0.45
+    ],
+    [
+     0.2,
+     0.33
+    ],
+    [
+     0.24,
+     0.3
+    ],
+    [
+     0.28,
+     0.31
+    ],
+    [
+     0.31,
+     0.38
+    ],
+    [
+     0.35,
+     0.44
+    ],
+    [
+     0.38,
+     0.5
+    ],
+    [
+     0.38,
+     0.58
+    ],
+    [
+     0.36,
+     0.68
+    ],
+    [
+     0.4,
+     0.78
+    ],
+    [
+     0.42,
+     0.88
+    ],
+    [
+     0.4,
+     0.93
+    ],
+    [
+     0.32,
+     0.94
+    ],
+    [
+     0.3,
+     0.88
+    ],
+    [
+     0.22,
+     0.84
+    ],
+    [
+     0.12,
+     0.8
+    ],
+    [
+     0.09,
+     0.65
+    ],
+    [
+     0.1,
+     0.52
+    ]
+   ],
+   "seeds": [
+    [
+     0.235,
+     0.37,
+     0.018
+    ],
+    [
+     0.28,
+     0.6,
+     0.03
+    ],
+    [
+     0.17,
+     0.62,
+     0.012
+    ]
+   ],
+   "blurb_tr": "Başörtülü yaşlı kadın iplik eğirir; önündeki büyük çıkrık tablonun en keskin nesnelerinden biridir. Ön plan, Madrid'deki Kraliyet Halı Fabrikası'nın (Santa Isabel) bir atölyesini gösterir.",
+   "blurb_en": "The old woman in the headscarf spins thread; the great wheel in front of her is among the sharpest objects in the picture. The foreground shows a workshop of the Royal Tapestry Factory of Santa Isabel in Madrid.",
+   "verify": true,
+   "verify_note": "workshop identification as the Royal Tapestry Factory is the usual reading; check the Prado's text"
+  },
+  {
+   "id": "curtain-woman",
+   "name_en": "The woman at the curtain",
+   "name_tr": "Perdedeki kadın",
+   "layer": 0,
+   "polygon": [
+    [
+     0.0,
+     0.22
+    ],
+    [
+     0.05,
+     0.2
+    ],
+    [
+     0.11,
+     0.22
+    ],
+    [
+     0.16,
+     0.28
+    ],
+    [
+     0.16,
+     0.37
+    ],
+    [
+     0.14,
+     0.43
+    ],
+    [
+     0.15,
+     0.55
+    ],
+    [
+     0.14,
+     0.68
+    ],
+    [
+     0.1,
+     0.77
+    ],
+    [
+     0.02,
+     0.78
+    ],
+    [
+     0.0,
+     0.7
+    ]
+   ],
+   "seeds": [
+    [
+     0.06,
+     0.34,
+     0.02
+    ],
+    [
+     0.06,
+     0.55,
+     0.025
+    ]
+   ],
+   "blurb_tr": "Sol kenarda bir kadın kırmızı perdeyi aralayıp öne eğilir; bakışı çalışan kadınların üzerindedir.",
+   "blurb_en": "At the left edge a woman pulls the red curtain aside and leans in; her gaze is on the working women."
+  },
+  {
+   "id": "girl",
+   "name_tr": "Yün toplayan kız",
+   "name_en": "The girl with the wool",
+   "layer": 1,
+   "polygon": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.52,
+     0.42
+    ],
+    [
+     0.55,
+     0.4
+    ],
+    [
+     0.58,
+     0.43
+    ],
+    [
+     0.6,
+     0.5
+    ],
+    [
+     0.62,
+     0.58
+    ],
+    [
+     0.65,
+     0.68
+    ],
+    [
+     0.66,
+     0.77
+    ],
+    [
+     0.62,
+     0.82
+    ],
+    [
+     0.55,
+     0.84
+    ],
+    [
+     0.49,
+     0.82
+    ],
+    [
+     0.47,
+     0.7
+    ],
+    [
+     0.47,
+     0.6
+    ]
+   ],
+   "seeds": [
+    [
+     0.55,
+     0.66,
+     0.03
+    ],
+    [
+     0.545,
+     0.47,
+     0.012
+    ]
+   ],
+   "blurb_tr": "Ortadaki kız yere çömelmiş, başı eğik, yünle uğraşır; turuncu eteği, arka plandaki mavi elbiseli figürle ritim kurar.",
+   "blurb_en": "The girl in the middle crouches with bowed head over the wool; her orange skirt answers the blue dress of the figure in the bright room behind."
+  },
+  {
+   "id": "winder",
+   "name_tr": "İp saran kadın",
+   "name_en": "The woman winding yarn",
+   "layer": 0,
+   "polygon": [
+    [
+     0.62,
+     0.46
+    ],
+    [
+     0.7,
+     0.43
+    ],
+    [
+     0.79,
+     0.41
+    ],
+    [
+     0.82,
+     0.35
+    ],
+    [
+     0.87,
+     0.32
+    ],
+    [
+     0.92,
+     0.36
+    ],
+    [
+     0.94,
+     0.45
+    ],
+    [
+     0.945,
+     0.58
+    ],
+    [
+     0.93,
+     0.68
+    ],
+    [
+     0.89,
+     0.78
+    ],
+    [
+     0.84,
+     0.84
+    ],
+    [
+     0.8,
+     0.9
+    ],
+    [
+     0.78,
+     0.97
+    ],
+    [
+     0.7,
+     0.97
+    ],
+    [
+     0.66,
+     0.9
+    ],
+    [
+     0.67,
+     0.8
+    ],
+    [
+     0.73,
+     0.68
+    ],
+    [
+     0.77,
+     0.6
+    ],
+    [
+     0.76,
+     0.52
+    ],
+    [
+     0.68,
+     0.5
+    ],
+    [
+     0.63,
+     0.5
+    ]
+   ],
+   "seeds": [
+    [
+     0.87,
+     0.5,
+     0.03
+    ],
+    [
+     0.78,
+     0.76,
+     0.04
+    ],
+    [
+     0.72,
+     0.46,
+     0.01
+    ],
+    [
+     0.855,
+     0.375,
+     0.012
+    ]
+   ],
+   "blurb_tr": "Sağdaki kadın, kolunu uzatarak ip makarasını tutar; beyaz gömleği tablonun en parlak yüzeylerinden biridir.",
+   "blurb_en": "At the right a woman reaches out to steady the yarn on the reel; her white blouse is one of the brightest surfaces in the painting."
+  },
+  {
+   "id": "girl-right",
+   "name_tr": "Sağ kenardaki kız",
+   "name_en": "The girl at the right edge",
+   "layer": 1,
+   "polygon": [
+    [
+     0.94,
+     0.4
+    ],
+    [
+     0.97,
+     0.35
+    ],
+    [
+     1.0,
+     0.36
+    ],
+    [
+     1.0,
+     0.7
+    ],
+    [
+     0.95,
+     0.7
+    ],
+    [
+     0.94,
+     0.58
+    ]
+   ],
+   "seeds": [
+    [
+     0.975,
+     0.45,
+     0.012
+    ]
+   ],
+   "blurb_tr": "Sağ kenarda bir genç kız, başı öne eğik, iş başındadır; figür yarıda kesilerek resmin sağ sınırını aşar.",
+   "blurb_en": "At the right edge a young woman bends over her work; the figure is cut by the frame, as if the scene continued beyond it."
+  },
+  {
+   "id": "fable",
+   "name_tr": "Arachne efsanesi",
+   "name_en": "The fable of Arachne",
+   "layer": 2,
+   "polygon": [
+    [
+     0.33,
+     0.0
+    ],
+    [
+     0.66,
+     0.0
+    ],
+    [
+     0.66,
+     0.55
+    ],
+    [
+     0.33,
+     0.55
+    ]
+   ],
+   "blurb_tr": "Arkadaki aydınlık odada miğferli bir figür (Minerva) kolunu kaldırır: Ovidius'un Metamorfoz'larındaki dokuma yarışı. Duvardaki halı, Titian'ın Europa'nın Kaçırılışı'nı hatırlatır.",
+   "blurb_en": "In the bright room behind, a helmeted figure (Minerva) raises her arm: the weaving contest from Ovid's Metamorphoses. The tapestry on the wall recalls Titian's Rape of Europa.",
+   "verify": true,
+   "verify_note": "Identification of the figures and of the tapestry (after Titian via Rubens) is the standard reading; check the Prado's catalogue entry"
+  }
+ ],
+ "story": [
+  {
+   "view": [
+    0.5,
+    0.5
+   ],
+   "zoom": 0,
+   "dur": 6,
+   "focus": null,
+   "kicker": {
+    "tr": "Madrid · c. 1655–1660",
+    "en": "Madrid · c. 1655–1660"
+   },
+   "title": {
+    "tr": "Bir halı atölyesi",
+    "en": "A tapestry workshop"
+   },
+   "line": {
+    "tr": "Önde işçi kadınlar, arkada ışık dolu bir sahne: iki ayrı dünya, tek tuval.",
+    "en": "Working women in front, a stage full of light behind: two worlds on one canvas."
+   }
+  },
+  {
+   "view": [
+    0.27,
+    0.5
+   ],
+   "zoom": 0.45,
+   "dur": 6,
+   "focus": "old-spinner",
+   "kicker": {
+    "tr": "Solda",
+    "en": "On the left"
+   },
+   "title": {
+    "tr": "Çıkrık ve iplik",
+    "en": "Wheel and thread"
+   },
+   "line": {
+    "tr": "Çıkrığın ahşabı ve iplikler fırça darbeleriyle neredeyse hareket ediyormuş gibi boyanmış.",
+    "en": "The wood of the wheel and the threads are painted in strokes that almost move."
+   }
+  },
+  {
+   "view": [
+    0.82,
+    0.55
+   ],
+   "zoom": 0.45,
+   "dur": 6,
+   "focus": "winder",
+   "kicker": {
+    "tr": "Sağda",
+    "en": "On the right"
+   },
+   "title": {
+    "tr": "Uzanan kol",
+    "en": "The reaching arm"
+   },
+   "line": {
+    "tr": "Kolun çizgisi göze, arkadaki aydınlık sahneye doğru yol gösterir.",
+    "en": "The line of the arm leads the eye toward the bright scene behind."
+   }
+  },
+  {
+   "view": [
+    0.5,
+    0.27
+   ],
+   "zoom": 0.7,
+   "dur": 7,
+   "focus": "fable",
+   "kicker": {
+    "tr": "Arka planda",
+    "en": "In the background"
+   },
+   "title": {
+    "tr": "Arachne efsanesi",
+    "en": "The fable of Arachne"
+   },
+   "line": {
+    "tr": "Tablonun asıl konusu ardadır: Minerva ile Arachne'nin dokuma yarışı.",
+    "en": "The real subject sits at the back: the weaving contest of Minerva and Arachne."
+   }
+  },
+  {
+   "view": [
+    0.5,
+    0.5
+   ],
+   "zoom": 0,
+   "dur": 6,
+   "focus": null,
+   "kicker": {
+    "tr": "Diego Velázquez",
+    "en": "Diego Velázquez"
+   },
+   "title": {
+    "tr": "İpek Eğirenler",
+    "en": "The Spinners"
+   },
+   "line": {
+    "tr": "c. 1655–1660 · Museo Nacional del Prado",
+    "en": "c. 1655–1660 · Museo Nacional del Prado"
+   }
+  }
+ ],
+ "_story_comment": "Animated narration inside the painting (src/story/storyPlayer.js): view = image point the camera glides to, zoom = magnification, focus = motif that stays lit, fx = effect, dur = seconds. {stat} placeholders are filled from derived/manifest.json (CV results)."
+}

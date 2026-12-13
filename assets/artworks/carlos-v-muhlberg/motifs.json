@@ -1,0 +1,552 @@
+{
+ "_comment": "Polygons are rough hand-placed outlines in normalised [0..1] image coordinates (x right, y down), placed by inspecting the painting with a coordinate grid. They only INITIALISE cv.grabCut; the final masks are computed. layer: 0 = foreground, 1 = middle ground, 2 = stays in the background plate (polygon only). seeds: sure-foreground circles [x, y, r] (r as a fraction of image width). verify:true marks statements to double-check before presenting (verify_note says what).",
+ "painting": {
+  "title": "Carlos V en Mühlberg",
+  "artist": "Tiziano Vecellio",
+  "year": 1548
+ },
+ "motifs": [
+  {
+   "id": "rider",
+   "name_tr": "Atlı",
+   "name_en": "The emperor",
+   "layer": 0,
+   "polygon": [
+    [
+     0.385,
+     0.19
+    ],
+    [
+     0.4,
+     0.17
+    ],
+    [
+     0.43,
+     0.163
+    ],
+    [
+     0.465,
+     0.168
+    ],
+    [
+     0.485,
+     0.19
+    ],
+    [
+     0.487,
+     0.225
+    ],
+    [
+     0.48,
+     0.255
+    ],
+    [
+     0.495,
+     0.27
+    ],
+    [
+     0.515,
+     0.3
+    ],
+    [
+     0.535,
+     0.34
+    ],
+    [
+     0.55,
+     0.385
+    ],
+    [
+     0.54,
+     0.42
+    ],
+    [
+     0.52,
+     0.46
+    ],
+    [
+     0.5,
+     0.52
+    ],
+    [
+     0.48,
+     0.6
+    ],
+    [
+     0.47,
+     0.67
+    ],
+    [
+     0.44,
+     0.715
+    ],
+    [
+     0.4,
+     0.715
+    ],
+    [
+     0.395,
+     0.66
+    ],
+    [
+     0.39,
+     0.58
+    ],
+    [
+     0.375,
+     0.53
+    ],
+    [
+     0.345,
+     0.5
+    ],
+    [
+     0.33,
+     0.455
+    ],
+    [
+     0.3,
+     0.43
+    ],
+    [
+     0.285,
+     0.37
+    ],
+    [
+     0.3,
+     0.32
+    ],
+    [
+     0.335,
+     0.27
+    ],
+    [
+     0.365,
+     0.255
+    ],
+    [
+     0.375,
+     0.23
+    ]
+   ],
+   "seeds": [
+    [
+     0.425,
+     0.2,
+     0.012
+    ],
+    [
+     0.455,
+     0.23,
+     0.008
+    ],
+    [
+     0.43,
+     0.33,
+     0.03
+    ],
+    [
+     0.455,
+     0.37,
+     0.01
+    ],
+    [
+     0.31,
+     0.37,
+     0.012
+    ],
+    [
+     0.42,
+     0.6,
+     0.012
+    ]
+   ],
+   "blurb_tr": "V. Carlos zırhı, miğferi ve kırmızı kuşağıyla, mızrağı elinde, sağa bakarak ilerler. Tablo 1548'de Augsburg'da, Mühlberg Savaşı'nın (24 Nisan 1547) zaferi anısına yapıldı.",
+   "blurb_en": "Charles V rides to the right in armour, helmet and red sash, lance in hand. Titian painted it in Augsburg in 1548 to commemorate the victory at Mühlberg (24 April 1547).",
+   "verify": true,
+   "verify_note": "date of the battle and of the commission; check the Prado's text"
+  },
+  {
+   "id": "horse",
+   "name_tr": "At",
+   "name_en": "The horse",
+   "layer": 1,
+   "polygon": [
+    [
+     0.52,
+     0.47
+    ],
+    [
+     0.62,
+     0.4
+    ],
+    [
+     0.7,
+     0.395
+    ],
+    [
+     0.77,
+     0.42
+    ],
+    [
+     0.8,
+     0.47
+    ],
+    [
+     0.79,
+     0.55
+    ],
+    [
+     0.75,
+     0.6
+    ],
+    [
+     0.75,
+     0.64
+    ],
+    [
+     0.8,
+     0.7
+    ],
+    [
+     0.84,
+     0.78
+    ],
+    [
+     0.86,
+     0.83
+    ],
+    [
+     0.82,
+     0.84
+    ],
+    [
+     0.78,
+     0.79
+    ],
+    [
+     0.72,
+     0.72
+    ],
+    [
+     0.66,
+     0.72
+    ],
+    [
+     0.64,
+     0.8
+    ],
+    [
+     0.63,
+     0.86
+    ],
+    [
+     0.57,
+     0.87
+    ],
+    [
+     0.57,
+     0.8
+    ],
+    [
+     0.53,
+     0.75
+    ],
+    [
+     0.48,
+     0.72
+    ],
+    [
+     0.47,
+     0.8
+    ],
+    [
+     0.48,
+     0.89
+    ],
+    [
+     0.42,
+     0.9
+    ],
+    [
+     0.38,
+     0.84
+    ],
+    [
+     0.34,
+     0.76
+    ],
+    [
+     0.3,
+     0.76
+    ],
+    [
+     0.27,
+     0.86
+    ],
+    [
+     0.26,
+     0.93
+    ],
+    [
+     0.19,
+     0.94
+    ],
+    [
+     0.19,
+     0.85
+    ],
+    [
+     0.14,
+     0.76
+    ],
+    [
+     0.1,
+     0.68
+    ],
+    [
+     0.12,
+     0.6
+    ],
+    [
+     0.2,
+     0.55
+    ],
+    [
+     0.3,
+     0.54
+    ],
+    [
+     0.36,
+     0.55
+    ],
+    [
+     0.4,
+     0.58
+    ],
+    [
+     0.47,
+     0.52
+    ]
+   ],
+   "seeds": [
+    [
+     0.7,
+     0.5,
+     0.02
+    ],
+    [
+     0.22,
+     0.72,
+     0.03
+    ],
+    [
+     0.3,
+     0.62,
+     0.02
+    ],
+    [
+     0.6,
+     0.78,
+     0.007
+    ],
+    [
+     0.74,
+     0.7,
+     0.008
+    ],
+    [
+     0.38,
+     0.78,
+     0.008
+    ],
+    [
+     0.21,
+     0.84,
+     0.007
+    ]
+   ],
+   "blurb_tr": "Koyu renkli at, kızıl-mor örtüsü ve bol püsküllü koşumuyla neredeyse siyah bir kütle; imparatorun parlak zırhı onun önünde öne çıkar.",
+   "blurb_en": "The dark horse, with its crimson caparison and tassels, is an almost black mass against which the emperor's bright armour stands out."
+  },
+  {
+   "id": "sky",
+   "name_tr": "Akşam gökyüzü",
+   "name_en": "The evening sky",
+   "layer": 2,
+   "polygon": [
+    [
+     0.3,
+     0.02
+    ],
+    [
+     1.0,
+     0.02
+    ],
+    [
+     1.0,
+     0.5
+    ],
+    [
+     0.85,
+     0.52
+    ],
+    [
+     0.75,
+     0.42
+    ],
+    [
+     0.55,
+     0.36
+    ],
+    [
+     0.48,
+     0.3
+    ],
+    [
+     0.35,
+     0.18
+    ]
+   ],
+   "blurb_tr": "Ufukta ışık, üstte ağır bulutlar: manzara, atlı figürü dramatik bir fon olarak çerçeveler.",
+   "blurb_en": "Light low on the horizon and heavy clouds above: the landscape frames the rider as a dramatic backdrop."
+  }
+ ],
+ "meaning": {
+  "_comment": "hough: segments of the lance, found offline (Canny + HoughLinesP) in the region it crosses; the angle filter (degrees, image coords, 0 = horizontal) keeps only the diagonal.",
+  "type": "lance",
+  "hough": {
+   "lance": {
+    "region": [
+     0.02,
+     0.3,
+     0.92,
+     0.68
+    ],
+    "angle": [
+     -32,
+     -14
+    ],
+    "opts": {
+     "canny": [
+      50,
+      150
+     ],
+     "thresh": 50,
+     "minLen": 0.08,
+     "maxGap": 0.01,
+     "clip": 1
+    }
+   }
+  }
+ },
+ "story": [
+  {
+   "view": [
+    0.5,
+    0.5
+   ],
+   "zoom": 0,
+   "dur": 6,
+   "focus": null,
+   "kicker": {
+    "tr": "Augsburg · 1548",
+    "en": "Augsburg · 1548"
+   },
+   "title": {
+    "tr": "Bir zafer portresi",
+    "en": "A portrait of victory"
+   },
+   "line": {
+    "tr": "Titian imparatoru, savaş sonrasının yorgun ama dimdik haliyle gösterir.",
+    "en": "Titian shows the emperor upright after the battle."
+   }
+  },
+  {
+   "view": [
+    0.43,
+    0.33
+   ],
+   "zoom": 0.7,
+   "dur": 6.5,
+   "focus": "rider",
+   "kicker": {
+    "tr": "Zırh",
+    "en": "The armour"
+   },
+   "title": {
+    "tr": "Parlayan zırh",
+    "en": "Gleaming armour"
+   },
+   "line": {
+    "tr": "Metalin ışığı, tablonun en parlak ve en ayrıntılı yüzeyi.",
+    "en": "The light on the metal is the brightest and most detailed surface in the picture."
+   }
+  },
+  {
+   "view": [
+    0.45,
+    0.46
+   ],
+   "zoom": 0.2,
+   "dur": 7,
+   "focus": "rider",
+   "fx": "lance",
+   "kicker": {
+    "tr": "Mızrak",
+    "en": "The lance"
+   },
+   "title": {
+    "tr": "Tek bir köşegen",
+    "en": "One diagonal"
+   },
+   "line": {
+    "tr": "Bilgisayarlı görü mızrağı {lance.count} doğru parçası olarak buluyor: kompozisyonu kesen köşegen.",
+    "en": "Computer vision finds the lance as {lance.count} line segments: the diagonal that cuts the composition."
+   }
+  },
+  {
+   "view": [
+    0.4,
+    0.7
+   ],
+   "zoom": 0.35,
+   "dur": 6,
+   "focus": "horse",
+   "kicker": {
+    "tr": "At",
+    "en": "The horse"
+   },
+   "title": {
+    "tr": "Koyu kütle",
+    "en": "The dark mass"
+   },
+   "line": {
+    "tr": "Atın karanlığı, zırhın ışığını daha da öne çıkarır.",
+    "en": "The darkness of the horse makes the armour's light stand out."
+   }
+  },
+  {
+   "view": [
+    0.5,
+    0.5
+   ],
+   "zoom": 0,
+   "dur": 6,
+   "focus": null,
+   "kicker": {
+    "tr": "Tiziano Vecellio",
+    "en": "Titian"
+   },
+   "title": {
+    "tr": "V. Carlos Mühlberg'de",
+    "en": "Charles V at Mühlberg"
+   },
+   "line": {
+    "tr": "1548 · Museo Nacional del Prado",
+    "en": "1548 · Museo Nacional del Prado"
+   }
+  }
+ ],
+ "_story_comment": "Animated narration inside the painting (src/story/storyPlayer.js): view = image point the camera glides to, zoom = magnification, focus = motif that stays lit, fx = effect, dur = seconds. {stat} placeholders are filled from derived/manifest.json (CV results)."
+}

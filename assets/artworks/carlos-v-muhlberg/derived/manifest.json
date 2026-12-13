@@ -1,0 +1,255 @@
+{
+  "source": "assets/artworks/carlos-v-muhlberg/painting.jpg",
+  "width": 1726,
+  "height": 2048,
+  "files": {
+    "kmeans_64.jpg": {
+      "ops": [
+        "bilateralFilter ×1 (σc=20)",
+        "cvtColor(RGB→Lab)",
+        "kmeans(k=64, KMEANS_PP_CENTERS)",
+        "nearest-centre labelling",
+        "medianBlur(3) on labels"
+      ],
+      "width": 1726,
+      "height": 2048,
+      "channels": 3,
+      "ms": 5065,
+      "k": 64
+    },
+    "kmeans_16.jpg": {
+      "ops": [
+        "bilateralFilter ×2 (σc=40)",
+        "cvtColor(RGB→Lab)",
+        "kmeans(k=16, KMEANS_PP_CENTERS)",
+        "nearest-centre labelling",
+        "medianBlur(5) on labels"
+      ],
+      "width": 1726,
+      "height": 2048,
+      "channels": 3,
+      "ms": 3064,
+      "k": 16
+    },
+    "kmeans_8.jpg": {
+      "ops": [
+        "bilateralFilter ×3 (σc=60)",
+        "cvtColor(RGB→Lab)",
+        "kmeans(k=8, KMEANS_PP_CENTERS)",
+        "nearest-centre labelling",
+        "medianBlur(7) on labels"
+      ],
+      "width": 1726,
+      "height": 2048,
+      "channels": 3,
+      "ms": 4228,
+      "k": 8
+    },
+    "kmeans_4.jpg": {
+      "ops": [
+        "bilateralFilter ×4 (σc=80)",
+        "cvtColor(RGB→Lab)",
+        "kmeans(k=4, KMEANS_PP_CENTERS)",
+        "nearest-centre labelling",
+        "medianBlur(9) on labels"
+      ],
+      "width": 1726,
+      "height": 2048,
+      "channels": 3,
+      "ms": 12384,
+      "k": 4
+    },
+    "edges.png": {
+      "ops": [
+        "cvtColor(RGB→GRAY)",
+        "CLAHE(2.0, 8×8)",
+        "bilateralFilter",
+        "Canny (auto thresholds from median)",
+        "Sobel |∇| + keep strongest 6 %",
+        "Zhang–Suen thinning (morphological skeleton)",
+        "connectedComponentsWithStats (remove specks)"
+      ],
+      "width": 1726,
+      "height": 2048,
+      "channels": 1,
+      "ms": 5630,
+      "canny": [
+        45,
+        89
+      ],
+      "sobelThreshold": 20,
+      "components": 2669,
+      "contours": 4703
+    },
+    "strokes.png": {
+      "ops": [
+        "cvtColor(RGB→GRAY)",
+        "CLAHE(2.0, 8×8)",
+        "bilateralFilter",
+        "Canny (auto thresholds from median)",
+        "Sobel |∇| + keep strongest 6 %",
+        "Zhang–Suen thinning (morphological skeleton)",
+        "connectedComponentsWithStats (remove specks)",
+        "findContours(RETR_LIST, CHAIN_APPROX_NONE) → stroke order",
+        "dilate (time propagation)",
+        "GaussianBlur (anti-aliased line)"
+      ],
+      "width": 1726,
+      "height": 2048,
+      "channels": 3,
+      "ms": 5630,
+      "encoding": "R = stroke time (1..254, 255 = never), G = line coverage"
+    },
+    "layer_front.png": {
+      "ops": [
+        "fillPoly (polygon → trimap)",
+        "distanceTransform + seed circles (sure foreground)",
+        "grabCut(GC_INIT_WITH_MASK, 5 iter)",
+        "morphologyEx(OPEN/CLOSE)",
+        "connectedComponentsWithStats (keep main blobs)",
+        "GaussianBlur (feather)"
+      ],
+      "width": 1726,
+      "height": 2048,
+      "channels": 4,
+      "ms": 16201,
+      "report": [
+        {
+          "id": "rider",
+          "layer": 0,
+          "method": "grabCut",
+          "keptRatio": 0.668
+        }
+      ]
+    },
+    "layer_mid.png": {
+      "ops": [
+        "fillPoly (polygon → trimap)",
+        "distanceTransform + seed circles (sure foreground)",
+        "grabCut(GC_INIT_WITH_MASK, 5 iter)",
+        "morphologyEx(OPEN/CLOSE)",
+        "connectedComponentsWithStats (keep main blobs)",
+        "GaussianBlur (feather)"
+      ],
+      "width": 1726,
+      "height": 2048,
+      "channels": 4,
+      "report": [
+        {
+          "id": "horse",
+          "layer": 1,
+          "method": "grabCut",
+          "keptRatio": 0.832
+        }
+      ]
+    },
+    "background.jpg": {
+      "ops": [
+        "bitwise_or (union of layer masks)",
+        "dilate",
+        "pyrDown/pyrUp push-pull (normalised convolution)",
+        "inpaint(INPAINT_TELEA) seam band",
+        "copyMakeBorder(BORDER_REFLECT_101) (scan edge → reflected interior)"
+      ],
+      "width": 1726,
+      "height": 2048,
+      "channels": 3
+    },
+    "labels.png": {
+      "ops": [
+        "grabCut / fillPoly per motif",
+        "setTo(label, mask)"
+      ],
+      "width": 1726,
+      "height": 2048,
+      "channels": 1,
+      "encoding": "pixel value = motif index + 1 (0 = none), index into motifs[]"
+    }
+  },
+  "light": {
+    "x": 0.9095173395445135,
+    "y": 0.43434133588897517,
+    "area": 0.011646412037037037,
+    "threshold": 196,
+    "mean": 204.43322981366458,
+    "components": 1,
+    "strength": 1,
+    "ops": [
+      "cvtColor(RGB→GRAY)",
+      "GaussianBlur(σ ≈ 0.4 % of width)",
+      "bitwise_and (figure masks → 0)",
+      "threshold(top 1.5 % luminance)",
+      "morphologyEx(OPEN, CLOSE)",
+      "connectedComponentsWithStats",
+      "mean (brightest region)",
+      "moments (centroid)"
+    ],
+    "ms": 81
+  },
+  "meaning": {
+    "lines": {
+      "lance": [
+        {
+          "seg": [
+            0.7265,
+            0.3403,
+            0.8401,
+            0.3008
+          ],
+          "angle": -22.5
+        },
+        {
+          "seg": [
+            0.332,
+            0.4116,
+            0.4293,
+            0.3896
+          ],
+          "angle": -15
+        },
+        {
+          "seg": [
+            0.4687,
+            0.3887,
+            0.591,
+            0.3594
+          ],
+          "angle": -15.9
+        },
+        {
+          "seg": [
+            0.4363,
+            0.4146,
+            0.602,
+            0.3525
+          ],
+          "angle": -23.9
+        },
+        {
+          "seg": [
+            0.7138,
+            0.4087,
+            0.8111,
+            0.376
+          ],
+          "angle": -21.7
+        }
+      ]
+    },
+    "stats": {
+      "lance": {
+        "count": 5,
+        "meanTilt": 19.8,
+        "sdTilt": 3.6
+      }
+    },
+    "ops": [
+      "cvtColor(→GRAY)",
+      "CLAHE",
+      "GaussianBlur",
+      "Canny",
+      "HoughLinesP (inside region)",
+      "angle filter"
+    ]
+  }
+}

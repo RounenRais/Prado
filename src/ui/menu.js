@@ -9,7 +9,7 @@ import { addStrings, t, getLang, setLang, onLangChange, applyI18n } from './i18n
 addStrings({
   tr: {
     'menu.over': 'Sanal bir sergi',
-    'menu.lede': 'Dört oda, on bir eser. Bir tabloya yaklaşın ve zamanda geriye gidin; bir heykelin çevresinde dolaşın, hikâyesini dinleyin.',
+    'menu.lede': 'Dört oda, on üç eser. Bir tabloya yaklaşın ve zamanda geriye gidin; bir heykelin çevresinde dolaşın, hikâyesini dinleyin.',
     'menu.start': 'Ziyarete başla', 'menu.resume': 'Ziyarete dön',
     'menu.works': 'Eserler', 'menu.about': 'Hakkında', 'menu.lang': 'English',
     'menu.back': 'Geri',
@@ -21,7 +21,7 @@ addStrings({
   },
   en: {
     'menu.over': 'A virtual exhibition',
-    'menu.lede': 'Four rooms, eleven works. Step up to a painting and travel back in time; walk around a sculpture and hear its story.',
+    'menu.lede': 'Four rooms, thirteen works. Step up to a painting and travel back in time; walk around a sculpture and hear its story.',
     'menu.start': 'Begin the visit', 'menu.resume': 'Return to the visit',
     'menu.works': 'The works', 'menu.about': 'About', 'menu.lang': 'Türkçe',
     'menu.back': 'Back',
