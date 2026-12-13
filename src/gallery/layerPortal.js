@@ -49,7 +49,7 @@ export class LayerPortal {
    * @param viewDistance distance of the reference (focus) eye from the canvas
    * @param depths     optional per-artwork layer depths (see LAYER_DEPTHS)
    */
-  constructor(painting, textures, viewDistance, depths = LAYER_DEPTHS) {
+  constructor(painting, textures, viewDistance, depths = LAYER_DEPTHS, relief = null) {
     this.painting = painting;
     this.D = viewDistance;
     this.depths = { ...LAYER_DEPTHS, ...depths };
@@ -65,6 +65,11 @@ export class LayerPortal {
     this.rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
     this.layers = {};
     this.separation = 0;
+    // 2.5D relief: a classical depth map (src/vision/depthPrior.js) displaces every layer plane along the rays of the
+    // reference eye, so the focus view is unchanged and the surface only gains depth once the eye moves.
+    this.relief = relief;
+    this.reliefAmp = relief ? 1.55 * (relief.amp ?? 1) : 0;     // metres of depth for the full 0..1 range at separation 1
+    this.reliefUniforms = {};
 
     // background: generous mirrored overscan, so diving in never shows its edge
     const order = [['background', 0.45], ['mid', 0], ['front', 0]];
@@ -80,7 +85,8 @@ export class LayerPortal {
       // background: mirrored wrap continues the room plausibly beyond its
       // edges (clamping would smear the border pixels into stripes)
       t.wrapS = t.wrapT = key === 'background' ? THREE.MirroredRepeatWrapping : THREE.ClampToEdgeWrapping;
-      const geo = new THREE.PlaneGeometry(1 + 2 * overscan, 1 + 2 * overscan);
+      const SEG = relief ? 128 : 1;
+      const geo = new THREE.PlaneGeometry(1 + 2 * overscan, 1 + 2 * overscan, SEG, SEG);
       // remap UVs so the overscanned rim samples outside [0,1] (mirrored) and
       // the inner [0,1] region stays aligned with the painting
       const uv = geo.attributes.uv;
@@ -92,7 +98,28 @@ export class LayerPortal {
         alphaMap: key === 'background' ? null : this.noFeather,
       });
       // story focus: everything except the focused motif (label map) dims softly
+      const ru = relief ? {
+        uDepthTex: { value: relief.texture }, uRelD: { value: this.D }, uPlaneD: { value: 0 },
+        uRelAmp: { value: 0 }, uMedian: { value: relief.medians?.[key] ?? 0.5 },
+      } : null;
+      if (ru) { relief.texture.wrapS = relief.texture.wrapT = THREE.MirroredRepeatWrapping; this.reliefUniforms[key] = ru; }
       mat.onBeforeCompile = (sh) => {
+        if (ru) {
+          Object.assign(sh.uniforms, ru);
+          sh.vertexShader = sh.vertexShader
+            .replace('void main() {', `uniform sampler2D uDepthTex; uniform float uRelD, uPlaneD, uRelAmp, uMedian;
+              void main() {`)
+            .replace('#include <begin_vertex>', `#include <begin_vertex>
+              {
+                // object space: x,y span the plane; the mesh sits at z = -d with scale (sw, sh). Displace by delta along
+                // the ray from the focus eye E = (0,0,D): scale x,y by t and move z by -delta (the focus image is unchanged)
+                vec2 duv = uv - 0.0;
+                float dv = texture2D(uDepthTex, duv).r;
+                float delta = uRelAmp * (dv - uMedian);
+                float t = (uRelD + uPlaneD + delta) / (uRelD + uPlaneD);
+                transformed = vec3(position.x * t, position.y * t, -delta);
+              }`);
+        }
         sh.uniforms.uFocusLabels = this.focus.labels;
         sh.uniforms.uFocusId = this.focus.id;
         sh.uniforms.uFocusAmt = this.focus.amt;
@@ -107,7 +134,7 @@ export class LayerPortal {
               diffuseColor.rgb *= mix(1.0, mix(0.28, 1.12, f), uFocusAmt);
             }`);
       };
-      mat.customProgramCacheKey = () => 'layer-focus-v1';
+      mat.customProgramCacheKey = () => (relief ? 'layer-focus-relief-v1' : 'layer-focus-v1');
       const mesh = new THREE.Mesh(geo, mat);
       mesh.renderOrder = i;
       mesh.name = `layer-${key}`;
@@ -145,6 +172,8 @@ export class LayerPortal {
       const b = this.breath[key] ?? 1;
       mesh.scale.set(sw * b, sh * b, 1);
       mesh.position.set(0, 0, -d);   // local: behind the canvas = -z
+      const ru = this.reliefUniforms[key];
+      if (ru) { ru.uPlaneD.value = d; ru.uRelD.value = this.D; ru.uRelAmp.value = this.reliefAmp * (this.separation ?? 0); }
     }
   }
 

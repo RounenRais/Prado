@@ -54,7 +54,11 @@
           0.62
         ]
       },
-      "inventory_source": "Wikidata Q208758 (P217, collection Museo del Prado)"
+      "inventory_source": "Wikidata Q208758 (P217, collection Museo del Prado)",
+      "depth": {
+        "horizon": 0.565,
+        "amp": 1.0
+      }
     },
     {
       "id": "goya-3-mayo",
@@ -110,6 +114,10 @@
           0.45,
           0.55
         ]
+      },
+      "depth": {
+        "horizon": 0.36,
+        "amp": 1.0
       }
     },
     {
@@ -165,6 +173,10 @@
           0.5,
           0.55
         ]
+      },
+      "depth": {
+        "horizon": 0.5,
+        "amp": 1.0
       }
     },
     {
@@ -227,6 +239,10 @@
       "light": {
         "intensity": 0.32,
         "color": "#ffcf9a"
+      },
+      "depth": {
+        "horizon": null,
+        "amp": 0.5
       }
     },
     {
@@ -289,6 +305,10 @@
           0.5,
           0.45
         ]
+      },
+      "depth": {
+        "horizon": null,
+        "amp": 0.5
       }
     },
     {
@@ -345,6 +365,10 @@
           0.5,
           0.4
         ]
+      },
+      "depth": {
+        "horizon": 0.58,
+        "amp": 1.0
       }
     },
     {
@@ -401,7 +425,11 @@
           0.55
         ]
       },
-      "size_note": "220 × 289 cm is the catalogue figure (the canvas was enlarged later); the app keeps the reproduction's own aspect ratio."
+      "size_note": "220 × 289 cm is the catalogue figure (the canvas was enlarged later); the app keeps the reproduction's own aspect ratio.",
+      "depth": {
+        "horizon": 0.5,
+        "amp": 1.0
+      }
     },
     {
       "id": "carlos-v-muhlberg",
@@ -456,6 +484,10 @@
           0.5,
           0.45
         ]
+      },
+      "depth": {
+        "horizon": 0.55,
+        "amp": 1.0
       }
     }
   ]

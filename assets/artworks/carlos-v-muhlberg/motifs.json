@@ -164,7 +164,8 @@
    "blurb_tr": "V. Carlos zırhı, miğferi ve kırmızı kuşağıyla, mızrağı elinde, sağa bakarak ilerler. Tablo 1548'de Augsburg'da, Mühlberg Savaşı'nın (24 Nisan 1547) zaferi anısına yapıldı.",
    "blurb_en": "Charles V rides to the right in armour, helmet and red sash, lance in hand. Titian painted it in Augsburg in 1548 to commemorate the victory at Mühlberg (24 April 1547).",
    "verify": true,
-   "verify_note": "date of the battle and of the commission; check the Prado's text"
+   "verify_note": "date of the battle and of the commission; check the Prado's text",
+   "depthFrom": "horse"
   },
   {
    "id": "horse",

@@ -71,11 +71,15 @@ export async function loadStageAssets(cv, paintingImg, onProgress = () => {}, de
   onProgress(0.4, 'load.derived');
   let manifest = { files: {} };
   try { manifest = await (await fetch(`${DERIVED}manifest.json`)).json(); } catch { /* shown as missing */ }
+  // "Painting in reverse": the stroke-based build-up (tools/build-strokes.mjs) when its images exist,
+  // otherwise the k-means quantisation (the same stage keys, so nothing downstream changes).
+  const hasStrokes = !!manifest.files?.['strokes_4.jpg'];
   const files = [
-    ...KMEANS_LEVELS.map((l) => [`kmeans${l.k}`, `kmeans_${l.k}.jpg`]),
+    ...KMEANS_LEVELS.map((l) => [`kmeans${l.k}`, hasStrokes ? `strokes_${l.k}.jpg` : `kmeans_${l.k}.jpg`]),
     ['edges', 'edges.png'], ['strokes', 'strokes.png'],
     ['front', 'layer_front.png'], ['mid', 'layer_mid.png'], ['background', 'background.jpg'],
     ['labels', 'labels.png'], ['saliency', 'saliency.png'],
+    ...(manifest.files?.['depth.png'] ? [['depth', 'depth.png']] : []),
   ];
   let done = 0;
   await Promise.all(files.map(async ([key, file]) => {

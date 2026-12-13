@@ -40,6 +40,8 @@ import { StoryUi } from './ui/storyUi.js';
 import { StoryPlayer } from './story/storyPlayer.js';
 import { Sculpture } from './gallery/sculpture.js';
 import { SculptureTour } from './story/sculptureTour.js';
+import { Hotspots } from './ui/hotspots.js';
+import { StoryPanel } from './ui/storyPanel.js';
 
 addStrings({
   tr: { 'load.artwork': 'Eser hazırlanıyor' },
@@ -233,7 +235,7 @@ async function boot() {
       card.show(hoverId);
       return;
     }
-    if (controls.mode !== 'walk') return;
+    if (controls.mode !== 'walk' || e.target.closest?.('.hotspot, .story-panel')) return;   // (i) icons / panel are not clicks on the scene
     const ndc = controls.locked ? new THREE.Vector2(0, 0)
       : new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
@@ -293,6 +295,12 @@ async function boot() {
   });
 
   const minimap = new Minimap(hud.root, artworks, (a) => controls.teleportTo(a));
+  // (i) hotspots beside every work + the story panel they open (src/ui/hotspots.js, storyPanel.js)
+  const storyPanel = new StoryPanel(hud.root, { goTo: (a) => controls.enterFocus(a), menu: hud.menu });
+  const hotspots = new Hotspots(hud.root, {
+    camera, controls, artworks, occluder: room, panel: storyPanel, menu: hud.menu,
+    busy: () => !!(tour || story || dive.active || journey.active),
+  });
 
   // --- the title menu: loading screen first, then the way in -----------------
   const menu = hud.menu;
@@ -328,6 +336,7 @@ async function boot() {
       controls.yaw *= 1 - Math.min(1, dt * 2.2); controls.pitch *= 1 - Math.min(1, dt * 2.2);
     }
     controls.update(dt);
+    hotspots.update(dt);
     slider.update(dt);
     const art = controls.target;
     if (isSculpture(art)) {
@@ -417,7 +426,7 @@ async function boot() {
   // Small debug/test API (used by Playwright).
   window.__prado = {
     ready: true, scene, camera, renderer, controls, artworks, THREE, cv,
-    debugHud, time, state, tracker, head, offAxis, card, pointer, lights, minimap, menu,
+    debugHud, time, state, tracker, head, offAxis, card, pointer, lights, minimap, menu, hotspots, storyPanel,
     // the focused artwork and its per-artwork data
     get painting() { return controls.target; },
     get stages() { return controls.target.stages; },

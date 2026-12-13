@@ -116,7 +116,9 @@ export class Artwork {
       const T = (key, kind) => makeTexture(stages[key].image, renderer, kind);
       this.portal = new LayerPortal(this, {
         background: T('background'), mid: T('mid'), front: T('front'),
-      }, viewDistance, this.def.dive?.depths);
+      }, viewDistance, this.def.dive?.depths, stages.depth ? {
+        texture: T('depth', 'data'), medians: manifest.depth?.medians, amp: manifest.depth?.amp ?? 1,
+      } : null);
       const { material, uniforms } = createPaintingMaterial({
         today: T('today'), restore: T('restore'),
         k64: T('kmeans64'), k16: T('kmeans16'), k8: T('kmeans8'), k4: T('kmeans4'),

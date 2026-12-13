@@ -175,6 +175,90 @@
       "height": 384,
       "channels": 1,
       "ms": 221
+    },
+    "strokes_4.jpg": {
+      "ops": [
+        "cvtColor(RGB→GRAY)",
+        "GaussianBlur (reference image per brush size)",
+        "Sobel x/y",
+        "GaussianBlur of the tensor (structure tensor)",
+        "dominant gradient angle ½·atan2(2Jxy, Jxx−Jyy), stroke ⟂ gradient",
+        "error-driven stroke placement (Hertzmann)",
+        "bristle stamping + height map",
+        "Sobel on the height map (impasto lighting)"
+      ],
+      "width": 1206,
+      "height": 2048,
+      "channels": 3,
+      "layer": 0,
+      "strokes": 1215,
+      "psnr": 22.29
+    },
+    "strokes_8.jpg": {
+      "ops": [
+        "cvtColor(RGB→GRAY)",
+        "GaussianBlur (reference image per brush size)",
+        "Sobel x/y",
+        "GaussianBlur of the tensor (structure tensor)",
+        "dominant gradient angle ½·atan2(2Jxy, Jxx−Jyy), stroke ⟂ gradient",
+        "error-driven stroke placement (Hertzmann)",
+        "bristle stamping + height map",
+        "Sobel on the height map (impasto lighting)"
+      ],
+      "width": 1206,
+      "height": 2048,
+      "channels": 3,
+      "layer": 1,
+      "strokes": 3631,
+      "psnr": 23.08
+    },
+    "strokes_16.jpg": {
+      "ops": [
+        "cvtColor(RGB→GRAY)",
+        "GaussianBlur (reference image per brush size)",
+        "Sobel x/y",
+        "GaussianBlur of the tensor (structure tensor)",
+        "dominant gradient angle ½·atan2(2Jxy, Jxx−Jyy), stroke ⟂ gradient",
+        "error-driven stroke placement (Hertzmann)",
+        "bristle stamping + height map",
+        "Sobel on the height map (impasto lighting)"
+      ],
+      "width": 1206,
+      "height": 2048,
+      "channels": 3,
+      "layer": 2,
+      "strokes": 8315,
+      "psnr": 23.97
+    },
+    "strokes_64.jpg": {
+      "ops": [
+        "cvtColor(RGB→GRAY)",
+        "GaussianBlur (reference image per brush size)",
+        "Sobel x/y",
+        "GaussianBlur of the tensor (structure tensor)",
+        "dominant gradient angle ½·atan2(2Jxy, Jxx−Jyy), stroke ⟂ gradient",
+        "error-driven stroke placement (Hertzmann)",
+        "bristle stamping + height map",
+        "Sobel on the height map (impasto lighting)"
+      ],
+      "width": 1206,
+      "height": 2048,
+      "channels": 3,
+      "layer": 3,
+      "strokes": 55617,
+      "psnr": 24.65
+    },
+    "depth.png": {
+      "ops": [
+        "ground-plane law z ∝ 1/(v − v_h)",
+        "figure masks (GrabCut labels) → contact-row depth",
+        "Gaussian-weighted fusion",
+        "boxFilter ×(mean I, mean p, corr, var) → guided filter (r, ε)",
+        "normalize → 8 bit"
+      ],
+      "width": 603,
+      "height": 1024,
+      "channels": 1
     }
   },
   "light": {
@@ -254,5 +338,74 @@
       "normalize → 8 bit"
     ],
     "ms": 221
+  },
+  "strokes": {
+    "layers": [
+      {
+        "radius": 41,
+        "strokes": 17,
+        "psnr": 22.77
+      },
+      {
+        "radius": 20,
+        "strokes": 683,
+        "psnr": 23.27
+      },
+      {
+        "radius": 10,
+        "strokes": 8315,
+        "psnr": 23.97
+      },
+      {
+        "radius": 5,
+        "strokes": 55617,
+        "psnr": 24.65
+      }
+    ],
+    "ops": [
+      "cvtColor(RGB→GRAY)",
+      "GaussianBlur (reference image per brush size)",
+      "Sobel x/y",
+      "GaussianBlur of the tensor (structure tensor)",
+      "dominant gradient angle ½·atan2(2Jxy, Jxx−Jyy), stroke ⟂ gradient",
+      "error-driven stroke placement (Hertzmann)",
+      "bristle stamping + height map",
+      "Sobel on the height map (impasto lighting)"
+    ],
+    "ms": 125772,
+    "reference": "Hertzmann 1998 (curved strokes, multiple sizes)",
+    "coarseLayers": [
+      {
+        "radius": 51,
+        "strokes": 1215,
+        "psnr": 22.29
+      },
+      {
+        "radius": 24,
+        "strokes": 3631,
+        "psnr": 23.08
+      }
+    ]
+  },
+  "depth": {
+    "horizon": null,
+    "figures": [
+      {
+        "id": "dog",
+        "vFoot": 0.835,
+        "depth": 0.3,
+        "layer": 0
+      }
+    ],
+    "min": 0.276,
+    "max": 0.832,
+    "medians": {
+      "background": 0.749,
+      "mid": 0.749,
+      "front": 0.357
+    },
+    "amp": 0.5,
+    "ms": 275,
+    "reference": "ground-plane law + guided filter (He et al. 2013)"
   }
 }
