@@ -157,6 +157,24 @@
       "height": 2048,
       "channels": 1,
       "encoding": "pixel value = motif index + 1 (0 = none), index into motifs[]"
+    },
+    "saliency.png": {
+      "ops": [
+        "resize (INTER_AREA) → 384 px",
+        "cvtColor(RGB→Lab)",
+        "convertTo(CV_32F)",
+        "split",
+        "GaussianBlur (σ 1.5, 3 vs 8, 16, 32)",
+        "absdiff",
+        "minMaxLoc + mean (map weight (max−mean)²)",
+        "add / addWeighted",
+        "GaussianBlur",
+        "normalize → 8 bit"
+      ],
+      "width": 226,
+      "height": 384,
+      "channels": 1,
+      "ms": 221
     }
   },
   "light": {
@@ -189,5 +207,52 @@
       "GrabCut mask area (labels)",
       "kmeans k = 4 → share of the most frequent colour"
     ]
+  },
+  "saliency": {
+    "width": 226,
+    "height": 384,
+    "ours": {
+      "figureAreaFraction": 0.005,
+      "massFractionInFigures": 0.0244,
+      "enrichment": 4.832,
+      "top5InFigures": 0.0998,
+      "peak": [
+        0.403,
+        0.815
+      ],
+      "peakInFigure": true,
+      "top5Centroid": [
+        0.319,
+        0.812
+      ]
+    },
+    "centreBias": {
+      "figureAreaFraction": 0.005,
+      "massFractionInFigures": 0.0059,
+      "enrichment": 1.169,
+      "top5InFigures": 0,
+      "peak": [
+        0.5,
+        0.484
+      ],
+      "peakInFigure": false,
+      "top5Centroid": [
+        0.5,
+        0.5
+      ]
+    },
+    "ops": [
+      "resize (INTER_AREA) → 384 px",
+      "cvtColor(RGB→Lab)",
+      "convertTo(CV_32F)",
+      "split",
+      "GaussianBlur (σ 1.5, 3 vs 8, 16, 32)",
+      "absdiff",
+      "minMaxLoc + mean (map weight (max−mean)²)",
+      "add / addWeighted",
+      "GaussianBlur",
+      "normalize → 8 bit"
+    ],
+    "ms": 221
   }
 }

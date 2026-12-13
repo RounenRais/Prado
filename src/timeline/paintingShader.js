@@ -28,6 +28,10 @@ export function createPaintingMaterial(tex, portalTexture) {
     uPortal: { value: portalTexture },
     uResolution: { value: new THREE.Vector2(1, 1) },
     uHighlight: { value: tex.labels ?? null }, uHighlightId: { value: 0 }, uHighlightAmt: { value: 0 },
+    // classical-CV viewing aids: attention (saliency) overlay and pseudo-relief raking light
+    uSal: { value: tex.saliency ?? tex.labels ?? null }, uSalAmt: { value: 0 },
+    uRelief: { value: 0 }, uReliefLight: { value: new THREE.Vector3(0.5, 0.5, 0.45) },
+    uTexel: { value: new THREE.Vector2(1 / 2048, 1 / 2048) },
   };
 
   const mat = new THREE.MeshStandardMaterial({
@@ -47,6 +51,24 @@ export function createPaintingMaterial(tex, portalTexture) {
         uniform vec2 uWeaveRepeat, uResolution;
         uniform vec3 uInk;
         uniform float uHighlightId, uHighlightAmt;
+        uniform sampler2D uSal;
+        uniform float uSalAmt, uRelief;
+        uniform vec3 uReliefLight;
+        uniform vec2 uTexel;
+
+        // pseudo-height = smoothed luminance of the painting (a brush-stroke relief, NOT measured geometry)
+        float paintHeight(vec2 uv) {
+          vec3 c = texture2D(uToday, uv).rgb;
+          return dot(c, vec3(0.299, 0.587, 0.114));
+        }
+        vec3 reliefNormal(vec2 uv) {
+          vec2 e = uTexel * 2.6;
+          float dx = paintHeight(uv + vec2(e.x, 0.0)) - paintHeight(uv - vec2(e.x, 0.0))
+                   + 0.5 * (paintHeight(uv + vec2(2.0 * e.x, 0.0)) - paintHeight(uv - vec2(2.0 * e.x, 0.0)));
+          float dy = paintHeight(uv + vec2(0.0, e.y)) - paintHeight(uv - vec2(0.0, e.y))
+                   + 0.5 * (paintHeight(uv + vec2(0.0, 2.0 * e.y)) - paintHeight(uv - vec2(0.0, 2.0 * e.y)));
+          return normalize(vec3(-dx * 1.7, -dy * 1.7, 1.0));
+        }
 
         vec3 kimg(int i, vec2 uv) {
           if (i == 0) return texture2D(uRestore, uv).rgb;
@@ -75,6 +97,18 @@ export function createPaintingMaterial(tex, portalTexture) {
         } else {
           stageCol = mix(sketchColor(puv), texture2D(uK4, puv).rgb, uPaint);
         }
+        vec3 reliefN = vec3(0.0, 0.0, 1.0);
+        if (uRelief > 0.001) {
+          reliefN = reliefNormal(puv);
+          vec3 Ln = normalize(uReliefLight);
+          float shade = clamp(dot(reliefN, Ln) / max(Ln.z, 0.2), 0.3, 1.8);
+          stageCol *= mix(1.0, shade, uRelief);
+        }
+        if (uSalAmt > 0.001) {
+          float sv = texture2D(uSal, puv).r;
+          stageCol *= mix(1.0, 0.28 + 0.72 * smoothstep(0.1, 0.9, sv), uSalAmt);     // dim what the eye skips
+          stageCol += vec3(1.0, 0.52, 0.12) * smoothstep(0.55, 1.0, sv) * 0.5 * uSalAmt;   // warm glow where it lands
+        }
         diffuseColor.rgb *= stageCol * (1.0 - uSceneMix);
       `)
       .replace('#include <emissivemap_fragment>', /* glsl */`#include <emissivemap_fragment>
@@ -86,9 +120,13 @@ export function createPaintingMaterial(tex, portalTexture) {
         float lbl = floor(texture2D(uHighlight, puv).r * 255.0 + 0.5);
         float inMotif = (uHighlightId > 0.5 && abs(lbl - uHighlightId) < 0.5) ? 1.0 : 0.0;
         totalEmissiveRadiance += vec3(0.16, 0.12, 0.05) * inMotif * uHighlightAmt;
+        if (uRelief > 0.001) {
+          vec3 Hh = normalize(normalize(uReliefLight) + vec3(0.0, 0.0, 1.0));
+          totalEmissiveRadiance += vec3(1.0, 0.93, 0.8) * pow(max(dot(reliefN, Hh), 0.0), 40.0) * 0.18 * uRelief * (1.0 - uSceneMix);
+        }
       `);
   };
-  mat.customProgramCacheKey = () => 'prado-painting-v1';
+  mat.customProgramCacheKey = () => 'prado-painting-v2';
 
   return { material: mat, uniforms };
 }

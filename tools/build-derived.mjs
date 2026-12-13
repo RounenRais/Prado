@@ -18,6 +18,7 @@ import { quantize, KMEANS_LEVELS, kmeansOps } from '../src/vision/stages/kmeans.
 import { sketchStage, SKETCH_OPS } from '../src/vision/stages/sketch.js';
 import { extractLayers, LAYER_OPS } from '../src/vision/layers.js';
 import { findLightSource, LIGHT_OPS } from '../src/vision/lightSource.js';
+import { saliencyMap, saliencyStats, centreBiasMap, SALIENCY_OPS } from '../src/vision/stages/saliency.js';
 import { detectSegments, obliqueSegments, ransacVanishingPoint, refineBackWall } from '../src/vision/vanishingPoint.js';
 import { rectifyPlanes, cutFigures, TIP_OPS } from '../src/vision/tipRectify.js';
 import { focusDistance } from '../src/gallery/registry.js';
@@ -113,6 +114,23 @@ if (want('light')) {
   // A dim 'brightest region' (Saturn's black background) is not a light: no god rays.
   manifest.light = { ...light, strength: Math.max(0, Math.min(1, (light.mean - 90) / 90)), ops: LIGHT_OPS, ms };
   console.log('  light', JSON.stringify(manifest.light));
+}
+
+// --- "where does the eye go": classical saliency + how much it favours the figures ---
+if (want('saliency')) {
+  const motifs = JSON.parse(await readFile(join(ROOT, ART_DIR, 'motifs.json'), 'utf8')).motifs;
+  const [sal, ms] = await timed('saliency', async () => saliencyMap(cv, rgb));
+  const sw = sal.cols, sh = sal.rows;
+  const salBuf = Uint8Array.from(sal.data);
+  await save('saliency.png', sal, SALIENCY_OPS, { ms });
+  sal.delete();
+  const lab = await sharp(join(OUT, 'labels.png')).resize(sw, sh, { kernel: 'nearest' }).extractChannel(0).raw().toBuffer();
+  const inFig = new Uint8Array(lab.length);
+  for (let i = 0; i < lab.length; i++) { const m = motifs[lab[i] - 1]; inFig[i] = m && (m.layer ?? 2) <= 1 ? 1 : 0; }
+  const ours = saliencyStats(salBuf, inFig, sw, sh);
+  const centre = saliencyStats(centreBiasMap(sw, sh), inFig, sw, sh);
+  manifest.saliency = { width: sw, height: sh, ours, centreBias: centre, ops: SALIENCY_OPS, ms };
+  console.log('  saliency', JSON.stringify({ enrichment: ours.enrichment, centreBias: centre.enrichment, top5InFigures: ours.top5InFigures, peakInFigure: ours.peakInFigure }));
 }
 
 // --- meaning experience: line structure (Hough) ---------------------------------

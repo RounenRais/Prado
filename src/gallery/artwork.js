@@ -121,10 +121,12 @@ export class Artwork {
         today: T('today'), restore: T('restore'),
         k64: T('kmeans64'), k16: T('kmeans16'), k8: T('kmeans8'), k4: T('kmeans4'),
         strokes: T('strokes', 'data'), labels: T('labels', 'labels'), weave,
+        saliency: stages.saliency ? T('saliency', 'data') : null,
         aspect: this.width / this.height,
       }, this.portal.rt.texture);
       this.timeMaterial = material;
       this.uniforms = uniforms;
+      uniforms.uTexel.value.set(1 / stages.today.image.width, 1 / stages.today.image.height);
       this.portal.focus.labels.value = uniforms.uHighlight.value;   // story focus uses the label map
       this.highlight = new MotifHighlight(this, this.contours);
       // Tour-Into-the-Picture room for the dive (Las Meninas)

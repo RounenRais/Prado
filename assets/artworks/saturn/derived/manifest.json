@@ -164,6 +164,24 @@
       "channels": 3,
       "ms": 1485,
       "encoding": "R = stroke time (1..254, 255 = never), G = line coverage"
+    },
+    "saliency.png": {
+      "ops": [
+        "resize (INTER_AREA) → 384 px",
+        "cvtColor(RGB→Lab)",
+        "convertTo(CV_32F)",
+        "split",
+        "GaussianBlur (σ 1.5, 3 vs 8, 16, 32)",
+        "absdiff",
+        "minMaxLoc + mean (map weight (max−mean)²)",
+        "add / addWeighted",
+        "GaussianBlur",
+        "normalize → 8 bit"
+      ],
+      "width": 209,
+      "height": 384,
+      "channels": 1,
+      "ms": 217
     }
   },
   "light": {
@@ -185,5 +203,52 @@
       "moments (centroid)"
     ],
     "ms": 49
+  },
+  "saliency": {
+    "width": 209,
+    "height": 384,
+    "ours": {
+      "figureAreaFraction": 0.4195,
+      "massFractionInFigures": 0.6558,
+      "enrichment": 1.563,
+      "top5InFigures": 0.9903,
+      "peak": [
+        0.756,
+        0.854
+      ],
+      "peakInFigure": true,
+      "top5Centroid": [
+        0.534,
+        0.511
+      ]
+    },
+    "centreBias": {
+      "figureAreaFraction": 0.4195,
+      "massFractionInFigures": 0.609,
+      "enrichment": 1.452,
+      "top5InFigures": 0.98,
+      "peak": [
+        0.493,
+        0.487
+      ],
+      "peakInFigure": true,
+      "top5Centroid": [
+        0.5,
+        0.5
+      ]
+    },
+    "ops": [
+      "resize (INTER_AREA) → 384 px",
+      "cvtColor(RGB→Lab)",
+      "convertTo(CV_32F)",
+      "split",
+      "GaussianBlur (σ 1.5, 3 vs 8, 16, 32)",
+      "absdiff",
+      "minMaxLoc + mean (map weight (max−mean)²)",
+      "add / addWeighted",
+      "GaussianBlur",
+      "normalize → 8 bit"
+    ],
+    "ms": 217
   }
 }

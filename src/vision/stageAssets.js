@@ -75,7 +75,7 @@ export async function loadStageAssets(cv, paintingImg, onProgress = () => {}, de
     ...KMEANS_LEVELS.map((l) => [`kmeans${l.k}`, `kmeans_${l.k}.jpg`]),
     ['edges', 'edges.png'], ['strokes', 'strokes.png'],
     ['front', 'layer_front.png'], ['mid', 'layer_mid.png'], ['background', 'background.jpg'],
-    ['labels', 'labels.png'],
+    ['labels', 'labels.png'], ['saliency', 'saliency.png'],
   ];
   let done = 0;
   await Promise.all(files.map(async ([key, file]) => {

@@ -34,6 +34,7 @@ import { DiveValue } from './dive/diveValue.js';
 import { DiveDirector } from './dive/diveDirector.js';
 import { AutoJourney } from './dive/autoJourney.js';
 import { DiveUi } from './ui/diveUi.js';
+import { EffectsUi } from './ui/effectsUi.js';
 import { STAGES } from './timeline/transitions.js';
 import { StoryUi } from './ui/storyUi.js';
 import { StoryPlayer } from './story/storyPlayer.js';
@@ -129,6 +130,7 @@ async function boot() {
   // --- dive into the painting + auto journey ---------------------------------
   const director = new DiveDirector({ renderer, camera, scene, lights, offAxis, galleryFov: GALLERY_FOV });
   const diveUi = new DiveUi(hud.root);
+  const fxUi = new EffectsUi(hud.root);
   // animated narration ("story"), once you are inside the painting
   const storyUi = new StoryUi(hud.root);
   let story = null;
@@ -384,6 +386,7 @@ async function boot() {
         offAxis.apply(fp.position, fp.yaw, h.eye);
       } else offAxis.release();
       if (ready) {
+        fxUi.update(dt, { focused: focused && !story && !isSculpture(art), art, paintings, pointer, W: window.innerWidth, H: window.innerHeight });
         state.motif = updateMotifs(dt, focused, art);
         const st = applyTime(art.uniforms, time.value);
         state.stage = st;
