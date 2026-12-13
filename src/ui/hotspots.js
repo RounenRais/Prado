@@ -62,7 +62,7 @@ export class Hotspots {
     }
   }
 
-  /** World position of the icon: beside the wall label / the plinth corner. */
+  /** World position of the icon: below the frame's lower right corner / the plinth corner. */
   _anchor(a) {
     if (a.anchor3) return a.anchor3;
     let local;
@@ -70,8 +70,11 @@ export class Hotspots {
       const fw = Math.max(a.size.x, a.size.z) * 1.15 + 0.2;           // plinth width (see Sculpture.build)
       local = new THREE.Vector3(fw / 2 + 0.14, 0.92, fw / 2 + 0.02);
     } else {
-      // the plaque sits at (w/2 + 0.75, 1.45 m); the icon floats just above it
-      local = new THREE.Vector3(a.width / 2 + 0.75, 1.72 - a.def.wall.position[1], 0.06);
+      // On a crowded wall the plaque (w/2 + 0.75 m) hides behind the neighbouring frame, and an icon above it lands on the
+      // NEXT painting. So the icon sits on its own frame: the middle of the ebony moulding along the bottom edge, near the
+      // lower right corner (frame geometry: see buildFrame in artwork.js), standing just proud of the moulding.
+      const B = Math.min(0.2, 0.11 * Math.min(a.width, a.height) + 0.07);
+      local = new THREE.Vector3(a.width / 2 - 0.25, -(a.height / 2 + 0.04 + B / 2), 0.1);
     }
     a.anchor3 = a.group.localToWorld(local);
     return a.anchor3;

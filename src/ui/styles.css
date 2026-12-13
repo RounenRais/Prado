@@ -236,9 +236,9 @@ body.diving .fx-bar { display: none; }
 
 /* --- (i) hotspots beside every work, and the story panel they open ---------- */
 .hotspots { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; }
-.hotspot { position: absolute; left: 0; top: 0; width: 30px; height: 30px; --s: 1; scale: var(--s); pointer-events: auto; will-change: transform, opacity; border-radius: 50%; }
+.hotspot { position: absolute; left: 0; top: 0; width: 30px; height: 30px; --s: 1; pointer-events: auto; will-change: transform, opacity; border-radius: 50%; }
 .hotspot[hidden] { display: none; }
-.hs-dot { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--ink); background: rgba(18, 18, 18, 0.58); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); color: var(--ink); font: italic 700 16px/1 Georgia, 'Times New Roman', serif; text-shadow: none; box-shadow: 0 1px 8px rgba(0, 0, 0, 0.55); transition: background 0.18s, border-color 0.18s, color 0.18s; }
+.hs-dot { scale: var(--s); /* scale the dot only: the individual `scale` property applies BEFORE `transform`, so on .hotspot it would multiply the screen position */ position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--ink); background: rgba(18, 18, 18, 0.58); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); color: var(--ink); font: italic 700 16px/1 Georgia, 'Times New Roman', serif; text-shadow: none; box-shadow: 0 1px 8px rgba(0, 0, 0, 0.55); transition: background 0.18s, border-color 0.18s, color 0.18s; }
 .hs-dot::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid var(--ink); opacity: 0; animation: hsPulse 3.2s ease-out infinite; pointer-events: none; }
 @keyframes hsPulse { 0% { transform: scale(0.8); opacity: 0.55; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
 .hotspot:hover .hs-dot, .hotspot:focus-visible .hs-dot, .hotspot.aim .hs-dot, .hotspot.active .hs-dot { background: var(--red); border-color: var(--red); color: #fff; }
